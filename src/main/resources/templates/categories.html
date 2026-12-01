@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>카테고리 편집 - 착착</title>
+</head>
+<body>
+<h1>카테고리 편집</h1>
+<p>카테고리를 바꾸면 스크린샷과 링크에 모두 적용됩니다.</p>
+<p th:if="${error}" th:text="${error}" role="alert"></p>
+
+<form th:action="@{/categories}" method="post">
+    <label>새 카테고리 <input type="text" name="name" maxlength="30" required></label>
+    <button type="submit">추가</button>
+</form>
+
+<p th:if="${#lists.isEmpty(categories)}">카테고리가 없습니다.</p>
+<ul>
+    <li th:each="category : ${categories}">
+        <form th:action="@{/categories/{id}/rename(id=${category.id})}" method="post">
+            <input type="text" name="name" th:value="${category.name}" maxlength="30" required aria-label="카테고리 이름">
+            <button type="submit">이름 변경</button>
+            <a th:href="@{/categories/{id}/delete(id=${category.id})}">삭제</a>
+        </form>
+    </li>
+</ul>
+<p><a th:href="@{/}">홈</a></p>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>사용자 모드 - 착착</title>
+    <script th:src="@{/js/sort.js}" defer></script>
+</head>
+<body>
+<h1 th:text="${later} ? '사용자 모드 - 나중에' : '사용자 모드 - 미정리'">사용자 모드</h1>
+
+<th:block th:if="${#lists.isEmpty(sortSession.items)}">
+    <p>정리할 스크린샷이 없습니다.</p>
+    <p><a th:href="@{/}">홈</a></p>
+</th:block>
+
+<div id="sort" th:unless="${#lists.isEmpty(sortSession.items)}" th:data-start="${startIndex}" th:data-result-url="@{/sort/result(later=${later})}">
+    <p th:text="|대상 ${sortSession.targetCount}장 중 ${#lists.size(sortSession.items)}장 · 임시 저장 ${sortSession.draftedCount}장|"></p>
+    <noscript><p>사용자 모드를 쓰려면 JavaScript를 켜 주세요.</p></noscript>
+
+    <p>
+        <button type="button" id="previous">이전</button>
+        <span id="position" aria-live="polite"></span>
+        <button type="button" id="next">다음</button>
+    </p>
+
+    <section th:each="item : ${sortSession.items}" class="item" hidden
+             th:data-url="@{/screenshots/{id}/draft(id=${item.id})}" th:data-action="${item.action}">
+        <p th:text="|촬영일 ${#temporals.format(item.takenOn, 'yyyy-MM-dd')}|"></p>
+        <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" width="320" loading="lazy">
+        <form autocomplete="off" onsubmit="return false">
+            <fieldset>
+                <legend>카테고리 (정리하려면 필수)</legend>
+                <label th:each="category : ${categories}">
+                    <input type="radio" class="category" th:name="|category-${item.id}|" th:value="${category.id}"
+                           th:checked="${category.id == item.categoryId}">
+                    <span th:text="${category.name}"></span>
+                </label>
+                <button type="button" class="clear-category">선택 해제</button>
+                <p th:if="${#lists.isEmpty(categories)}">카테고리가 없습니다. 카테고리 편집에서 추가해 주세요.</p>
+            </fieldset>
+            <p><label>태그 (선택, 쉼표로 구분, 최대 7개, 각 15자)
+                <input type="text" class="tags" th:value="${item.tags}"></label></p>
+            <p><label>메모 (선택)
+                <textarea class="memo" maxlength="1000" th:text="${item.memo}"></textarea></label></p>
+        </form>
+        <p>
+            <button type="button" class="action" data-action="LATER" aria-pressed="false">나중에</button>
+            <button type="button" class="action" data-action="DELETE" aria-pressed="false">삭제</button>
+        </p>
+        <p class="notice" aria-live="polite"></p>
+        <p class="save-status" role="status"></p>
+    </section>
+
+    <p>
+        <button type="button" id="stop">중단</button>
+        <button type="button" id="result">결과</button>
+    </p>
+</div>
+<p><a th:href="@{/categories}">카테고리 편집</a></p>
+</body>
+</html>

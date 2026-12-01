@@ -1,0 +1,62 @@
+package com.chakchak.service;
+
+import com.chakchak.domain.Category;
+import com.chakchak.domain.Screenshot;
+import com.chakchak.domain.Tag;
+import com.chakchak.dto.Archive;
+import com.chakchak.dto.Folder;
+import com.chakchak.dto.FolderContents;
+import com.chakchak.dto.ScreenshotDetail;
+import com.chakchak.dto.ScreenshotItem;
+import com.chakchak.repository.ScreenshotRepository;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 보관함 조회 */
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ArchiveService {
+
+    private final ScreenshotRepository screenshotRepository;
+    private final CategoryService categoryService;
+
+    public Archive folders(Long userId) {
+        List<Folder> folders = categoryService.findMine(userId).stream()
+                .map(category -> new Folder(category.id(), category.name(),
+                        screenshotRepository.countByUserIdAndCategoryId(userId, category.id())))
+                .toList();
+        return new Archive(folders, screenshotRepository.countByUserIdAndLaterTrue(userId));
+    }
+
+    public FolderContents category(Long userId, Long categoryId) {
+        Category category = categoryService.getOwned(userId, categoryId);
+        return new FolderContents(category.getName(), toItems(
+                screenshotRepository.findAllByUserIdAndCategoryIdOrderByUploadedAtDescIdDesc(userId, categoryId)));
+    }
+
+    public FolderContents later(Long userId) {
+        return new FolderContents("나중에", toItems(
+                screenshotRepository.findAllByUserIdAndLaterTrueOrderByUploadedAtDescIdDesc(userId)));
+    }
+
+    public ScreenshotDetail detail(Long userId, Long screenshotId) {
+        Screenshot screenshot = screenshotRepository.findByIdAndUserId(screenshotId, userId)
+                .orElseThrow(ScreenshotNotFoundException::new);
+        Category category = screenshot.getCategory();
+        return new ScreenshotDetail(screenshot.getId(), screenshot.getTakenOn(),
+                category == null ? null : category.getId(),
+                category == null ? null : category.getName(),
+                screenshot.isLater(),
+                screenshot.getTags().stream().map(Tag::getName).toList(),
+                screenshot.getMemo());
+    }
+
+    private List<ScreenshotItem> toItems(List<Screenshot> screenshots) {
+        return screenshots.stream()
+                .map(screenshot -> new ScreenshotItem(screenshot.getId(), screenshot.getTakenOn()))
+                .toList();
+    }
+}

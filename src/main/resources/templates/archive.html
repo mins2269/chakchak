@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>보관함 - 착착</title>
+</head>
+<body>
+<h1>보관함</h1>
+<p th:if="${message}" th:text="${message}" role="status"></p>
+<h2>스크린샷</h2>
+<ul>
+    <li th:each="folder : ${archive.folders}">
+        <a th:href="@{/archive/categories/{id}(id=${folder.categoryId})}" th:text="|${folder.name} (${folder.count}장)|"></a>
+    </li>
+    <li><a th:href="@{/archive/later}" th:text="|나중에 (${archive.laterCount}장)|"></a></li>
+</ul>
+<p><a th:href="@{/categories}">카테고리 편집</a></p>
+<p><a th:href="@{/}">홈</a></p>
+</body>
+</html>

@@ -1,0 +1,4 @@
+package com.chakchak.dto;
+
+public record Folder(Long categoryId, String name, long count) {
+}

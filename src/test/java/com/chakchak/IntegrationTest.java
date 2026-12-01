@@ -1,5 +1,6 @@
 package com.chakchak;
 
+import com.chakchak.repository.ScreenshotRepository;
 import com.chakchak.security.LoginUserDetailsService;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -21,4 +22,7 @@ abstract class IntegrationTest {
 
     @MockitoSpyBean
     SecurityContextRepository securityContextRepository;
+
+    @MockitoSpyBean
+    ScreenshotRepository screenshotRepository;
 }

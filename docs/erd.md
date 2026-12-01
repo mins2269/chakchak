@@ -83,7 +83,6 @@ persistent_logins : FK 없음 (username = users.email)
 | screenshot_id | PK, FK | 최신 결과 1개 |
 | category_id | FK? | NULL = '해당 없음' |
 | title | VARCHAR(200)? | |
-| memo | VARCHAR(1000)? | |
 | tags | VARCHAR(500)? | 쉼표 구분 |
 | expiry_date | 날짜? | |
 | evidence | VARCHAR(1000)? | 근거 문장 |
@@ -94,7 +93,7 @@ persistent_logins : FK 없음 (username = users.email)
 ### 나머지
 | 테이블 | 컬럼 |
 |---|---|
-| tag | id, user_id, name VARCHAR(30) |
+| tag | id, user_id, name VARCHAR(15) |
 | screenshot_tag | screenshot_id, tag_id (복합 PK) |
 | link | id, user_id, category_id?, url VARCHAR(2048), title VARCHAR(300)?, description VARCHAR(1000)?, created_at |
 | push_subscription | id, user_id, endpoint VARCHAR(2048), endpoint_hash VARCHAR(64), p256dh VARCHAR(200), auth VARCHAR(100), created_at |
@@ -134,7 +133,7 @@ persistent_logins : FK 없음 (username = users.email)
 | 태그 | screenshot_tag 연결 삭제 |
 | 회원 탈퇴 | 사용자의 모든 행 삭제, `persistent_logins`는 서비스가 이메일로 삭제, 파일은 커밋 후 삭제 |
 | 로그아웃: persistent_logins | 해당 이메일의 토큰 전부 삭제 |
-| 로그아웃: push_subscription | 현재 기기의 구독만 삭제 (웹 푸시 구현 때) |
+| 로그아웃: push_subscription | 현재 기기의 구독만 삭제 (12/3 푸시 작업) |
 | 정리 적용 | 해당 draft 삭제 |
 | AI 동의 철회 | extracted_text 비움, 미적용 성공 결과 삭제, 적용 결과는 evidence만 비움, 실패 기록 유지 |
 | 만료된 구독 | 해당 push_subscription 삭제 |
@@ -159,3 +158,17 @@ persistent_logins : FK 없음 (username = users.email)
     - 날짜 칸에는 AI 제안보다 확인한 만료일을 먼저 보여준다.
     - 사용자는 날짜를 수정하거나 '만료일 없음'을 고를 수 있다.
     - 이미 '만료일 없음'인 항목은 그 상태를 유지한다.
+15. '올린 총 장수'는 사용자가 업로드한 스크린샷 중 현재 남아 있는 장수다(삭제한 것은 제외). 올린 수와 그중 정리한 수를 보여준다.
+16. 사용자 모드에는 제목 입력이 없고, 화면에는 촬영일을 보여준다.
+17. 태그는 쉼표로 구분하며, 스크린샷당 최대 7개이고 각 15자까지다.
+18. 정리하려면 카테고리가 필수다.
+    - 아무것도 입력하지 않은 항목은 결과에서 빼고 미정리로 둔다.
+    - 태그·메모만 적고 카테고리를 고르지 않은 항목이 있으면 "카테고리를 골라 주세요"라고 안내하고 적용을 막는다.
+    - '나중에'와 삭제는 카테고리가 필요 없다.
+19. OCR은 AI 동의 후 분석할 때 실행하며, 업로드 때는 하지 않는다.
+20. AI 모드 버튼, 폴더 즐겨찾기, 알림 켜기는 12/2에 만들지 않는다.
+21. 저장 한도 500장은 현재 저장된 장수 기준이다.
+22. 메모는 사용자가 직접 적는다. AI는 메모를 제안하지 않으며 analysis_result에 메모를 두지 않는다.
+23. 결과의 '수정'은 사용자 모드의 해당 항목으로 돌아가서 한다.
+24. 결과를 본 뒤 임시 저장이 하나라도 바뀌면 아무것도 적용하지 않고 다시 보여준다. 확인 값은 draft.updated_at이다.
+25. '나중에'를 적용하면 적어 둔 태그·메모를 스크린샷에 남긴다. 다시 정리할 때 미리 채운다.

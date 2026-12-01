@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>폴더 - 착착</title>
+</head>
+<body>
+<h1 th:text="${folder.name}"></h1>
+<p th:if="${message}" th:text="${message}" role="status"></p>
+<p th:text="|${#lists.size(folder.items)}장|"></p>
+<p th:if="${later and !#lists.isEmpty(folder.items)}"><a th:href="@{/sort(later=true)}">사용자 모드로 정리</a></p>
+<p th:if="${#lists.isEmpty(folder.items)}">스크린샷이 없습니다.</p>
+<ul>
+    <li th:each="item : ${folder.items}">
+        <a th:href="@{/archive/screenshots/{id}(id=${item.id})}">
+            <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" width="160" loading="lazy">
+            <span th:text="|촬영일 ${item.takenOn}|"></span>
+        </a>
+    </li>
+</ul>
+<p><a th:href="@{/archive}">보관함</a></p>
+</body>
+</html>

@@ -22,6 +22,11 @@ class ChakchakApplicationTests extends IntegrationTest {
         assertThat(columnType("users", "email")).isEqualTo("varchar(254)");
         assertThat(columnType("persistent_logins", "username")).isEqualTo("varchar(254)");
         assertThat(columnType("persistent_logins", "last_used")).isEqualTo("timestamp");
+        assertThat(columnType("screenshot", "status")).isEqualTo("varchar(20)");
+        assertThat(columnType("screenshot", "expiry_status")).isEqualTo("varchar(20)");
+        assertThat(columnType("screenshot", "extracted_text")).isEqualTo("text");
+        assertThat(columnType("screenshot", "taken_on")).isEqualTo("date");
+        assertThat(columnType("screenshot", "uploaded_at")).isEqualTo("datetime(6)");
     }
 
     private String columnType(String table, String column) {

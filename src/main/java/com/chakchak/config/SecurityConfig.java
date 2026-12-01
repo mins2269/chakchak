@@ -1,7 +1,9 @@
 package com.chakchak.config;
 
+import com.chakchak.security.CookieTheftRedirectFilter;
 import com.chakchak.security.DeviceRememberMeServices;
 import com.chakchak.security.LoginTokenRepository;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
@@ -15,6 +17,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.rememberme.RememberMeAuthenticationFilter;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
@@ -56,6 +59,8 @@ public class SecurityConfig {
                 .rememberMe(remember -> remember
                         .key(rememberMeKey)
                         .rememberMeServices(rememberMeServices))
+                // 토큰이 맞지 않을 때 500 대신 로그인 화면으로 보낸다.
+                .addFilterBefore(new CookieTheftRedirectFilter(), RememberMeAuthenticationFilter.class)
                 // 로그아웃하면 rememberMeServices가 이 사용자의 토큰을 모두 지운다.
                 .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
                 .build();
@@ -82,7 +87,7 @@ public class SecurityConfig {
     DeviceRememberMeServices rememberMeServices(UserDetailsService userDetailsService,
                                                 LoginTokenRepository tokenRepository) {
         DeviceRememberMeServices services =
-                new DeviceRememberMeServices(rememberMeKey, userDetailsService, tokenRepository);
+                new DeviceRememberMeServices(rememberMeKey, userDetailsService, tokenRepository, Clock.systemUTC());
         services.setTokenValiditySeconds((int) REMEMBER_ME_VALIDITY.toSeconds());
         return services;
     }

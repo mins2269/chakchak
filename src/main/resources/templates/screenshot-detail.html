@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>상세 - 착착</title>
+</head>
+<body>
+<h1 th:text="|촬영일 ${screenshot.takenOn}|"></h1>
+<img th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷" width="320">
+<p th:if="${screenshot.categoryName}" th:text="|카테고리: ${screenshot.categoryName}|"></p>
+<p th:if="${screenshot.later}">'나중에' 폴더</p>
+<p th:if="${!#lists.isEmpty(screenshot.tags)}" th:text="|태그: ${#strings.listJoin(screenshot.tags, ', ')}|"></p>
+<p th:if="${screenshot.memo}" th:text="|메모: ${screenshot.memo}|"></p>
+<p><a th:href="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}">삭제</a></p>
+<p th:if="${screenshot.categoryId}"><a th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}">폴더로</a></p>
+<p th:if="${screenshot.later}"><a th:href="@{/archive/later}">폴더로</a></p>
+<p><a th:href="@{/archive}">보관함</a></p>
+</body>
+</html>

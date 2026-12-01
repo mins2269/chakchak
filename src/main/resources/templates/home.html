@@ -3,11 +3,32 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>착착</title>
+    <script th:src="@{/js/upload.js}" defer></script>
 </head>
 <body>
 <h1>착착</h1>
 <p>찍어만 두세요, 착착 정리해 드려요</p>
+<p th:if="${message}" th:text="${message}" role="status"></p>
+<p>정리한 수 / 올린 총 장수:
+    <span id="organized-count" th:text="${summary.organized}">0</span> /
+    <span id="total-count" th:text="${summary.total}">0</span></p>
+<p>미정리: <span id="unorganized-count" th:text="${summary.unorganized}">0</span>장</p>
+<p><a th:href="@{/sort}">사용자 모드</a></p>
+
+<form id="upload-form" th:action="@{/screenshots}" method="post" enctype="multipart/form-data">
+    <label>스크린샷 올리기
+        <input type="file" id="upload-files" accept="image/jpeg,image/png,image/webp" multiple></label>
+    <p>JPEG, PNG, WEBP · 한 장에 10MB까지</p>
+</form>
+<p id="upload-status" role="status"></p>
+<ul id="upload-messages"></ul>
+<noscript><p>업로드하려면 JavaScript를 켜 주세요.</p></noscript>
+
+<p><a th:href="@{/archive}">보관함</a></p>
+<p><a th:href="@{/categories}">카테고리 편집</a></p>
 <form th:action="@{/logout}" method="post">
     <button type="submit">로그아웃</button>
 </form>

@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 public class AuthController {
@@ -40,13 +42,25 @@ public class AuthController {
         if (!bindingResult.hasErrors()) {
             try {
                 userService.signUp(signupRequest.getEmail(), signupRequest.getPassword());
-                signInProcessor.signIn(signupRequest.getEmail(), signupRequest.getPassword(), request, response);
-                return "redirect:/";
+                return signInAfterSignup(signupRequest, request, response);
             } catch (DuplicateEmailException e) {
                 bindingResult.rejectValue("email", "duplicate", "이미 가입한 이메일입니다.");
             }
         }
         model.addAttribute("rememberMeChecked", request.getParameter("remember-me") != null);
         return "signup";
+    }
+
+    /** 가입은 이미 저장됐으므로, 로그인에 실패하면 다시 가입하지 않고 로그인하도록 안내한다. */
+    private String signInAfterSignup(SignupRequest signupRequest,
+                                     HttpServletRequest request, HttpServletResponse response) {
+        try {
+            signInProcessor.signIn(signupRequest.getEmail(), signupRequest.getPassword(), request, response);
+            return "redirect:/";
+        } catch (RuntimeException e) {
+            log.error("가입 후 로그인에 실패했습니다.", e);
+            signInProcessor.discard(request, response);
+            return "redirect:/login?signup";
+        }
     }
 }

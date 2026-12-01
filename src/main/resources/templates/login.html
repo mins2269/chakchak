@@ -9,6 +9,7 @@
 <h1>로그인</h1>
 <p th:if="${param.error}" role="alert">이메일 또는 비밀번호가 맞지 않습니다.</p>
 <p th:if="${param.logout}">로그아웃했습니다.</p>
+<p th:if="${param.signup}" role="status">가입은 완료됐습니다. 로그인해 주세요.</p>
 <form th:action="@{/login}" method="post">
     <p><label>이메일 <input type="email" name="email" autocomplete="username" required></label></p>
     <p><label>비밀번호 <input type="password" name="password" autocomplete="current-password" required></label></p>

@@ -8,7 +8,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.authentication.RememberMeServices;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Component;
@@ -21,7 +21,7 @@ public class SignInProcessor {
     private final AuthenticationManager authenticationManager;
     private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
     private final SecurityContextRepository securityContextRepository;
-    private final RememberMeServices rememberMeServices;
+    private final DeviceRememberMeServices rememberMeServices;
 
     public void signIn(String email, String password, HttpServletRequest request, HttpServletResponse response) {
         Authentication authentication = authenticationManager.authenticate(
@@ -35,5 +35,11 @@ public class SignInProcessor {
 
         // 요청에 remember-me 값이 있을 때만 토큰을 발급한다.
         rememberMeServices.loginSuccess(request, response, authentication);
+    }
+
+    /** 로그인에 실패한 요청의 세션과 이 브라우저의 자동 로그인을 지운다. 이전 계정으로 남지 않게 한다. */
+    public void discard(HttpServletRequest request, HttpServletResponse response) {
+        rememberMeServices.forgetThisDevice(request, response);
+        new SecurityContextLogoutHandler().logout(request, response, null);
     }
 }

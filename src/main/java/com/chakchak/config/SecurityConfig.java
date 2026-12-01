@@ -1,5 +1,7 @@
 package com.chakchak.config;
 
+import com.chakchak.security.DeviceRememberMeServices;
+import com.chakchak.security.LoginTokenRepository;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
@@ -13,9 +15,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
-import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
-import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
@@ -40,7 +39,7 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http,
-                                            PersistentTokenBasedRememberMeServices rememberMeServices,
+                                            DeviceRememberMeServices rememberMeServices,
                                             CsrfTokenRepository csrfTokenRepository,
                                             SecurityContextRepository securityContextRepository) {
         return http
@@ -73,17 +72,17 @@ public class SecurityConfig {
     }
 
     @Bean
-    PersistentTokenRepository persistentTokenRepository(DataSource dataSource) {
-        JdbcTokenRepositoryImpl repository = new JdbcTokenRepositoryImpl();
+    LoginTokenRepository loginTokenRepository(DataSource dataSource) {
+        LoginTokenRepository repository = new LoginTokenRepository();
         repository.setDataSource(dataSource);
         return repository;
     }
 
     @Bean
-    PersistentTokenBasedRememberMeServices rememberMeServices(UserDetailsService userDetailsService,
-                                                              PersistentTokenRepository tokenRepository) {
-        PersistentTokenBasedRememberMeServices services =
-                new PersistentTokenBasedRememberMeServices(rememberMeKey, userDetailsService, tokenRepository);
+    DeviceRememberMeServices rememberMeServices(UserDetailsService userDetailsService,
+                                                LoginTokenRepository tokenRepository) {
+        DeviceRememberMeServices services =
+                new DeviceRememberMeServices(rememberMeKey, userDetailsService, tokenRepository);
         services.setTokenValiditySeconds((int) REMEMBER_ME_VALIDITY.toSeconds());
         return services;
     }

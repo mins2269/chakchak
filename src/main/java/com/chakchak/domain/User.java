@@ -1,0 +1,62 @@
+package com.chakchak.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.time.Instant;
+import java.util.Locale;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "users", uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email"))
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class User {
+
+    public static final int EMAIL_MAX_LENGTH = 254;
+    private static final int DEFAULT_NOTIFY_DAYS = 3;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = EMAIL_MAX_LENGTH)
+    private String email;
+
+    @Column(nullable = false, length = 100)
+    private String passwordHash;
+
+    @Column(nullable = false)
+    private Instant storageAgreedAt;
+
+    private Instant aiAgreedAt;
+
+    @Column(nullable = false)
+    private int notifyDays;
+
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+
+    private User(String email, String passwordHash, Instant now) {
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.storageAgreedAt = now;
+        this.notifyDays = DEFAULT_NOTIFY_DAYS;
+        this.createdAt = now;
+    }
+
+    /** 이미지 저장 동의를 받은 가입자를 만든다. */
+    public static User signUp(String email, String passwordHash, Instant now) {
+        return new User(normalizeEmail(email), passwordHash, now);
+    }
+
+    public static String normalizeEmail(String email) {
+        return email.strip().toLowerCase(Locale.ROOT);
+    }
+}

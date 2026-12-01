@@ -62,6 +62,7 @@ out/
 .vscode/
 
 ### Secrets & local data ###
-.env
+.env*
+!.env.example
 application-secret.*
 uploads/

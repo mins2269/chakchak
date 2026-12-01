@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>회원가입 - 착착</title>
+</head>
+<body>
+<h1>회원가입</h1>
+<form th:action="@{/signup}" th:object="${signupRequest}" method="post">
+    <ul th:if="${#fields.hasErrors('*')}" role="alert">
+        <li th:each="error : ${#fields.errors('*')}" th:text="${error}"></li>
+    </ul>
+    <p><label>이메일 <input type="email" th:field="*{email}" maxlength="254" autocomplete="username" required></label></p>
+    <p><label>비밀번호 (8~64자, 영문·숫자 포함)
+        <input type="password" th:field="*{password}" minlength="8" maxlength="64" autocomplete="new-password" required></label></p>
+    <p><label><input type="checkbox" th:field="*{storageAgreed}" required> (필수) 이미지 저장에 동의합니다.</label></p>
+    <p><label><input type="checkbox" name="remember-me" th:checked="${rememberMeChecked}"> 자동 로그인</label></p>
+    <button type="submit">가입</button>
+</form>
+<p><a th:href="@{/login}">로그인</a></p>
+</body>
+</html>

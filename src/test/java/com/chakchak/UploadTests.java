@@ -20,6 +20,7 @@ import com.chakchak.domain.ScreenshotStatus;
 import com.chakchak.repository.CategoryRepository;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.CategoryService;
+import com.chakchak.service.DeleteService;
 import com.chakchak.service.UserService;
 import jakarta.persistence.EntityManager;
 import java.io.IOException;
@@ -46,6 +47,7 @@ class UploadTests extends IntegrationTest {
     @Autowired MockMvc mockMvc;
     @Autowired UserService userService;
     @Autowired CategoryService categoryService;
+    @Autowired DeleteService deleteService;
     @Autowired CategoryRepository categoryRepository;
     @Autowired JdbcTemplate jdbcTemplate;
     @Autowired EntityManager entityManager;
@@ -126,6 +128,46 @@ class UploadTests extends IntegrationTest {
 
         assertThat(screenshots(me)).hasSize(1);
         assertThat(storedFiles()).hasSize(2);
+    }
+
+    @Test
+    void 중복인_파일의_이름을_알려준다() throws Exception {
+        upload(me, "", png("first.png", 1))
+                .andExpect(jsonPath("$.result.duplicates").isEmpty());
+
+        upload(me, "", png("renamed.png", 1), png("new.png", 2), png("copy-of-new.png", 2))
+                .andExpect(jsonPath("$.result.saved").value(1))
+                .andExpect(jsonPath("$.result.duplicated").value(2))
+                .andExpect(jsonPath("$.result.duplicates[0]").value("renamed.png"))
+                .andExpect(jsonPath("$.result.duplicates[1]").value("copy-of-new.png"))
+                .andExpect(jsonPath("$.result.failures").isEmpty());
+    }
+
+    @Test
+    void 삭제한_사진을_다시_올리면_새_미정리_스크린샷으로_저장한다() throws Exception {
+        MockMultipartFile file = png("again.png", 1);
+        upload(me, "", file);
+        Screenshot first = screenshots(me).getFirst();
+        first.organize(myCategory());
+        screenshotRepository.flush();
+        deleteService.delete(me.getId(), first.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        upload(me, "", file)
+                .andExpect(jsonPath("$.result.saved").value(1))
+                .andExpect(jsonPath("$.result.duplicated").value(0))
+                .andExpect(jsonPath("$.summary.total").value(1))
+                .andExpect(jsonPath("$.summary.organized").value(0));
+
+        assertThat(screenshots(me)).singleElement().satisfies(second -> {
+            assertThat(second.getId()).isNotEqualTo(first.getId());
+            assertThat(second.getFilePath()).isNotEqualTo(first.getFilePath());
+            assertThat(second.getStatus()).isEqualTo(ScreenshotStatus.UNORGANIZED);
+            assertThat(second.getCategory()).isNull();
+            assertThat(uploadDir.resolve(second.getFilePath())).exists();
+        });
+        assertThat(storedFiles()).hasSize(1);
     }
 
     @Test

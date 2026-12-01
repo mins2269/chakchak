@@ -50,6 +50,7 @@
                 total.saved += response.result.saved;
                 total.duplicated += response.result.duplicated;
                 total.failed += response.result.failed;
+                response.result.duplicates.forEach(name => addMessage(`${name}: 이미 올린 사진이라 저장하지 않았어요.`));
                 response.result.failures.forEach(addMessage);
                 showSummary(response.summary);
             } catch (error) {

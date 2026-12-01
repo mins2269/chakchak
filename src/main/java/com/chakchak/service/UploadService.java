@@ -34,14 +34,14 @@ public class UploadService {
 
     public UploadResult upload(Long userId, List<UploadFile> files) {
         int saved = 0;
-        int duplicated = 0;
+        List<String> duplicates = new ArrayList<>();
         List<String> failures = new ArrayList<>();
         for (UploadFile file : files) {
             try {
                 if (store(userId, file)) {
                     saved++;
                 } else {
-                    duplicated++;
+                    duplicates.add(file.name());
                 }
             } catch (UploadRejectedException e) {
                 failures.add(file.name() + ": " + e.getMessage());
@@ -50,7 +50,7 @@ public class UploadService {
                 failures.add(file.name() + ": 저장하지 못했습니다. 다시 시도해 주세요.");
             }
         }
-        return new UploadResult(saved, duplicated, failures.size(), failures);
+        return new UploadResult(saved, duplicates.size(), failures.size(), duplicates, failures);
     }
 
     /** @return 저장했으면 true, 이미 올린 파일이면 false */

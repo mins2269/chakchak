@@ -16,6 +16,7 @@ free -h          # 메모리 2GB + 스왑 2GB
 - 보안 그룹 인바운드: 22(내 IP만), 80, 443만 연다.
 - Docker는 [Docker 공식 문서의 Ubuntu apt 저장소 방식](https://docs.docker.com/engine/install/ubuntu/)으로 설치한다. (`docker-buildx-plugin`, `docker-compose-plugin` 포함)
 - `sudo usermod -aG docker $USER` 뒤 다시 접속한다.
+- 2026-12-03 확인: 디스크 29G(24G 남음), Docker 29.10.1, Compose v5.8.1.
 
 ## 2. 읽기 전용 배포 키
 ```bash
@@ -72,15 +73,58 @@ sed -E 's/=.+/=(설정됨)/' .env
 docker compose config --quiet && echo OK
 ```
 
-## 4. 빌드와 첫 실행 (스테이징 인증서)
+## 4. Mac에서 이미지를 만들어 서버로 옮기기
+서버에서는 앱을 빌드하지 않는다. 첫 배포와 갱신 때 같은 순서로 한다. (전송 약 180MB)
+모두 **Mac의 저장소 폴더**에서 실행한다.
+
+**4-1. 접속 정보** (터미널을 새로 열 때마다. 키 파일 경로는 자신의 것으로 바꾼다)
 ```bash
-docker compose build app
-docker compose up -d
+KEY=~/.ssh/chakchak-ec2.pem
+SERVER=ubuntu@43.200.238.6
+```
+**4-2. 올린 커밋과 같은지 확인.** 두 명령 모두 아무것도 나오지 않아야 한다.
+```bash
+git status --short
+git fetch && git log --oneline origin/main..HEAD
+```
+**4-3. x86 이미지 만들기**
+```bash
+docker buildx build --platform linux/amd64 --provenance=false --label org.opencontainers.image.revision=$(git rev-parse HEAD) -t chakchak-app:amd64 --load .
+docker image inspect chakchak-app:amd64 -f '{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}}'
+```
+`amd64`와 현재 커밋이 나와야 한다.
+
+**4-4. 파일로 저장** (`build/`는 Git에서 제외된다)
+```bash
+mkdir -p build
+docker save chakchak-app:amd64 | gzip > build/chakchak-app-amd64.tar.gz
+shasum -a 256 build/chakchak-app-amd64.tar.gz
+```
+**4-5. 서버로 복사하고 같은 파일인지 확인.** 4-4의 값과 같아야 한다.
+```bash
+scp -i "$KEY" build/chakchak-app-amd64.tar.gz "$SERVER":~/
+ssh -i "$KEY" "$SERVER" 'sha256sum ~/chakchak-app-amd64.tar.gz'
+```
+**4-6. 서버에 불러오기.** 갱신이면 먼저 5의 1번(이전 이미지 이름 남기기)을 한다.
+```bash
+ssh -i "$KEY" "$SERVER" 'gunzip -c ~/chakchak-app-amd64.tar.gz | docker load'
+ssh -i "$KEY" "$SERVER" "docker image inspect chakchak-app:amd64 -f '{{.Architecture}} {{index .Config.Labels \"org.opencontainers.image.revision\"}}'"
+```
+`amd64`와 4-3의 커밋이 나오면 옮긴 파일을 지운다.
+```bash
+ssh -i "$KEY" "$SERVER" 'rm ~/chakchak-app-amd64.tar.gz'
+```
+
+### 첫 실행 (스테이징 인증서)
+**서버의** `~/chakchak`에서 실행한다.
+```bash
+docker compose up -d                # mysql과 caddy 이미지는 이때 받는다
 docker compose ps                   # 세 컨테이너, 서버에 연 포트는 caddy의 80·443만
 docker compose logs caddy | grep -E "certificate obtained|\"error\""
 docker compose logs app | grep -E "Started|ERROR"
 curl -skI https://chakchakstudio.com/login | head -1
 ```
+- `No such image: chakchak-app:amd64`가 나오면 4-6이 끝나지 않은 것이다. `docker compose build`는 쓰지 않는다.
 - 스테이징 인증서는 브라우저가 믿지 않는다. 경고가 나오는 것이 정상이며, 이 상태에서 가입하거나 홈 화면에 추가하지 않는다.
 - MySQL은 데이터 볼륨이 비어 있는 첫 시작에 `schema.sql`을 실행한다. 이 단계가 실패하면 다시 시작해도 실행되지 않으므로 로그를 확인하고 알린다.
 
@@ -96,26 +140,54 @@ curl -sI https://chakchakstudio.com/login | head -1     # -k 없이 성공해야
 - Let's Encrypt는 같은 도메인의 발급과 실패 횟수를 제한한다. 발급이 안 되면 `ACME_CA`를 스테이징 주소로 되돌려 원인을 찾는다.
 
 ## 5. 갱신
-메모리가 2GB라 앱을 내리고 빌드한다. (빌드 컨테이너의 최대 메모리 약 1.3GB, 파일 캐시 포함, Mac 측정)
-```bash
-cd ~/chakchak && git pull
-docker compose stop caddy app
-docker compose build app
-docker compose up -d
-docker compose up -d --force-recreate caddy   # deploy/Caddyfile이 바뀐 경우
-```
-- `schema.sql`은 기존 DB에 다시 적용되지 않는다. 스키마를 바꾸면 ALTER SQL 파일을 따로 만들고, 백업과 확인 뒤 적용한다.
+스키마가 바뀐 갱신이면 6을 먼저 본다.
 
-## 6. 서버 빌드가 메모리 때문에 실패하면
-Mac에서 x86 이미지를 만들어 옮긴다. (전송 약 180MB)
+1. **서버:** 코드를 받고 지금 이미지에 이름을 남긴다.
+   ```bash
+   cd ~/chakchak && git pull
+   docker tag chakchak-app:amd64 chakchak-app:previous
+   ```
+2. **Mac:** 4-1 ~ 4-6
+3. **서버:** 새 이미지로 바꾼다.
+   ```bash
+   docker compose up -d
+   docker compose up -d --force-recreate caddy   # deploy/Caddyfile이 바뀐 경우만
+   docker compose logs --since 2m app | grep -E "Started|ERROR"
+   ```
+- 문제가 있으면 이전 이미지로 되돌린다: `APP_TAG=previous docker compose up -d app`. 스키마를 바꾼 뒤에는 이전 이미지가 시작되지 않을 수 있다.
+
+## 6. 스키마가 바뀔 때
+`schema.sql`은 **빈 DB의 첫 시작에만** 실행된다. 이미 만들어진 서버 DB는 바뀌지 않는다.
+
+### 대조 (Mac)
+엔티티를 추가하거나 바꾸면(예: 푸시 구독) 실행한다. 개발 DB는 쓰지 않는다.
 ```bash
-# Mac, 저장소 폴더에서. 서버와 같은 커밋이어야 한다.
-docker buildx build --platform linux/amd64 -t chakchak-app:latest --load .
-docker save chakchak-app:latest | gzip | ssh <서버> 'gunzip | docker load'
-# 서버에서
-docker compose up -d --no-build
+sh deploy/compare-schema.sh
 ```
-Mac에서 같은 태그로 만들면 Mac용 이미지를 덮어쓴다. Mac에서 다시 실행하려면 `--platform` 없이 새로 빌드한다.
+- `<`(엔티티에만 있음)가 있으면 `schema.sql`이 부족하거나 다르다.
+- `>`(`schema.sql`에만 있음)는 아직 엔티티가 없는 테이블이면 정상이다. 2026-12-03 기준으로 `link`, `push_subscription`, `notification_log`다.
+- `push_subscription`은 `schema.sql`에 이미 있다. 엔티티가 여기에 맞으면 **서버 DB에 할 일이 없다.** 다르면 먼저 엔티티를 ERD와 `schema.sql`에 맞춘다.
+
+### 서버 DB에 적용
+ERD 자체를 바꿔야 할 때만 한다.
+1. `schema.sql`(새 DB용)과 `docs/erd.md`를 고치고, 기존 DB용 변경문을 `deploy/sql/날짜-내용.sql`에 따로 쓴다. 테이블을 새로 만드는 경우도 `CREATE TABLE`을 여기에 쓴다.
+2. 대조해 차이가 없는지 확인하고 commit, push한다.
+3. **서버:** 백업한다. 크기가 0이 아니고 마지막 줄이 `-- Dump completed`여야 한다.
+   ```bash
+   cd ~/chakchak && git pull
+   mkdir -p ~/backup && chmod 700 ~/backup
+   docker compose stop app
+   FILE=~/backup/chakchak-$(date +%Y%m%d-%H%M).sql
+   (umask 077; docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --no-tablespaces "$MYSQL_DATABASE"' > "$FILE")
+   ls -l "$FILE" && tail -1 "$FILE"
+   ```
+4. **사용자의 확인을 받은 뒤** 적용한다.
+   ```bash
+   docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"' < deploy/sql/날짜-내용.sql
+   ```
+5. 5의 순서로 새 이미지를 올리고 로그를 확인한다. 앱은 `validate`로 시작하므로 테이블이나 컬럼이 맞지 않으면 `Schema-validation` 오류로 멈춘다. (인덱스와 제약은 확인하지 않는다.)
+- 오류가 나면 변경문의 어디까지 적용됐는지 확인한다. 백업으로 되돌리면 백업 뒤의 데이터가 사라지므로 확인받고 한다.
+- 백업 파일에는 사용자 정보가 있다. 서버 밖으로 옮기거나 저장소에 넣지 않는다.
 
 ## 7. 상태 확인
 ```bash
@@ -125,4 +197,4 @@ docker stats --no-stream
 df -h /
 docker system df
 ```
-- 디스크가 부족하면 `docker builder prune`(빌드 캐시)과 `docker image prune`(태그 없는 이미지)을 먼저 쓴다. 볼륨은 지우지 않는다.
+- 디스크가 부족하면 `docker image prune`(이름 없는 이전 이미지)을 먼저 쓴다. 볼륨은 지우지 않는다.

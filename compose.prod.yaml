@@ -1,4 +1,6 @@
 # 배포용 구성. 개발용 compose.yaml과 프로젝트 이름이 달라 볼륨을 함께 쓰지 않는다.
+# 앱 이미지는 서버에서 빌드하지 않는다. Mac에서 linux/amd64로 만들어 docker load로 옮긴다.
+# Mac에서 이 구성을 시험할 때는 docker build -t chakchak-app:latest . 뒤에 APP_TAG=latest를 둔다.
 # 실행 방법은 docs/deploy.md를 본다. `docker compose down -v`는 데이터를 지우므로 쓰지 않는다.
 name: chakchak-prod
 
@@ -34,8 +36,9 @@ services:
     logging: *logging
 
   app:
-    build: .
-    image: chakchak-app:latest
+    image: chakchak-app:${APP_TAG:-amd64}
+    # 옮겨 둔 이미지만 쓴다. 없으면 레지스트리에서 받지 않고 실패한다.
+    pull_policy: never
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: prod

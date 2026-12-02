@@ -5,8 +5,12 @@ import com.chakchak.analysis.AiClassifier;
 import com.chakchak.analysis.AiGateway;
 import com.chakchak.analysis.OcrService;
 import com.chakchak.repository.ScreenshotRepository;
+import com.chakchak.security.LoginAttemptLimiter;
 import com.chakchak.security.LoginUserDetailsService;
+import com.chakchak.security.SignupLimiter;
 import com.chakchak.service.AnalysisDispatcher;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -48,4 +52,17 @@ abstract class IntegrationTest {
 
     @MockitoSpyBean
     AiCallBudget aiCallBudget;
+
+    @Autowired
+    LoginAttemptLimiter loginAttemptLimiter;
+
+    @Autowired
+    SignupLimiter signupLimiter;
+
+    /** 시험들이 같은 IP를 쓰므로 시도 횟수 기록을 매번 비운다. */
+    @BeforeEach
+    void resetAttemptLimits() {
+        loginAttemptLimiter.clear();
+        signupLimiter.clear();
+    }
 }

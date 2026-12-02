@@ -7,6 +7,7 @@
 </head>
 <body>
 <h1>회원가입</h1>
+<p th:if="${param.blocked}" role="alert">가입 시도가 많아 잠시 막았습니다. 1시간 안에 다시 시도해 주세요.</p>
 <form th:action="@{/signup}" th:object="${signupRequest}" method="post">
     <ul th:if="${#fields.hasErrors('*')}" role="alert">
         <li th:each="error : ${#fields.errors('*')}" th:text="${error}"></li>

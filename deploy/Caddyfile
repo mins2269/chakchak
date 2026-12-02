@@ -1,0 +1,21 @@
+{
+	# 시험할 때는 .env의 ACME_CA를 Let's Encrypt 스테이징 주소로 둔다. (docs/deploy.md)
+	acme_ca {$ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
+	# 보안 그룹에서 UDP 443을 열지 않으므로 HTTP/3는 알리지 않는다.
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$SITE_DOMAIN} {
+	# 앱의 업로드 요청 한도(60MB)보다 조금 크게 둔다.
+	request_body {
+		max_size 62MB
+	}
+	# 밖에서 보낸 X-Forwarded-For는 버리고 접속한 주소로 새로 채운다. (trusted_proxies를 설정하지 않은 기본 동작)
+	reverse_proxy app:8080
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

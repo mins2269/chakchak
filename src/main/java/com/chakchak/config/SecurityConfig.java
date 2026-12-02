@@ -1,13 +1,19 @@
 package com.chakchak.config;
 
+import com.chakchak.repository.UserRepository;
 import com.chakchak.security.CookieTheftRedirectFilter;
 import com.chakchak.security.DeviceRememberMeServices;
+import com.chakchak.security.LoginAttemptLimiter;
+import com.chakchak.security.LoginLimitFilter;
 import com.chakchak.security.LoginTokenRepository;
+import com.chakchak.security.SignupLimitFilter;
+import com.chakchak.security.SignupLimiter;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -17,6 +23,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.rememberme.RememberMeAuthenticationFilter;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
@@ -44,7 +51,10 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http,
                                             DeviceRememberMeServices rememberMeServices,
                                             CsrfTokenRepository csrfTokenRepository,
-                                            SecurityContextRepository securityContextRepository) {
+                                            SecurityContextRepository securityContextRepository,
+                                            LoginAttemptLimiter loginAttemptLimiter,
+                                            SignupLimiter signupLimiter,
+                                            UserRepository userRepository) {
         return http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/signup", "/login", "/error").permitAll()
@@ -54,16 +64,31 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .usernameParameter("email")
-                        .defaultSuccessUrl("/", true)
+                        .successHandler(LoginLimitFilter.successHandler("/"))
+                        .failureHandler(LoginLimitFilter.failureHandler("/login?error"))
                         .permitAll())
                 .rememberMe(remember -> remember
                         .key(rememberMeKey)
                         .rememberMeServices(rememberMeServices))
+                // 로그인·가입 시도 횟수 제한. CSRF 확인 뒤, 비밀번호를 처리하기 전에 둔다.
+                .addFilterBefore(new LoginLimitFilter(loginAttemptLimiter, userRepository),
+                        UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new SignupLimitFilter(signupLimiter), UsernamePasswordAuthenticationFilter.class)
                 // 토큰이 맞지 않을 때 500 대신 로그인 화면으로 보낸다.
                 .addFilterBefore(new CookieTheftRedirectFilter(), RememberMeAuthenticationFilter.class)
                 // 로그아웃하면 rememberMeServices가 이 사용자의 토큰을 모두 지운다.
                 .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
                 .build();
+    }
+
+    @Bean
+    LoginAttemptLimiter loginAttemptLimiter() {
+        return new LoginAttemptLimiter(Clock.systemUTC());
+    }
+
+    @Bean
+    SignupLimiter signupLimiter() {
+        return new SignupLimiter(Clock.systemUTC());
     }
 
     @Bean
@@ -85,10 +110,15 @@ public class SecurityConfig {
 
     @Bean
     DeviceRememberMeServices rememberMeServices(UserDetailsService userDetailsService,
-                                                LoginTokenRepository tokenRepository) {
+                                                LoginTokenRepository tokenRepository,
+                                                @Value("${app.security.secure-cookies}") boolean secureCookies) {
         DeviceRememberMeServices services =
                 new DeviceRememberMeServices(rememberMeKey, userDetailsService, tokenRepository, Clock.systemUTC());
         services.setTokenValiditySeconds((int) REMEMBER_ME_VALIDITY.toSeconds());
+        if (secureCookies) {
+            // 끄면 요청이 HTTPS일 때만 Secure를 붙인다.
+            services.setUseSecureCookie(true);
+        }
         return services;
     }
 

@@ -1,0 +1,107 @@
+# 배포용 구성. 개발용 compose.yaml과 프로젝트 이름이 달라 볼륨을 함께 쓰지 않는다.
+# 실행 방법은 docs/deploy.md를 본다. `docker compose down -v`는 데이터를 지우므로 쓰지 않는다.
+name: chakchak-prod
+
+# 로그가 디스크를 채우지 않게 크기를 제한한다.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${HTTP_PORT:-80}:80"
+      - "${BIND_ADDRESS:-0.0.0.0}:${HTTPS_PORT:-443}:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN is not set in .env}
+      ACME_CA: ${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # 인증서와 계정 키. 지우면 다시 발급받아 발급 횟수 제한에 걸릴 수 있다.
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      web:
+        # 앱은 이 주소에서 온 전달 헤더만 믿는다. (application-prod.properties)
+        ipv4_address: 172.28.0.10
+    depends_on:
+      - app
+    mem_limit: 128m
+    logging: *logging
+
+  app:
+    build: .
+    image: chakchak-app:latest
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      TZ: Asia/Seoul
+      DB_NAME: ${DB_NAME:?DB_NAME is not set in .env}
+      DB_USER: ${DB_USER:?DB_USER is not set in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set in .env}
+      # 기본은 가짜 응답이다. 실제 Gemini를 쓰는 서버만 .env에 APP_AI_PROVIDER=gemini를 둔다.
+      APP_AI_PROVIDER: ${APP_AI_PROVIDER:-fake}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx384m -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError
+      MALLOC_ARENA_MAX: "2"
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      - web
+      - db
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # Tesseract도 이 한도 안에서 실행된다.
+    mem_limit: 700m
+    logging: *logging
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF
+      - --max-connections=30
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:?DB_NAME is not set in .env}
+      MYSQL_USER: ${DB_USER:?DB_USER is not set in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD is not set in .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 데이터 볼륨이 비어 있는 첫 시작에만 실행된다.
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    # 포트를 열지 않는다. db 네트워크의 앱만 접속한다.
+    networks:
+      - db
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u \"$$MYSQL_USER\" -e 'SELECT 1' \"$$MYSQL_DATABASE\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    mem_limit: 600m
+    logging: *logging
+
+networks:
+  web:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+          # 자동 할당은 이 범위에서만 해서 Caddy의 고정 주소와 겹치지 않는다.
+          ip_range: 172.28.0.128/25
+  db:
+    internal: true
+
+volumes:
+  mysql-data:
+  uploads:
+  caddy-data:
+  caddy-config:

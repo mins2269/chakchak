@@ -16,6 +16,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -47,6 +48,10 @@ public class Screenshot {
     /** 날짜의 기준 시간대 */
     public static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
     private static final LocalDate EARLIEST_TAKEN_ON = LocalDate.of(2000, 1, 1);
+    /** 실패한 분석을 다시 보낼 수 있는 횟수 */
+    public static final int MAX_RETRIES = 1;
+    /** TEXT 컬럼(한글 3바이트)에 들어가는 글자 수 */
+    public static final int EXTRACTED_TEXT_MAX_LENGTH = 20_000;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -150,15 +155,17 @@ public class Screenshot {
         return date.isBefore(EARLIEST_TAKEN_ON) ? uploadedOn : date;
     }
 
-    /** 정리 완료: 본인의 카테고리가 반드시 있고 '나중에'가 아니다. */
+    /** 정리 완료: 본인의 카테고리가 반드시 있고 '나중에'가 아니다. 분석 중에는 정리할 수 없다. */
     public void organize(Category newCategory) {
         Objects.requireNonNull(newCategory, "정리하려면 카테고리가 필요합니다.");
+        requireNotAnalyzing();
         if (!newCategory.getUser().getId().equals(user.getId())) {
             throw new IllegalArgumentException("다른 사용자의 카테고리입니다.");
         }
         this.category = newCategory;
         this.status = ScreenshotStatus.ORGANIZED;
         this.later = false;
+        clearAnalysisRequest();
     }
 
     /** 사용자가 적은 메모와 태그를 통째로 바꾼다. */
@@ -171,15 +178,188 @@ public class Screenshot {
         this.tags.addAll(newTags);
     }
 
+    /** 제목을 바꾼다. 비우면 제목이 없다. */
+    public void rename(String newTitle) {
+        this.title = normalizeTitle(newTitle);
+    }
+
+    /** 앞뒤 공백을 지우고 빈 값은 null로 둔다. 길이 제한을 넘으면 거절한다. */
+    public static String normalizeTitle(String input) {
+        if (input == null || input.isBlank()) {
+            return null;
+        }
+        String stripped = input.strip();
+        if (stripped.codePointCount(0, stripped.length()) > AnalysisResult.TITLE_MAX_LENGTH) {
+            throw new InvalidDraftException("제목은 " + AnalysisResult.TITLE_MAX_LENGTH + "자까지 입력할 수 있습니다.");
+        }
+        return stripped;
+    }
+
     /** 사용자 모드에서 정리할 수 있는 상태 */
     public boolean isSortable() {
         return status.isSortable();
     }
 
-    /** '나중에': 미정리이며 카테고리가 없다. 확인한 만료일은 보관한다. */
+    /** '나중에': 미정리이며 카테고리가 없다. 확인한 만료일은 보관한다. 분석 중에는 할 수 없다. */
     public void moveToLater() {
+        requireNotAnalyzing();
         this.category = null;
         this.status = ScreenshotStatus.UNORGANIZED;
         this.later = true;
+        clearAnalysisRequest();
+    }
+
+    /**
+     * 분석을 시작한다. '나중에'였다면 해제한다.
+     * 실패한 기록이 있으면 재시도이며, 1회만 허용하고 글자가 없어 실패한 경우는 허용하지 않는다.
+     * 나중에 '나중에'가 되었다가 다시 보내도 재시도로 센다.
+     *
+     * @param previous 이 스크린샷의 기존 분석 결과. 없으면 null
+     * @param requestId 이번 요청의 식별값. 늦게 도착한 응답을 가려내는 데 쓴다.
+     */
+    public void startAnalysis(AnalysisResult previous, String requestId, Instant now) {
+        if (!isSortable()) {
+            throw new IllegalStateException("분석할 수 없는 상태입니다: " + status);
+        }
+        if (requestId == null || requestId.isBlank()) {
+            throw new IllegalArgumentException("요청 식별값이 필요합니다.");
+        }
+        if (previous != null && previous.isReusable()) {
+            throw new IllegalStateException("기존 제안이 있으면 분석하지 않고 바로 보여줍니다.");
+        }
+        boolean retry = previous != null && previous.isFailure();
+        if (retry) {
+            if (!previous.isRetryable()) {
+                throw new AnalysisRetryNotAllowedException("글자가 없어 분석할 수 없습니다. 직접 정리해 주세요.");
+            }
+            if (retryCount >= MAX_RETRIES) {
+                throw new AnalysisRetryNotAllowedException("다시 분석은 한 번만 할 수 있습니다. 직접 정리해 주세요.");
+            }
+        }
+        if (retry) {
+            this.retryCount++;
+        }
+        this.status = ScreenshotStatus.ANALYZING;
+        this.later = false;
+        this.category = null;
+        this.analysisRequestId = requestId;
+        this.analysisRequestedAt = now;
+    }
+
+    /** 기존 AI 제안을 다시 분석하지 않고 최종 확인에 올린다. '나중에'였다면 해제한다. */
+    public void reviewExisting(AnalysisResult previous) {
+        if (status != ScreenshotStatus.UNORGANIZED) {
+            throw new IllegalStateException("검토를 대기할 수 없는 상태입니다: " + status);
+        }
+        if (previous == null || !previous.isReusable()) {
+            throw new IllegalStateException("다시 쓸 수 있는 제안이 없습니다.");
+        }
+        this.status = ScreenshotStatus.REVIEW_PENDING;
+        this.later = false;
+        clearAnalysisRequest();
+    }
+
+    /**
+     * AI 모드로 보낼 수 있는지. 새 분석, 실패한 분석의 재시도, 기존 제안 재사용이 모두 해당한다.
+     * 분석 중이거나 정리를 마친 항목, 재시도할 수 없는 실패 항목은 보낼 수 없다.
+     */
+    public boolean canRequestAnalysis(AnalysisResult previous) {
+        if (status == ScreenshotStatus.REVIEW_PENDING) {
+            return previous != null && previous.isReusable();
+        }
+        if (!isSortable()) {
+            return false;
+        }
+        if (previous != null && previous.isFailure()) {
+            return previous.isRetryable() && retryCount < MAX_RETRIES;
+        }
+        return true;
+    }
+
+    /**
+     * AI 모드로 보낸다. 기존 제안이 있으면 AI를 호출하지 않고 검토 대기로 둔다.
+     *
+     * @return 분석을 새로 시작했으면 true. 기존 제안을 쓰거나 이미 검토 대기이면 false
+     * @throws AnalysisRetryNotAllowedException 재시도할 수 없는 실패 항목
+     * @throws IllegalStateException            분석 중이거나 정리를 마친 항목
+     */
+    public boolean requestAnalysis(AnalysisResult previous, String requestId, Instant now) {
+        if (status == ScreenshotStatus.REVIEW_PENDING && previous != null && previous.isReusable()) {
+            return false;
+        }
+        if (status == ScreenshotStatus.UNORGANIZED && previous != null && previous.isReusable()) {
+            reviewExisting(previous);
+            return false;
+        }
+        startAnalysis(previous, requestId, now);
+        return true;
+    }
+
+    /** 이 요청이 지금 진행 중인 요청인지. 아니면 늦게 도착한 응답이므로 버린다. */
+    public boolean isCurrentAnalysis(String requestId) {
+        return status == ScreenshotStatus.ANALYZING && analysisRequestId != null
+                && analysisRequestId.equals(requestId);
+    }
+
+    /** 분석 성공: 검토 대기 */
+    public void finishAnalysis(String requestId) {
+        requireCurrentAnalysis(requestId);
+        this.status = ScreenshotStatus.REVIEW_PENDING;
+        clearAnalysisRequest();
+    }
+
+    /** 분석 실패. 재시도 횟수는 유지한다. */
+    public void failAnalysis(String requestId) {
+        requireCurrentAnalysis(requestId);
+        this.status = ScreenshotStatus.ANALYSIS_FAILED;
+        clearAnalysisRequest();
+    }
+
+    /** 분석 중이거나 검토 대기인 항목을 미정리로 되돌린다. (AI 동의 철회) */
+    public void discardAnalysis() {
+        if (status == ScreenshotStatus.ANALYZING || status == ScreenshotStatus.REVIEW_PENDING) {
+            this.status = ScreenshotStatus.UNORGANIZED;
+            clearAnalysisRequest();
+        }
+    }
+
+    /** 분석을 시작한 지 limit이 지났거나 시작 시각이 없는 분석 중 항목 */
+    public boolean isAnalysisStalled(Instant now, Duration limit) {
+        return status == ScreenshotStatus.ANALYZING
+                && (analysisRequestedAt == null || !analysisRequestedAt.plus(limit).isAfter(now));
+    }
+
+    /** OCR로 읽은 원문. 가린 글자는 저장하지 않는다. 길면 앞부분만 저장한다. */
+    public void recordExtractedText(String text) {
+        if (text == null || text.isBlank()) {
+            this.extractedText = null;
+            return;
+        }
+        String stripped = text.strip();
+        int length = stripped.codePointCount(0, stripped.length());
+        this.extractedText = length <= EXTRACTED_TEXT_MAX_LENGTH
+                ? stripped
+                : stripped.substring(0, stripped.offsetByCodePoints(0, EXTRACTED_TEXT_MAX_LENGTH));
+    }
+
+    public void clearExtractedText() {
+        this.extractedText = null;
+    }
+
+    private void requireCurrentAnalysis(String requestId) {
+        if (!isCurrentAnalysis(requestId)) {
+            throw new IllegalStateException("현재 분석 요청이 아닙니다.");
+        }
+    }
+
+    private void requireNotAnalyzing() {
+        if (status == ScreenshotStatus.ANALYZING) {
+            throw new IllegalStateException("분석 중에는 바꿀 수 없습니다.");
+        }
+    }
+
+    private void clearAnalysisRequest() {
+        this.analysisRequestId = null;
+        this.analysisRequestedAt = null;
     }
 }

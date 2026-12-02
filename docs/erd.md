@@ -172,3 +172,8 @@ persistent_logins : FK 없음 (username = users.email)
 23. 결과의 '수정'은 사용자 모드의 해당 항목으로 돌아가서 한다.
 24. 결과를 본 뒤 임시 저장이 하나라도 바뀌면 아무것도 적용하지 않고 다시 보여준다. 확인 값은 draft.updated_at이다.
 25. '나중에'를 적용하면 적어 둔 태그·메모를 스크린샷에 남긴다. 다시 정리할 때 미리 채운다.
+26. `analysis_result.failure_reason`은 `NO_TEXT`, `OCR_FAILED`, `AI_FAILED`, `RATE_LIMITED`(429가 계속됨), `DAILY_LIMIT`(앱의 하루 호출 한도 소진), `INVALID_RESPONSE`, `TIMEOUT`이다. 글자가 거의 없어 실패한 경우(`NO_TEXT`)는 다시 분석해도 같으므로 재시도하지 않고 직접 정리만 안내한다. 기준은 공백 제외 10자 미만이다.
+27. 재시도 횟수(`retry_count`)는 실패한 기록이 있는 항목을 다시 AI로 보낼 때 올린다. 한 번의 분석 안에서 일시 오류(503, 429)를 다시 호출하는 것은 세지 않는다.
+28. 만료일(`expiry_date`)에는 근거 문장(`evidence`)이 반드시 있어야 한다. 이미 적용한 제안은 근거 문장만 지우고 남긴다.
+29. 정리 완료 상태에서 카테고리 삭제로 미정리·'나중에'가 된 항목에는 적용한 옛 `analysis_result`가 남는다. 다시 분석하면 이 행을 새 결과로 대체하고 `applied_at`을 비운다. 재시도로 세지 않는다.
+30. `extracted_text`는 TEXT 컬럼에 맞게 앞 20,000자까지만 저장한다.

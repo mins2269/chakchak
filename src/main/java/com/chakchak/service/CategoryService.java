@@ -1,9 +1,11 @@
 package com.chakchak.service;
 
+import com.chakchak.domain.AnalysisResult;
 import com.chakchak.domain.Category;
 import com.chakchak.domain.Draft;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.dto.CategoryResponse;
+import com.chakchak.repository.AnalysisResultRepository;
 import com.chakchak.repository.CategoryRepository;
 import com.chakchak.repository.DraftRepository;
 import com.chakchak.repository.ScreenshotRepository;
@@ -24,6 +26,7 @@ public class CategoryService {
     private final UserRepository userRepository;
     private final ScreenshotRepository screenshotRepository;
     private final DraftRepository draftRepository;
+    private final AnalysisResultRepository analysisResultRepository;
 
     public List<CategoryResponse> findMine(Long userId) {
         return categoryRepository.findAllByUserIdOrderById(userId).stream()
@@ -78,6 +81,8 @@ public class CategoryService {
                 draftRepository.delete(draft);
             }
         }
+        // 제안한 카테고리가 사라지면 '해당 없음'이 된다.
+        analysisResultRepository.findAllByCategoryId(category.getId()).forEach(AnalysisResult::clearCategory);
         categoryRepository.delete(category);
     }
 

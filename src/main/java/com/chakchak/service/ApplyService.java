@@ -10,7 +10,6 @@ import com.chakchak.dto.ApplyItem;
 import com.chakchak.dto.ApplySummary;
 import com.chakchak.repository.DraftRepository;
 import com.chakchak.repository.ScreenshotRepository;
-import com.chakchak.repository.TagRepository;
 import com.chakchak.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -30,7 +29,7 @@ public class ApplyService {
     private final UserRepository userRepository;
     private final ScreenshotRepository screenshotRepository;
     private final DraftRepository draftRepository;
-    private final TagRepository tagRepository;
+    private final TagResolver tagResolver;
     private final CategoryService categoryService;
     private final ScreenshotRemover screenshotRemover;
     private final FileStorage fileStorage;
@@ -106,10 +105,6 @@ public class ApplyService {
     }
 
     private List<Tag> tags(User user, Draft draft) {
-        return TagNames.parse(draft.getTags()).stream()
-                .map(name -> tagRepository.findByUserIdAndName(user.getId(), name)
-                        .orElseGet(() -> tagRepository.saveAndFlush(Tag.create(user, name))))
-                .distinct()
-                .toList();
+        return tagResolver.resolve(user, TagNames.parse(draft.getTags()));
     }
 }

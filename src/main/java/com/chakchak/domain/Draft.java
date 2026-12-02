@@ -84,7 +84,7 @@ public class Draft {
             throw new IllegalArgumentException("다른 사용자의 카테고리입니다.");
         }
         String newTags = String.join(",", TagNames.parse(tagInput));
-        String newMemo = validMemo(memoInput);
+        String newMemo = normalizeMemo(memoInput);
         this.category = newCategory;
         this.tags = newTags.isEmpty() ? null : newTags;
         this.memo = newMemo;
@@ -108,7 +108,8 @@ public class Draft {
                 && title == null && expiryChoice == null && expiryDate == null;
     }
 
-    private static String validMemo(String input) {
+    /** 앞뒤 공백을 지우고 빈 값은 null로 둔다. 길이 제한을 넘으면 거절한다. */
+    public static String normalizeMemo(String input) {
         if (input == null) {
             return null;
         }

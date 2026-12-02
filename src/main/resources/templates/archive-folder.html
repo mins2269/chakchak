@@ -9,7 +9,7 @@
 <h1 th:text="${folder.name}"></h1>
 <p th:if="${message}" th:text="${message}" role="status"></p>
 <p th:text="|${#lists.size(folder.items)}장|"></p>
-<p th:if="${later and !#lists.isEmpty(folder.items)}"><a th:href="@{/sort(later=true)}">사용자 모드로 정리</a></p>
+<p th:if="${later and !#lists.isEmpty(folder.items)}"><a th:href="@{/sort(later=true)}">사용자 모드로 정리</a> · <a th:href="@{/ai(later=true)}">AI 모드로 정리</a></p>
 <p th:if="${#lists.isEmpty(folder.items)}">스크린샷이 없습니다.</p>
 <ul>
     <li th:each="item : ${folder.items}">

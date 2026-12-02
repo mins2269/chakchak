@@ -20,6 +20,14 @@ public interface ScreenshotRepository extends JpaRepository<Screenshot, Long> {
     @Query("select s from Screenshot s where s.id = :id and s.user.id = :userId")
     Optional<Screenshot> findForUpdate(@Param("id") Long id, @Param("userId") Long userId);
 
+    /**
+     * 분석 처리처럼 사용자를 거치지 않는 작업이 같은 스크린샷을 한 번에 하나씩 처리하게 한다.
+     * 트랜잭션의 첫 조회로 호출한다. 요청한 사용자의 소유 확인은 요청을 받을 때 했다.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Screenshot s where s.id = :id")
+    Optional<Screenshot> findByIdForUpdate(@Param("id") Long id);
+
     /** 오래 전에 올린 것부터 */
     List<Screenshot> findAllByUserIdAndLaterAndStatusInOrderByUploadedAtAscIdAsc(
             Long userId, boolean later, Collection<ScreenshotStatus> statuses);
@@ -39,6 +47,14 @@ public interface ScreenshotRepository extends JpaRepository<Screenshot, Long> {
     long countByUserId(Long userId);
 
     long countByUserIdAndStatus(Long userId, ScreenshotStatus status);
+
+    List<Screenshot> findAllByStatus(ScreenshotStatus status);
+
+    /** 오래 전에 올린 것부터 */
+    List<Screenshot> findAllByUserIdAndStatusOrderByUploadedAtAscIdAsc(Long userId, ScreenshotStatus status);
+
+    /** 소유자 확인을 함께 한다. */
+    List<Screenshot> findAllByUserIdAndIdIn(Long userId, Collection<Long> ids);
 
     /** 홈의 미정리 폴더: 정리 완료가 아니고 '나중에'가 아닌 항목 */
     long countByUserIdAndStatusNotAndLaterFalse(Long userId, ScreenshotStatus status);

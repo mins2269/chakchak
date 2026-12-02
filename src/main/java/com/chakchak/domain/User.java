@@ -56,6 +56,17 @@ public class User {
         return new User(normalizeEmail(email), passwordHash, now);
     }
 
+    /** AI 분석 동의. 이미 동의했으면 처음 동의한 시각을 유지한다. */
+    public void agreeToAi(Instant now) {
+        if (aiAgreedAt == null) {
+            this.aiAgreedAt = now;
+        }
+    }
+
+    public boolean hasAgreedToAi() {
+        return aiAgreedAt != null;
+    }
+
     public static String normalizeEmail(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
     }

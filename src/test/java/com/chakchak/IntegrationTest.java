@@ -1,10 +1,16 @@
 package com.chakchak;
 
+import com.chakchak.analysis.AiCallBudget;
+import com.chakchak.analysis.AiClassifier;
+import com.chakchak.analysis.AiGateway;
+import com.chakchak.analysis.OcrService;
 import com.chakchak.repository.ScreenshotRepository;
 import com.chakchak.security.LoginUserDetailsService;
+import com.chakchak.service.AnalysisDispatcher;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,4 +31,21 @@ abstract class IntegrationTest {
 
     @MockitoSpyBean
     ScreenshotRepository screenshotRepository;
+
+    /** 분석은 외부 호출 없이 시험한다. OCR·AI·처리 시작은 가짜이고, 필요한 시험이 응답을 정한다. */
+    @MockitoBean
+    AnalysisDispatcher analysisDispatcher;
+
+    @MockitoBean
+    OcrService ocrService;
+
+    @MockitoBean
+    AiClassifier aiClassifier;
+
+    /** 실제처럼 동작하고, 한도 시험에서만 값을 바꾼다. */
+    @MockitoSpyBean
+    AiGateway aiGateway;
+
+    @MockitoSpyBean
+    AiCallBudget aiCallBudget;
 }

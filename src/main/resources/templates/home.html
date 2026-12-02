@@ -16,7 +16,7 @@
     <span id="organized-count" th:text="${summary.organized}">0</span> /
     <span id="total-count" th:text="${summary.total}">0</span></p>
 <p>미정리: <span id="unorganized-count" th:text="${summary.unorganized}">0</span>장</p>
-<p><a th:href="@{/sort}">사용자 모드</a></p>
+<p><a th:href="@{/sort}">사용자 모드</a> · <a th:href="@{/ai}">AI 모드</a></p>
 
 <form id="upload-form" th:action="@{/screenshots}" method="post" enctype="multipart/form-data">
     <label>스크린샷 올리기

@@ -217,6 +217,13 @@ docker compose up -d     # MySQL, 127.0.0.1:3307 (테스트에도 필요)
 - 구성(제안, 지원 범위 확인 필요): EC2 한 대 + Docker Compose + HTTPS
 - 12/3까지 앱을 HTTPS로 배포한다.
 - AWS 권한이 12/2까지 없으면 배포 대안을 사용자에게 확인한다.
+- 앱 이미지에 Tesseract를 설치한다: `tesseract-ocr`, `tesseract-ocr-kor`, `tesseract-ocr-eng` (Ubuntu 24.04 기준 5.3.4).
+    - 설정: `app.ocr.tesseract-path=/usr/bin/tesseract` (환경 변수 `APP_OCR_TESSERACT_PATH`). 개발 Mac의 경로(`/opt/homebrew/bin`)와 다르다.
+    - 측정(2026-12-02, `eclipse-temurin:21-jre-noble`): 이미지 438MB → 552MB, 약 +114MB. 언어 데이터는 kor 1.6MB, eng 4.0MB로 Mac과 같은 파일이다.
+    - 측정: Tesseract 한 번 실행에 최대 메모리 약 80MB, 합성 샘플 1장 0.3초. 분석 스레드가 1개라 동시에 하나만 실행한다.
+    - 같은 샘플의 인식률이 Mac(5.5.5)과 컨테이너(5.3.4)에서 달랐다(0.85, 0.95). 정확도는 배포 환경에서 따로 시험한다.
+    - 메모리 계획(측정한 유휴 값): MySQL 8.4 약 610MB, 앱 JVM 약 290~380MB(`-Xmx384m` 약 300MB), Tesseract 실행 중 약 80MB. 합계 약 1.0~1.1GB에 OS와 HTTPS 프록시가 더해지므로 2GB(t3.small)는 빠듯하고 4GB를 권장한다. 인스턴스 크기는 AWS 지원 범위를 확인한 뒤 정한다.
+- 배포에서 실제 AI를 쓰려면 환경 변수 `APP_AI_PROVIDER=gemini`와 `.env`의 `GEMINI_API_KEY`를 둔다. 기본은 가짜 응답(`fake`)이다.
 
 ## 데이터 구조
 - 승인한 ERD는 `docs/erd.md`다. 컬럼, 유니크 제약, 삭제 규칙, 가정은 이 문서를 따른다.
@@ -280,6 +287,6 @@ docker compose up -d     # MySQL, 127.0.0.1:3307 (테스트에도 필요)
 밀리면 줄이는 순서: 즐겨찾기 → 임시 저장('중단·이어서 하기' 포함) → 스와이프(버튼만) → 링크 제목 수집 → 웹 푸시
 
 ## 미정 (구현 전에 확인)
-- AI API 최종 확정 (비용 0원 조건)
+- AI API: Gemini 3.5 Flash Lite 무료 등급으로 정했다(2026-12-02). AI Studio 한도는 분당 15회·하루 500회이고 앱은 분당 10회·하루 300회로 제한한다. 비용 0원을 위해 AI Studio에 결제가 연결되지 않았는지 확인한다.
 - AWS 지원 범위와 배포 구성 확정
 - 이메일 인증(6자리 번호): 12/5까지 핵심 기능 완료 시 검토, 아니면 12/6 이후

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI 분석 결과 확인 - 착착</title>
+    <script th:src="@{/js/reload-on-back.js}" defer></script>
+</head>
+<body>
+<h1>AI 분석 결과 확인</h1>
+<p th:if="${error}" th:text="${error}" role="alert"></p>
+<p>AI가 제안한 내용이에요. 고치거나 '나중에', '삭제'를 고른 뒤 '정리 적용'을 누르면 반영돼요. 누르기 전에는 스크린샷에 반영되지 않아요.</p>
+<p th:if="${review.pendingCount > #lists.size(review.items)}"
+   th:text="|확인을 기다리는 ${review.pendingCount}장 중 ${#lists.size(review.items)}장을 먼저 보여줘요. 이 장들을 적용한 뒤 나머지를 확인해 주세요.|"></p>
+<p th:if="${#lists.isEmpty(review.items)}">확인할 분석 결과가 없습니다.</p>
+
+<form th:action="@{/ai/review/apply}" method="post" th:unless="${#lists.isEmpty(review.items)}">
+    <ul>
+        <li th:each="item : ${review.items}">
+            <input type="hidden" name="item" th:value="|${item.id}_${item.version}|">
+            <p th:text="|촬영일 ${item.takenOn}|"></p>
+            <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" width="240" loading="lazy">
+            <p th:if="${item.fromDraft}">사용자 모드에서 적어 둔 값을 먼저 보여줘요. 빈 곳만 AI 제안으로 채웠어요.</p>
+
+            <fieldset>
+                <legend>이 스크린샷은</legend>
+                <label><input type="radio" th:name="|action-${item.id}|" value="ORGANIZE"
+                              th:checked="${item.action.name() == 'ORGANIZE'}"> 정리</label>
+                <label><input type="radio" th:name="|action-${item.id}|" value="LATER"
+                              th:checked="${item.action.name() == 'LATER'}"> 나중에</label>
+                <label><input type="radio" th:name="|action-${item.id}|" value="DELETE"
+                              th:checked="${item.action.name() == 'DELETE'}"> 삭제</label>
+            </fieldset>
+
+            <fieldset>
+                <legend>카테고리 (정리하려면 필수)</legend>
+                <p th:if="${item.categoryId == null}">AI가 맞는 카테고리를 찾지 못했어요. (해당 없음) 직접 골라 주세요.</p>
+                <label th:each="category : ${categories}">
+                    <input type="radio" th:name="|category-${item.id}|" th:value="${category.id}"
+                           th:checked="${category.id == item.categoryId}">
+                    <span th:text="${category.name}"></span>
+                </label>
+            </fieldset>
+
+            <p><label>제목 <input type="text" th:name="|title-${item.id}|" th:value="${item.title}" maxlength="200"></label></p>
+            <p><label>태그 (쉼표로 구분, 최대 7개, 각 15자)
+                <input type="text" th:name="|tags-${item.id}|" th:value="${item.tags}"></label></p>
+            <p><label>메모 (직접 적어 주세요. AI는 메모를 제안하지 않아요)
+                <textarea th:name="|memo-${item.id}|" maxlength="1000" th:text="${item.memo}"></textarea></label></p>
+
+            <p th:if="${item.expiryDate != null}">AI가 읽은 만료일: <span th:text="${item.expiryDate}"></span>
+                <span th:if="${item.evidence != null}">(근거: <q th:text="${item.evidence}"></q>)</span><br>
+                만료일은 정리 적용 때 반영되지 않아요.</p>
+            <p th:if="${item.expiryDate == null and item.evidence != null}">근거 문장: <q th:text="${item.evidence}"></q></p>
+        </li>
+    </ul>
+    <p><button type="submit">정리 적용</button></p>
+</form>
+<p><a th:href="@{/ai}">AI 모드 목록</a> · <a th:href="@{/}">홈</a></p>
+</body>
+</html>

@@ -35,6 +35,11 @@ public class FileStorage {
         return fileName;
     }
 
+    /** OCR처럼 파일 경로가 필요한 곳에서 쓴다. */
+    Path pathOf(String fileName) {
+        return root.resolve(fileName);
+    }
+
     Resource load(String fileName) {
         return new FileSystemResource(root.resolve(fileName));
     }

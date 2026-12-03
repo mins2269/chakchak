@@ -1,0 +1,23 @@
+package com.chakchak;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+
+/** 상태바 자리의 단색 영역은 모든 화면이 같은 규칙으로 쓴다. */
+class TopFillTests {
+
+    @Test
+    void 모든_화면의_본문_맨_앞에_상단_단색_영역을_둔다() throws IOException {
+        Resource[] pages = new PathMatchingResourcePatternResolver().getResources("classpath:templates/*.html");
+
+        assertThat(pages).hasSizeGreaterThan(15);
+        assertThat(Arrays.stream(pages)).allSatisfy(page -> assertThat(page.getContentAsString(StandardCharsets.UTF_8))
+                .containsPattern("<body[^>]*>\\s*<div th:replace=\"~\\{fragments/layout :: topFill\\}\"></div>"));
+    }
+}

@@ -24,6 +24,15 @@ body {
 }
 body.page-gray { background: var(--bg); }
 
+/* 상태바 자리: 맨 위에 고정한 불투명한 단색. 내용은 이 아래로 지나간다.
+   iOS의 상단 흐림을 막으려면 화면 폭을 채우는 fixed 요소여야 하므로 가상 요소가 아닌 실제 요소로 둔다. */
+.top-fill {
+    position: fixed; z-index: 25; top: 0; height: var(--top-fill);
+    left: max(0px, (100% - var(--column)) / 2); right: max(0px, (100% - var(--column)) / 2);
+    background: var(--bg);
+}
+html { scroll-padding-top: calc(var(--top-fill) + 8px); }
+
 /* 넓은 화면에서는 가운데 열만 쓰고 바깥은 회색으로 둔다. */
 @media (min-width: 431px) {
     html, html:has(body.page-gray) { background: var(--outside); }
@@ -36,7 +45,7 @@ body.page-gray { background: var(--bg); }
     flex-direction: column;
     gap: 12px;
     min-width: 0;
-    padding: calc(36px + env(safe-area-inset-top))
+    padding: calc(var(--top-fill) + var(--top-gap))
              calc(var(--side) + env(safe-area-inset-right))
              20px
              calc(var(--side) + env(safe-area-inset-left));

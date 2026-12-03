@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('사용자 모드 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('사용자 모드 - 착착', '#f5f5f7')}"></th:block>
 </head>
 <body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page sort">
     <h1 class="sr-only" th:text="${later} ? '사용자 모드 - 나중에' : '사용자 모드 - 미정리'">사용자 모드</h1>
 

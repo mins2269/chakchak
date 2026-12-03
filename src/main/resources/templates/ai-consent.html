@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('AI 분석 동의 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('AI 분석 동의 - 착착', '#f5f5f7')}"></th:block>
 </head>
 <body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page">
     <a class="back topbar" th:href="@{/ai(later=${later})}">‹ 돌아가기</a>
     <h1 class="title">AI 분석 동의</h1>

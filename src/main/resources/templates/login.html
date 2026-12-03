@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('로그인 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('로그인 - 착착', '#f5f5f7')}"></th:block>
 </head>
 <body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page auth">
     <h1 class="title">로그인</h1>
     <p th:if="${param.error}" class="alert" role="alert">이메일 또는 비밀번호가 맞지 않습니다.</p>

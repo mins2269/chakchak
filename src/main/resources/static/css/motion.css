@@ -12,6 +12,7 @@
     /* 탭바와 상단 고정 영역은 화면이 바뀌어도 제자리에 있는 것처럼 보인다.
        이름은 한 화면에 하나만 있어야 한다. */
     .tabbar { view-transition-name: tabbar; }
+    .top-fill { view-transition-name: top-fill; }
     .topbar { view-transition-name: topbar; }
     ::view-transition-group(tabbar), ::view-transition-group(topbar) { animation-duration: 200ms; }
 

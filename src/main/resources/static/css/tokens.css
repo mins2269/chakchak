@@ -28,6 +28,10 @@
     --side: 20px;
     --button-height: 52px;
     --touch: 44px;
+    /* 상태바 자리의 단색 영역. 안전 영역이 0이어도 12px은 둔다(10px보다 커야 iOS가 맨 위 요소로 본다). */
+    --top-fill: max(env(safe-area-inset-top), 12px);
+    /* 단색 영역과 첫 내용 사이 */
+    --top-gap: 16px;
     --tabbar-height: 64px;
     /* 화면 아래에서 띄우는 높이 */
     --tabbar-bottom: calc(env(safe-area-inset-bottom) + 8px);

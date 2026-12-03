@@ -186,7 +186,7 @@ textarea { padding: 9px 12px; line-height: 1.5; resize: vertical; }
 /* ---- 임시 알림: 화면 위에 겹쳐 떠서 레이아웃을 밀지 않는다. ---- */
 .toast {
     position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
-    top: calc(max(env(safe-area-inset-top), 8px) + 4px);
+    top: calc(var(--top-fill) + 4px);
     width: calc(100% - 32px); max-width: calc(var(--column) - 32px);
     display: flex; align-items: center; justify-content: center; gap: 6px;
     min-height: var(--touch); padding: 8px 14px;

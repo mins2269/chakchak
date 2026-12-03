@@ -27,6 +27,9 @@
     <link rel="stylesheet" th:href="@{/css/motion.css}">
 </th:block>
 
+<!--/* 모든 화면의 body 맨 앞에 둔다. 상태바 자리를 단색으로 채운다. (base.css의 .top-fill) */-->
+<div th:fragment="topFill" class="top-fill" aria-hidden="true"></div>
+
 <!--/* active: home, archive, notifications, settings */-->
 <nav th:fragment="tabbar(active)" class="tabbar" aria-label="탭">
     <a th:href="@{/}" th:attr="aria-current=${active == 'home'} ? 'page' : null">

@@ -24,7 +24,8 @@ class TabPageTests extends IntegrationTest {
             mockMvc.perform(get(url)).andExpect(redirectedUrl("/login"));
         }
         mockMvc.perform(get("/notifications").with(user(ME))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("준비 중")));
+                .andExpect(content().string(containsString("준비 중")))
+                .andExpect(content().string(containsString("class=\"top-fill\"")));
         mockMvc.perform(get("/settings").with(user(ME))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/categories\"")))
                 .andExpect(content().string(containsString("href=\"/push\"")))

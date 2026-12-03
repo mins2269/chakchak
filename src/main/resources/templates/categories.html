@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('카테고리 편집 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('카테고리 편집 - 착착', '#f5f5f7')}"></th:block>
 </head>
 <body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar">
     <a class="back topbar" th:href="@{/archive}">‹ 보관함</a>
     <h1 class="title">카테고리 편집</h1>

@@ -52,6 +52,7 @@ class HomeScreenTests extends IntegrationTest {
     @Test
     void 처음에는_빈_안내를_보여주고_올리기가_주_버튼이다() throws Exception {
         home(me).andExpect(content().string(containsString("아직 저장한 스크린샷이 없어요")))
+                .andExpect(content().string(not(containsString("최근 분류한 폴더"))))
                 .andExpect(content().string(matchesPattern("(?s).*id=\"home-counts\"[^>]*hidden.*")))
                 .andExpect(content().string(matchesPattern(SORT_OFF)))
                 .andExpect(content().string(not(matchesPattern(UPLOAD_SECONDARY))));
@@ -63,6 +64,7 @@ class HomeScreenTests extends IntegrationTest {
 
         home(me).andExpect(content().string(matchesPattern("(?s).*id=\"empty-none\"[^>]*hidden.*")))
                 .andExpect(content().string(containsString("아직 분류한 폴더가 없어요")))
+                .andExpect(content().string(not(containsString("최근 분류한 폴더"))))
                 .andExpect(content().string(containsString("<span id=\"unorganized-count\">1</span>")))
                 .andExpect(content().string(not(matchesPattern(SORT_OFF))))
                 .andExpect(content().string(matchesPattern(UPLOAD_SECONDARY)));
@@ -82,7 +84,7 @@ class HomeScreenTests extends IntegrationTest {
     void 홈에는_폴더_카드와_미정리_장수만_둔다() throws Exception {
         upload(me, 0).organize(categories(me).get(0));
 
-        home(me).andExpect(content().string(not(containsString("최근 분류한 폴더"))))
+        home(me).andExpect(content().string(containsString("<p class=\"folders-label\">최근 분류한 폴더</p>")))
                 .andExpect(content().string(not(containsString("보관함에서 전체 보기"))))
                 .andExpect(content().string(not(containsString("10MB까지"))))
                 .andExpect(content().string(not(containsString("나중에"))))

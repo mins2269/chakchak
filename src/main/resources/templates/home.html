@@ -10,7 +10,10 @@
         <h1>찍어만 두세요,<br>착착 정리해 드려요</h1>
     </header>
 
+    <div class="spacer spacer-top"></div>
+
     <th:block th:unless="${#lists.isEmpty(folders.cards)}">
+        <p class="folders-label">최근 분류한 폴더</p>
         <div th:class="|folder-stage folders-${#lists.size(folders.cards)}|">
             <a th:each="folder : ${folders.cards}" class="card folder-card"
                th:classappend="${folder.coverId != null} ? 'has-cover'"

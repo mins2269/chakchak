@@ -10,8 +10,6 @@
         <h1>찍어만 두세요,<br>착착 정리해 드려요</h1>
     </header>
 
-    <div class="spacer"></div>
-
     <th:block th:unless="${#lists.isEmpty(folders.cards)}">
         <div th:class="|folder-stage folders-${#lists.size(folders.cards)}|">
             <a th:each="folder : ${folders.cards}" class="card folder-card"
@@ -46,11 +44,11 @@
         </section>
     </th:block>
 
-    <div class="spacer"></div>
-
     <section id="home-counts" class="center counts" th:hidden="${summary.total == 0}">
         <h2>미정리 <span id="unorganized-count" th:text="${summary.unorganized}">0</span>장</h2>
     </section>
+
+    <div class="spacer"></div>
 
     <!--/* 미정리가 없으면 정리하기를 끄고 올리기를 주 버튼으로 보여준다. upload.js가 같은 규칙으로 바꾼다. */-->
     <div class="home-actions">

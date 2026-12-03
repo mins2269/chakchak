@@ -221,6 +221,7 @@ docker compose up -d     # MySQL, 127.0.0.1:3307 (테스트에도 필요)
 - 부트캠프 지원 AWS를 쓴다.
 - 절차는 `docs/deploy.md`, 구성은 `Dockerfile`·`compose.prod.yaml`·`deploy/Caddyfile`·`application-prod.properties`다. 개발용 `compose.yaml`과 볼륨을 함께 쓰지 않는다.
 - 서버에서 빌드하지 않는다. Mac에서 linux/amd64 이미지를 만들어 서버로 옮긴다. (2026-12-03 결정)
+- 갱신 배포는 사용자가 `./scripts/deploy.sh`를 직접 실행한다. Claude는 이 스크립트를 실행하지 않고, 확인 입력을 대신하거나 우회하지 않는다.
 - 구성(제안, 지원 범위 확인 필요): EC2 한 대 + Docker Compose + HTTPS
 - 12/3까지 앱을 HTTPS로 배포한다.
 - AWS 권한이 12/2까지 없으면 배포 대안을 사용자에게 확인한다.

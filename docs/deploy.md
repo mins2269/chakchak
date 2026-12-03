@@ -142,6 +142,24 @@ curl -sI https://chakchakstudio.com/login | head -1     # -k 없이 성공해야
 ## 5. 갱신
 스키마가 바뀐 갱신이면 6을 먼저 본다.
 
+### 스크립트로 배포 (기본)
+순서는 두 단계다. **Mac의 저장소 폴더에서 직접 실행한다.**
+```bash
+git push                 # commit한 뒤
+./scripts/deploy.sh
+```
+- 서버에 접속하기 전에 "서버에 배포합니다. 계속할까요? (y/N)"에 `y`를 입력해야 한다. 대화형 터미널이 아니면 실행하지 않는다.
+- 접속 정보(키 경로, 사용자, 서버, 도메인)는 스크립트 위쪽의 변수다.
+- 하는 일: 커밋하지 않은 변경·push 여부 확인 → 이 커밋의 amd64 이미지가 없으면 빌드 → 확인(y) → ① 이미지 revision 확인 ② 서버 `git pull`, 실행 중인 이미지에 `previous` 태그와 revision 확인 ③ 전송, sha256 비교, `docker load`, revision 확인 ④ 전송 파일 삭제, `docker compose up -d`(`Caddyfile`이 바뀌었으면 caddy 다시 만들기) ⑤ 30초 안에 `Started` 확인, `ERROR`가 있으면 경고 ⑥ `/login` 200과 `tokens.css`의 `tabbar-height` 확인
+- 다음이면 서버의 앱을 바꾸지 않고 중단한다: 실행 중인 앱이나 `/login`이 정상이 아님, `schema.sql`·`deploy/sql`이 실행 중인 버전과 다름(6을 따른다).
+- 이미 같은 커밋이 실행 중이면 `previous`를 덮어쓰지 않고 사이트만 확인한다.
+- `previous`는 `amd64` 이름이 아니라 **실행 중인 컨테이너의 이미지**에 붙인다. 중간에 실패한 뒤 다시 실행해도 되돌릴 버전이 바뀌지 않는다.
+- 새 이미지로 앱을 바꾼 뒤에 실패하면 마지막 요약에 롤백 명령이 나온다. 바꾸기 전의 실패에는 롤백 명령을 내지 않는다(그때 `previous`는 더 오래된 버전일 수 있어 실행하면 안 된다). SSH 접속이 안 되면 지금의 공인 IP(`checkip.amazonaws.com`)를 알려주므로 보안 그룹 22번을 확인한다.
+- Mac의 `build/chakchak-app-amd64.tar.gz`는 남는다(`build/`는 Git 제외).
+
+### 수동 절차 (비상용)
+스크립트를 쓸 수 없을 때만 쓴다.
+
 1. **서버:** 코드를 받고 지금 이미지에 이름을 남긴다.
    ```bash
    cd ~/chakchak && git pull

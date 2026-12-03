@@ -70,6 +70,7 @@ public interface ScreenshotRepository extends JpaRepository<Screenshot, Long> {
     /** 소유자 확인을 함께 한다. */
     List<Screenshot> findAllByUserIdAndIdIn(Long userId, Collection<Long> ids);
 
-    /** 홈의 미정리 폴더: 정리 완료가 아니고 '나중에'가 아닌 항목 */
-    long countByUserIdAndStatusNotAndLaterFalse(Long userId, ScreenshotStatus status);
+    /** '나중에' 여부로 나눠, 주어진 상태가 아닌 항목. 오래 전에 올린 것부터. '미정리' 조회에 쓴다. */
+    List<Screenshot> findAllByUserIdAndLaterAndStatusNotOrderByUploadedAtAscIdAsc(
+            Long userId, boolean later, ScreenshotStatus status);
 }

@@ -218,7 +218,7 @@ public class Screenshot {
      * @param requestId 이번 요청의 식별값. 늦게 도착한 응답을 가려내는 데 쓴다.
      */
     public void startAnalysis(AnalysisResult previous, String requestId, Instant now) {
-        if (!isSortable()) {
+        if (!status.canStartAnalysis()) {
             throw new IllegalStateException("분석할 수 없는 상태입니다: " + status);
         }
         if (requestId == null || requestId.isBlank()) {
@@ -267,7 +267,7 @@ public class Screenshot {
         if (status == ScreenshotStatus.REVIEW_PENDING) {
             return previous != null && previous.isReusable();
         }
-        if (!isSortable()) {
+        if (!status.canStartAnalysis()) {
             return false;
         }
         if (previous != null && previous.isFailure()) {

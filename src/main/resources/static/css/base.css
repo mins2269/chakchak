@@ -67,6 +67,9 @@ html:has(body > .tabbar) { height: 100%; overflow: hidden; }
 body:has(> .tabbar) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
 body:has(> .tabbar) > main.page {
     flex: 1 1 0; min-height: 0;
+    /* 떠 있는 탭바 뒤에 마지막 내용이 가려지지 않게 비운다. */
+    padding-bottom: calc(var(--tabbar-space) + 20px);
+    scroll-padding-bottom: calc(var(--tabbar-space) + 12px);
     overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }
 /* 내용은 눌려 줄지 않고 스크롤된다. */

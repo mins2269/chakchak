@@ -4,7 +4,6 @@ import com.chakchak.domain.Category;
 import com.chakchak.domain.Draft;
 import com.chakchak.domain.DraftAction;
 import com.chakchak.domain.Screenshot;
-import com.chakchak.domain.ScreenshotStatus;
 import com.chakchak.domain.Tag;
 import com.chakchak.dto.DraftRequest;
 import com.chakchak.dto.ResultItem;
@@ -14,7 +13,6 @@ import com.chakchak.dto.SortSession;
 import com.chakchak.repository.DraftRepository;
 import com.chakchak.repository.ScreenshotRepository;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -32,13 +30,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class SortService {
 
     public static final int MAX_ITEMS = 50;
-    private static final List<ScreenshotStatus> SORTABLE = Arrays.stream(ScreenshotStatus.values())
-            .filter(ScreenshotStatus::isSortable)
-            .toList();
-
     private final ScreenshotRepository screenshotRepository;
     private final DraftRepository draftRepository;
     private final CategoryService categoryService;
+    private final ScreenshotService screenshotService;
 
     /**
      * 임시 저장한 항목을 먼저 담고 오래된 것으로 50장까지 채운다. 보여주는 순서는 오래된 순이다.
@@ -46,8 +41,9 @@ public class SortService {
      * @param later true면 '나중에' 폴더, false면 홈의 미정리 폴더
      */
     public SortSession open(Long userId, boolean later) {
-        List<Screenshot> targets = screenshotRepository
-                .findAllByUserIdAndLaterAndStatusInOrderByUploadedAtAscIdAsc(userId, later, SORTABLE);
+        List<Screenshot> unorganized = screenshotService.findUnorganized(userId, later);
+        // 분석 중인 항목은 끝날 때까지 바꿀 수 없어 넘겨 보는 대상에서 뺀다.
+        List<Screenshot> targets = unorganized.stream().filter(Screenshot::isSortable).toList();
         Map<Long, Draft> drafts = draftRepository
                 .findAllByScreenshotIdIn(targets.stream().map(Screenshot::getId).toList())
                 .stream()
@@ -66,7 +62,7 @@ public class SortService {
                 .findFirst()
                 .orElse(0);
         int draftedCount = (int) items.stream().filter(SortItem::drafted).count();
-        return new SortSession(items, startIndex, draftedCount, targets.size());
+        return new SortSession(items, startIndex, draftedCount, unorganized.size(), unorganized.size() - targets.size());
     }
 
     /** 이번 묶음에서 임시 저장한 항목. 입력하지 않은 항목은 빠진다. */

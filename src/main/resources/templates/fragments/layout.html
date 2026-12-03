@@ -30,16 +30,12 @@
 <!--/* active: home, archive, notifications, settings */-->
 <nav th:fragment="tabbar(active)" class="tabbar" aria-label="탭">
     <a th:href="@{/}" th:attr="aria-current=${active == 'home'} ? 'page' : null">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
         <span>홈</span></a>
     <a th:href="@{/archive}" th:attr="aria-current=${active == 'archive'} ? 'page' : null">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         <span>보관함</span></a>
     <a th:href="@{/notifications}" th:attr="aria-current=${active == 'notifications'} ? 'page' : null">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7M10 20h4"/></svg>
         <span>알림</span></a>
     <a th:href="@{/settings}" th:attr="aria-current=${active == 'settings'} ? 'page' : null">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg>
         <span>설정</span></a>
 </nav>
 

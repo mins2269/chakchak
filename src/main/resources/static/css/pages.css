@@ -9,13 +9,22 @@
 /* 위에서부터 핵심 메시지, 빈칸, '최근 분류한 폴더', 2px, 카드 영역, 12px, '미정리 N장', 빈칸, 버튼 두 개.
    버튼은 탭바 위 16px에 붙는다. 남는 높이는 두 빈칸(최소 20px, 24px)이 똑같이 나눠 갖는다.
    모자라면 카드 영역이 180px까지 줄고, 그래도 모자라면(낮은 화면, 큰 글자) 가운데 영역이 스크롤된다. */
-.page.home { gap: 0; padding-top: max(env(safe-area-inset-top), 12px); padding-bottom: 16px; }
+.page.home { gap: 0; padding-top: calc(env(safe-area-inset-top) + 14px); }
+/* 버튼과 떠 있는 탭바 사이는 16px */
+body:has(> .tabbar) > main.page.home { padding-bottom: calc(var(--tabbar-space) + 16px); }
+/* 상태바 자리는 홈 배경색 단색으로 채운다. */
+body.page-gray::before {
+    content: ''; position: fixed; z-index: 15; top: 0; height: env(safe-area-inset-top);
+    left: max(0px, (100% - var(--column)) / 2); right: max(0px, (100% - var(--column)) / 2);
+    background: var(--bg); pointer-events: none;
+}
 .brand { text-align: center; }
 .brand-name { font-size: 46px; line-height: 1.1; font-weight: 900; letter-spacing: -1.5px; color: var(--blue); }
 .brand h1 { margin-top: 6px; font-size: 17px; line-height: 1.45; font-weight: 700; letter-spacing: -.4px; }
 .page.home > .spacer { flex: 1 1 0; min-height: 24px; }
 .page.home > .spacer-top { min-height: 20px; }
-.folders-label { text-align: center; font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--sub); }
+/* 라벨은 위의 빈칸 쪽으로 4px 올려 카드와 벌린다. 카드의 위치는 그대로다. */
+.folders-label { margin: -4px 0 4px; text-align: center; font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--sub); }
 .folders-label + .folder-stage { margin-top: 2px; }
 
 /* 카드는 가운데를 기준으로 부채꼴로 놓는다. 최신순으로 파랑, 흰색, 살구색.

@@ -28,5 +28,9 @@
     --side: 20px;
     --button-height: 52px;
     --touch: 44px;
-    --tabbar-height: 76px;
+    --tabbar-height: 64px;
+    /* 화면 아래에서 띄우는 높이 */
+    --tabbar-bottom: calc(env(safe-area-inset-bottom) + 8px);
+    /* 본문 아래에 탭바만큼 비우는 높이 */
+    --tabbar-space: calc(var(--tabbar-height) + var(--tabbar-bottom));
 }

@@ -8,8 +8,10 @@
     <h1 class="sr-only" th:text="${later} ? '사용자 모드 - 나중에' : '사용자 모드 - 미정리'">사용자 모드</h1>
 
     <th:block th:if="${#lists.isEmpty(sortSession.items)}">
-        <p class="box">정리할 스크린샷이 없습니다.</p>
-        <a class="btn" th:href="@{/}">홈</a>
+        <p class="box" th:if="${sortSession.analyzingCount > 0}"
+           th:text="|분석 중인 사진이 ${sortSession.analyzingCount}장 있어요. 끝나면 정리할 수 있어요.|"></p>
+        <p class="box" th:if="${sortSession.analyzingCount == 0}">정리할 스크린샷이 없습니다.</p>
+        <a class="btn" th:href="@{/}">홈으로</a>
     </th:block>
 
     <div id="sort" th:unless="${#lists.isEmpty(sortSession.items)}" th:data-start="${startIndex}" th:data-result-url="@{/sort/result(later=${later})}">
@@ -57,7 +59,8 @@
             <p class="save-status sub" role="status"></p>
         </section>
 
-        <p class="sub center" th:text="|대상 ${sortSession.targetCount}장 중 ${#lists.size(sortSession.items)}장 · 임시 저장 ${sortSession.draftedCount}장|"></p>
+        <p class="sub center" th:text="|${later ? '나중에' : '미정리'} ${sortSession.targetCount}장 중 ${#lists.size(sortSession.items)}장${sortSession.analyzingCount > 0 ? ' · 분석 중 ' + sortSession.analyzingCount + '장' : ''}|"></p>
+        <p class="sub center" th:text="|임시 저장 ${sortSession.draftedCount}장|"></p>
     </div>
     <a class="text-link" th:href="@{/categories}">카테고리 편집</a>
 </main>

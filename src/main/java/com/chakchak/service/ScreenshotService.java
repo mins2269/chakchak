@@ -31,8 +31,19 @@ public class ScreenshotService {
         return new ScreenshotSummary(
                 screenshotRepository.countByUserId(userId),
                 screenshotRepository.countByUserIdAndStatus(userId, ScreenshotStatus.ORGANIZED),
-                screenshotRepository.countByUserIdAndStatusNotAndLaterFalse(userId, ScreenshotStatus.ORGANIZED),
+                findUnorganized(userId, false).size(),
                 screenshotRepository.countByUserIdAndLaterTrue(userId));
+    }
+
+    /**
+     * '미정리'의 정의: 최종 저장(정리 적용) 전, 즉 정리 완료가 아닌 항목. 홈의 장수, 사용자 모드의 대상, 요약이
+     * 모두 이 조회를 쓴다. 분석 중과 검토 대기도 포함한다. 오래 전에 올린 것부터.
+     *
+     * @param later false면 홈의 미정리, true면 '나중에' 폴더
+     */
+    public List<Screenshot> findUnorganized(Long userId, boolean later) {
+        return screenshotRepository.findAllByUserIdAndLaterAndStatusNotOrderByUploadedAtAscIdAsc(
+                userId, later, ScreenshotStatus.ORGANIZED);
     }
 
     /** 홈에 보여줄 최근 폴더. 최신순은 폴더 안에서 가장 최근에 올린 사진으로 정한다. */

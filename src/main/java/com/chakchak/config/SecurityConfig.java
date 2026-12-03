@@ -6,8 +6,10 @@ import com.chakchak.security.DeviceRememberMeServices;
 import com.chakchak.security.LoginAttemptLimiter;
 import com.chakchak.security.LoginLimitFilter;
 import com.chakchak.security.LoginTokenRepository;
+import com.chakchak.security.PushLogoutHandler;
 import com.chakchak.security.SignupLimitFilter;
 import com.chakchak.security.SignupLimiter;
+import com.chakchak.service.PushService;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -54,10 +56,13 @@ public class SecurityConfig {
                                             SecurityContextRepository securityContextRepository,
                                             LoginAttemptLimiter loginAttemptLimiter,
                                             SignupLimiter signupLimiter,
-                                            UserRepository userRepository) {
+                                            UserRepository userRepository,
+                                            PushService pushService) {
         return http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/signup", "/login", "/error").permitAll()
+                        // 홈 화면 추가에 필요한 파일. 브라우저가 로그인 정보 없이 읽기도 한다.
+                        .requestMatchers("/manifest.json", "/sw.js", "/icons/**").permitAll()
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokenRepository))
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))
@@ -76,8 +81,10 @@ public class SecurityConfig {
                 .addFilterBefore(new SignupLimitFilter(signupLimiter), UsernamePasswordAuthenticationFilter.class)
                 // 토큰이 맞지 않을 때 500 대신 로그인 화면으로 보낸다.
                 .addFilterBefore(new CookieTheftRedirectFilter(), RememberMeAuthenticationFilter.class)
-                // 로그아웃하면 rememberMeServices가 이 사용자의 토큰을 모두 지운다.
-                .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
+                // 로그아웃하면 rememberMeServices가 이 사용자의 토큰을 모두 지우고, 현재 기기의 푸시 구독을 지운다.
+                .logout(logout -> logout
+                        .addLogoutHandler(new PushLogoutHandler(pushService))
+                        .logoutSuccessUrl("/login?logout"))
                 .build();
     }
 

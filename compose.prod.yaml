@@ -49,6 +49,10 @@ services:
       # 기본은 가짜 응답이다. 실제 Gemini를 쓰는 서버만 .env에 APP_AI_PROVIDER=gemini를 둔다.
       APP_AI_PROVIDER: ${APP_AI_PROVIDER:-fake}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # 비어 있으면 웹 푸시만 꺼진다.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       JAVA_TOOL_OPTIONS: -Xms128m -Xmx384m -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError
       MALLOC_ARENA_MAX: "2"
     volumes:

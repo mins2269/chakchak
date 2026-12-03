@@ -4,6 +4,7 @@ import com.chakchak.analysis.AiCallBudget;
 import com.chakchak.analysis.AiClassifier;
 import com.chakchak.analysis.AiGateway;
 import com.chakchak.analysis.OcrService;
+import com.chakchak.push.PushSender;
 import com.chakchak.repository.ScreenshotRepository;
 import com.chakchak.security.LoginAttemptLimiter;
 import com.chakchak.security.LoginUserDetailsService;
@@ -45,6 +46,10 @@ abstract class IntegrationTest {
 
     @MockitoBean
     AiClassifier aiClassifier;
+
+    /** 외부 푸시 서비스로 보내지 않는다. */
+    @MockitoBean
+    PushSender pushSender;
 
     /** 실제처럼 동작하고, 한도 시험에서만 값을 바꾼다. */
     @MockitoSpyBean

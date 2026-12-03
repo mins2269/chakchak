@@ -5,8 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="_csrf" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <link rel="apple-touch-icon" th:href="@{/icons/apple-touch-icon.png}">
     <title>착착</title>
     <script th:src="@{/js/upload.js}" defer></script>
+    <script th:src="@{/js/logout-push.js}" defer></script>
 </head>
 <body>
 <h1>착착</h1>
@@ -29,7 +32,9 @@
 
 <p><a th:href="@{/archive}">보관함</a></p>
 <p><a th:href="@{/categories}">카테고리 편집</a></p>
-<form th:action="@{/logout}" method="post">
+<p><a th:href="@{/push}">알림 시험</a></p>
+<form id="logout-form" th:action="@{/logout}" method="post">
+    <input type="hidden" name="pushEndpoint">
     <button type="submit">로그아웃</button>
 </form>
 </body>

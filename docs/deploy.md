@@ -79,7 +79,7 @@ docker compose config --quiet && echo OK
 
 **4-1. 접속 정보** (터미널을 새로 열 때마다. 키 파일 경로는 자신의 것으로 바꾼다)
 ```bash
-KEY=~/.ssh/chakchak-ec2.pem
+KEY=~/.ssh/chakchak-key.pem
 SERVER=ubuntu@43.200.238.6
 ```
 **4-2. 올린 커밋과 같은지 확인.** 두 명령 모두 아무것도 나오지 않아야 한다.
@@ -165,8 +165,8 @@ curl -sI https://chakchakstudio.com/login | head -1     # -k 없이 성공해야
 sh deploy/compare-schema.sh
 ```
 - `<`(엔티티에만 있음)가 있으면 `schema.sql`이 부족하거나 다르다.
-- `>`(`schema.sql`에만 있음)는 아직 엔티티가 없는 테이블이면 정상이다. 2026-12-03 기준으로 `link`, `push_subscription`, `notification_log`다.
-- `push_subscription`은 `schema.sql`에 이미 있다. 엔티티가 여기에 맞으면 **서버 DB에 할 일이 없다.** 다르면 먼저 엔티티를 ERD와 `schema.sql`에 맞춘다.
+- `>`(`schema.sql`에만 있음)는 아직 엔티티가 없는 테이블이면 정상이다. 2026-12-03 기준으로 `link`, `notification_log`다.
+- `push_subscription` 엔티티는 `schema.sql`과 같다(2026-12-03 대조). 이 테이블 때문에 **서버 DB에 할 일은 없다.**
 
 ### 서버 DB에 적용
 ERD 자체를 바꿔야 할 때만 한다.
@@ -189,7 +189,21 @@ ERD 자체를 바꿔야 할 때만 한다.
 - 오류가 나면 변경문의 어디까지 적용됐는지 확인한다. 백업으로 되돌리면 백업 뒤의 데이터가 사라지므로 확인받고 한다.
 - 백업 파일에는 사용자 정보가 있다. 서버 밖으로 옮기거나 저장소에 넣지 않는다.
 
-## 7. 상태 확인
+## 7. 웹 푸시 확인
+서버 `.env`의 `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`가 모두 있어야 한다(3의 확인 명령). 모두 비어 있으면 푸시만 꺼지고, 일부만 있거나 키 짝이 맞지 않으면 앱이 시작하지 않는다. 키를 바꾸면 기존 구독은 쓸 수 없다.
+
+`compose.prod.yaml`이 바뀐 갱신이므로 서버에서 `git pull`을 먼저 한다(5의 1번).
+
+아이폰(iOS 16.4+):
+1. Safari로 `https://chakchakstudio.com`을 열고 공유 → '홈 화면에 추가'.
+2. 홈 화면의 착착을 열고 **다시 로그인한다.** (Safari와 로그인 상태를 함께 쓰지 않는다)
+3. 홈 → '알림 시험' → '이 기기에서 알림 허용' → 허용.
+4. '내 기기로 테스트 알림 보내기'를 누르고 알림이 오는지 본다. 앱을 닫은 상태에서도 확인하려면 누른 직후 홈 화면으로 나간다.
+5. 로그아웃한 뒤 다시 로그인해 '알림 시험'의 등록 기기 수가 줄었는지 본다.
+
+실패하면 서버에서 `docker compose logs --since 10m app | grep 푸시`를 본다. 상태 코드와 푸시 서비스가 알려준 이유가 남고, 구독 주소는 남지 않는다.
+
+## 8. 상태 확인
 ```bash
 docker compose ps
 free -h

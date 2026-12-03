@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
@@ -19,5 +20,19 @@ class TopFillTests {
         assertThat(pages).hasSizeGreaterThan(15);
         assertThat(Arrays.stream(pages)).allSatisfy(page -> assertThat(page.getContentAsString(StandardCharsets.UTF_8))
                 .containsPattern("<body[^>]*>\\s*<div th:replace=\"~\\{fragments/layout :: topFill\\}\"></div>"));
+    }
+
+    @Test
+    void theme_color는_화면_배경색과_같다() throws IOException {
+        Resource[] pages = new PathMatchingResourcePatternResolver().getResources("classpath:templates/*.html");
+        String tokens = new ClassPathResource("static/css/tokens.css").getContentAsString(StandardCharsets.UTF_8);
+        // --page-bg가 가리키는 두 색
+        assertThat(tokens).contains("--bg: #f5f5f7;", "--surface: #ffffff;");
+
+        assertThat(Arrays.stream(pages)).allSatisfy(page -> {
+            String html = page.getContentAsString(StandardCharsets.UTF_8);
+            String expected = html.contains("<body class=\"page-gray\">") ? "#f5f5f7" : "#ffffff";
+            assertThat(html).containsPattern("head\\([^)]*, '" + expected + "'\\)");
+        });
     }
 }

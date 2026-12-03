@@ -4,8 +4,12 @@
 /* 화면을 넘기는 코드가 hidden을 쓴다. display를 정한 규칙이 덮지 못하게 한다. */
 [hidden] { display: none !important; }
 
-html { background: var(--surface); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
-html:has(body.page-gray) { background: var(--bg); }
+/* 화면 배경색은 --page-bg 하나다. 본문, 당김 영역, 상태바 자리의 단색 영역이 같은 값을 쓴다.
+   theme-color 메타도 같은 색이어야 한다. (layout.html의 head) */
+html { --page-bg: var(--surface); }
+html:has(body.page-gray) { --page-bg: var(--bg); }
+
+html { background: var(--page-bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
 
 body {
     margin: 0 auto;
@@ -14,7 +18,7 @@ body {
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    background: var(--surface);
+    background: var(--page-bg);
     color: var(--text);
     font-family: var(--font);
     font-size: 14px;
@@ -22,20 +26,19 @@ body {
     overflow-wrap: anywhere;
     overscroll-behavior: none;
 }
-body.page-gray { background: var(--bg); }
 
-/* 상태바 자리: 맨 위에 고정한 불투명한 단색. 내용은 이 아래로 지나간다.
+/* 상태바 자리: 맨 위에 고정한 화면 배경색의 불투명한 단색. 내용은 이 아래로 지나간다.
    iOS의 상단 흐림을 막으려면 화면 폭을 채우는 fixed 요소여야 하므로 가상 요소가 아닌 실제 요소로 둔다. */
 .top-fill {
     position: fixed; z-index: 25; top: 0; height: var(--top-fill);
     left: max(0px, (100% - var(--column)) / 2); right: max(0px, (100% - var(--column)) / 2);
-    background: var(--bg);
+    background: var(--page-bg);
 }
 html { scroll-padding-top: calc(var(--top-fill) + 8px); }
 
 /* 넓은 화면에서는 가운데 열만 쓰고 바깥은 회색으로 둔다. */
 @media (min-width: 431px) {
-    html, html:has(body.page-gray) { background: var(--outside); }
+    html { background: var(--outside); }
     body { box-shadow: 0 0 24px rgba(20, 30, 60, .08); }
 }
 

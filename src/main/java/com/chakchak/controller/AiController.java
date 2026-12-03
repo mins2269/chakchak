@@ -124,7 +124,7 @@ public class AiController {
             redirectAttributes.addFlashAttribute("error", "이미 적용했거나 분석 결과가 바뀌었습니다. 다시 확인해 주세요.");
             return "redirect:/ai/review";
         } catch (CategoryRequiredException e) {
-            return reshow(loginUser, decisions, "카테고리를 골라 주세요. 정리하지 않을 항목은 '나중에'나 '삭제'를 고를 수 있어요.", model);
+            return reshow(loginUser, decisions, "폴더를 골라 주세요. 정리하지 않을 항목은 '나중에'나 '삭제'를 고를 수 있어요.", model);
         } catch (InvalidDraftException e) {
             return reshow(loginUser, decisions, e.getMessage(), model);
         }

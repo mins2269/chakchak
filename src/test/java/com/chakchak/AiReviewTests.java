@@ -125,7 +125,7 @@ class AiReviewTests extends IntegrationTest {
 
         assertThat(reviewService.open(me.getId()).items().getFirst().categoryId()).isNull();
         mockMvc.perform(get("/ai/review").with(user(me)))
-                .andExpect(content().string(containsString("맞는 카테고리를 찾지 못했어요")));
+                .andExpect(content().string(containsString("맞는 폴더를 찾지 못했어요")));
     }
 
     @Test
@@ -455,7 +455,7 @@ class AiReviewTests extends IntegrationTest {
 
         mockMvc.perform(apply(me, item, "ORGANIZE", null, "내가 고친 제목", "내 태그", "내 메모"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("카테고리를 골라 주세요")))
+                .andExpect(content().string(containsString("폴더를 골라 주세요")))
                 .andExpect(content().string(containsString("value=\"내가 고친 제목\"")))
                 .andExpect(content().string(containsString("value=\"내 태그\"")))
                 .andExpect(content().string(containsString("내 메모")));

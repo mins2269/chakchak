@@ -20,57 +20,54 @@
                 <input type="hidden" name="item" th:value="|${item.id}_${item.version}|">
                 <div class="review-head">
                     <img class="review-thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
-                    <div class="row-main">
-                        <p><b class="head-title" th:data-empty="|촬영일 ${item.takenOn}|"
-                              th:text="${#strings.isEmpty(item.title)} ? |촬영일 ${item.takenOn}| : ${item.title}"></b></p>
-                        <p class="sub"><span class="head-category"><th:block th:each="category : ${categories}"><th:block
-                                th:if="${category.id == item.categoryId}" th:text="${category.name}"></th:block></th:block><th:block
-                                th:if="${item.categoryId == null}">해당 없음</th:block></span><span class="head-tags"
-                                th:text="${#strings.isEmpty(item.tags)} ? '' : | · ${item.tags}|"></span></p>
-                        <p class="sub" th:if="${!#strings.isEmpty(item.title)}" th:text="|촬영일 ${item.takenOn}|"></p>
-                        <p class="sub" th:if="${item.expiryDate == null and item.evidence != null}">근거 문장: <q th:text="${item.evidence}"></q></p>
-                        <p class="sub" th:if="${item.expiryDate != null}">AI가 읽은 만료일: <span th:text="${item.expiryDate}"></span>
-                            <span th:if="${item.evidence != null}">(근거: <q th:text="${item.evidence}"></q>)</span><br>
-                            만료일은 정리 적용 때 반영되지 않아요.</p>
-                    </div>
+                    <b class="head-title row-main" th:data-empty="|촬영일 ${item.takenOn}|"
+                       th:text="${#strings.isEmpty(item.title)} ? |촬영일 ${item.takenOn}| : ${item.title}"></b>
                 </div>
-                <p class="sub" th:if="${item.fromDraft}">사용자 모드에서 적어 둔 값을 먼저 보여줘요. 빈 곳만 AI 제안으로 채웠어요.</p>
-                <p class="danger-text" th:if="${item.categoryId == null}">AI가 맞는 카테고리를 찾지 못했어요. (해당 없음) 직접 골라 주세요.</p>
+                <div class="review-values">
+                    <p><span class="label">폴더</span><span class="head-category"><th:block th:each="category : ${categories}"><th:block
+                            th:if="${category.id == item.categoryId}" th:text="${category.name}"></th:block></th:block><th:block
+                            th:if="${item.categoryId == null}">해당 없음</th:block></span></p>
+                    <p><span class="label">태그</span><span class="head-tags"
+                            th:text="${#strings.isEmpty(item.tags)} ? '없음' : ${#strings.replace(item.tags, ', ', ' · ')}"></span></p>
+                </div>
+                <p class="review-meta">
+                    <span th:text="|촬영일 ${item.takenOn}|"></span>
+                    <th:block th:if="${item.evidence != null}"> · 근거: <q th:text="${item.evidence}"></q></th:block>
+                    <th:block th:if="${item.expiryDate != null}"> · AI가 읽은 만료일: <span th:text="${item.expiryDate}"></span> (만료일은 정리 적용 때 반영되지 않아요)</th:block>
+                </p>
+                <p class="review-meta" th:if="${item.fromDraft}">사용자 모드에서 적어 둔 값을 먼저 보여줘요. 빈 곳만 AI 제안으로 채웠어요.</p>
+                <p class="danger-text" th:if="${item.categoryId == null}">AI가 맞는 폴더를 찾지 못했어요. (해당 없음) 직접 골라 주세요.</p>
 
-                <fieldset>
-                    <legend class="sr-only">이 스크린샷은</legend>
-                    <div class="chips">
-                        <label class="chip"><input type="radio" th:name="|action-${item.id}|" value="ORGANIZE"
-                                                   th:checked="${item.action.name() == 'ORGANIZE'}"><span>정리</span></label>
-                        <label class="chip"><input type="radio" th:name="|action-${item.id}|" value="LATER"
-                                                   th:checked="${item.action.name() == 'LATER'}"><span>나중에</span></label>
-                        <label class="chip chip-danger"><input type="radio" th:name="|action-${item.id}|" value="DELETE"
+                <!--/* 폴더가 없거나 오류가 있으면 '수정'을 켜서 펼쳐 둔다. */-->
+                <div class="review-actions" role="group" aria-label="이 스크린샷은">
+                    <label class="choice"><input type="radio" th:name="|action-${item.id}|" value="ORGANIZE"
+                                                 th:checked="${item.action.name() == 'ORGANIZE'}"><span>정리</span></label>
+                    <label class="choice"><input type="radio" th:name="|action-${item.id}|" value="LATER"
+                                                 th:checked="${item.action.name() == 'LATER'}"><span>나중에</span></label>
+                    <label class="choice choice-edit"><input type="checkbox" class="edit-toggle"
+                                                             th:checked="${item.categoryId == null or error != null}"><span>수정</span></label>
+                    <label class="choice choice-danger"><input type="radio" th:name="|action-${item.id}|" value="DELETE"
                                                                th:checked="${item.action.name() == 'DELETE'}"><span>삭제</span></label>
-                    </div>
-                </fieldset>
+                </div>
 
-                <!--/* 카테고리가 없거나 오류가 있으면 펼쳐 둔다. 접혀 있어도 입력값은 함께 보낸다. */-->
-                <details th:open="${item.categoryId == null or error != null}">
-                    <summary class="pill">수정</summary>
-                    <div class="stack details-body">
-                        <img class="photo" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷 원본" loading="lazy">
-                        <fieldset>
-                            <legend>카테고리 (정리하려면 필수)</legend>
-                            <div class="chips">
-                                <label class="chip" th:each="category : ${categories}">
-                                    <input type="radio" class="review-category" th:name="|category-${item.id}|" th:value="${category.id}"
-                                           th:checked="${category.id == item.categoryId}">
-                                    <span th:text="${category.name}"></span>
-                                </label>
-                            </div>
-                        </fieldset>
-                        <label class="field">제목 <input type="text" class="review-title" th:name="|title-${item.id}|" th:value="${item.title}" maxlength="200"></label>
-                        <label class="field">태그 (쉼표로 구분, 최대 7개, 각 15자)
-                            <input type="text" class="review-tags" th:name="|tags-${item.id}|" th:value="${item.tags}"></label>
-                        <label class="field">메모 (직접 적어 주세요. AI는 메모를 제안하지 않아요)
-                            <textarea th:name="|memo-${item.id}|" maxlength="1000" th:text="${item.memo}"></textarea></label>
-                    </div>
-                </details>
+                <div class="stack review-edit">
+                    <img class="photo" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷 원본" loading="lazy">
+                    <fieldset>
+                        <legend>폴더 (정리하려면 필수)</legend>
+                        <div class="chips">
+                            <label class="chip" th:each="category : ${categories}">
+                                <input type="radio" class="review-category" th:name="|category-${item.id}|" th:value="${category.id}"
+                                       th:checked="${category.id == item.categoryId}">
+                                <span th:text="${category.name}"></span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <label class="field">제목 <input type="text" class="review-title" th:name="|title-${item.id}|" th:value="${item.title}" maxlength="200"></label>
+                    <label class="field">태그 (쉼표로 구분, 최대 7개, 각 15자)
+                        <input type="text" class="review-tags" th:name="|tags-${item.id}|" th:value="${item.tags}"></label>
+                    <label class="field">메모 (직접 적어 주세요. AI는 메모를 제안하지 않아요)
+                        <textarea th:name="|memo-${item.id}|" maxlength="1000" th:text="${item.memo}"></textarea></label>
+                </div>
             </li>
         </ul>
         <button type="submit">정리 적용</button>

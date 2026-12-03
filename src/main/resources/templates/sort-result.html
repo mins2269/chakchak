@@ -20,7 +20,7 @@
                 <p><b th:text="|촬영일 ${item.takenOn}|"></b></p>
                 <th:block th:if="${item.action.name() == 'ORGANIZE'}">
                     <p class="sub" th:if="${item.categoryName}" th:text="|정리: ${item.categoryName}|"></p>
-                    <p class="danger-text" th:if="${item.missingCategory()}" role="alert">카테고리를 골라 주세요.</p>
+                    <p class="danger-text" th:if="${item.missingCategory()}" role="alert">폴더를 골라 주세요.</p>
                 </th:block>
                 <p class="sub" th:if="${item.action.name() == 'LATER'}">나중에</p>
                 <p class="danger-text" th:if="${item.action.name() == 'DELETE'}">삭제</p>

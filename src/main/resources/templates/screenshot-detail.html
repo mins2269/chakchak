@@ -12,7 +12,7 @@
     <h1 class="title" th:text="|촬영일 ${screenshot.takenOn}|"></h1>
     <img class="photo" th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷">
     <div class="box" th:if="${screenshot.categoryName != null or screenshot.later or !#lists.isEmpty(screenshot.tags) or screenshot.memo != null}">
-        <p th:if="${screenshot.categoryName}" th:text="|카테고리: ${screenshot.categoryName}|"></p>
+        <p th:if="${screenshot.categoryName}" th:text="|폴더: ${screenshot.categoryName}|"></p>
         <p th:if="${screenshot.later}">'나중에' 폴더</p>
         <p th:if="${!#lists.isEmpty(screenshot.tags)}" th:text="|태그: ${#strings.listJoin(screenshot.tags, ', ')}|"></p>
         <p class="pre" th:if="${screenshot.memo}" th:text="|메모: ${screenshot.memo}|"></p>

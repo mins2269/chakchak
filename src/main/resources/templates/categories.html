@@ -1,26 +1,26 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('카테고리 편집 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('폴더 편집 - 착착', '#ffffff')}"></th:block>
 </head>
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar">
     <a class="back topbar" th:href="@{/archive}">‹ 보관함</a>
-    <h1 class="title">카테고리 편집</h1>
-    <p class="sub">카테고리를 바꾸면 스크린샷과 링크에 모두 적용됩니다.</p>
+    <h1 class="title">폴더 편집</h1>
+    <p class="sub">폴더를 바꾸면 스크린샷과 링크에 모두 적용됩니다.</p>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
 
     <form class="inline-form" th:action="@{/categories}" method="post">
-        <input type="text" name="name" maxlength="30" placeholder="새 카테고리" aria-label="새 카테고리" required>
+        <input type="text" name="name" maxlength="30" placeholder="새 폴더" aria-label="새 폴더" required>
         <button type="submit" class="pill pill-filled">추가</button>
     </form>
 
-    <p class="box" th:if="${#lists.isEmpty(categories)}">카테고리가 없습니다.</p>
+    <p class="box" th:if="${#lists.isEmpty(categories)}">폴더가 없습니다.</p>
     <ul class="stack">
         <li th:each="category : ${categories}">
             <form class="inline-form" th:action="@{/categories/{id}/rename(id=${category.id})}" method="post">
-                <input type="text" name="name" th:value="${category.name}" maxlength="30" required aria-label="카테고리 이름">
+                <input type="text" name="name" th:value="${category.name}" maxlength="30" required aria-label="폴더 이름">
                 <button type="submit" class="pill">이름 변경</button>
                 <a class="pill pill-danger" th:href="@{/categories/{id}/delete(id=${category.id})}">삭제</a>
             </form>

@@ -102,7 +102,7 @@ public class AnalysisResult {
                         String newEvidence, Instant now) {
         requireNotOrganized();
         if (newCategory != null && !newCategory.getUser().getId().equals(screenshot.getUser().getId())) {
-            throw new IllegalArgumentException("다른 사용자의 카테고리입니다.");
+            throw new IllegalArgumentException("다른 사용자의 폴더입니다.");
         }
         String validTitle = limited(newTitle, TITLE_MAX_LENGTH, "제목");
         String validEvidence = limited(newEvidence, EVIDENCE_MAX_LENGTH, "근거 문장");

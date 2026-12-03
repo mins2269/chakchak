@@ -157,10 +157,10 @@ public class Screenshot {
 
     /** 정리 완료: 본인의 카테고리가 반드시 있고 '나중에'가 아니다. 분석 중에는 정리할 수 없다. */
     public void organize(Category newCategory) {
-        Objects.requireNonNull(newCategory, "정리하려면 카테고리가 필요합니다.");
+        Objects.requireNonNull(newCategory, "정리하려면 폴더가 필요합니다.");
         requireNotAnalyzing();
         if (!newCategory.getUser().getId().equals(user.getId())) {
-            throw new IllegalArgumentException("다른 사용자의 카테고리입니다.");
+            throw new IllegalArgumentException("다른 사용자의 폴더입니다.");
         }
         this.category = newCategory;
         this.status = ScreenshotStatus.ORGANIZED;

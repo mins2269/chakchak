@@ -78,7 +78,7 @@ class CategoryManagementTests extends IntegrationTest {
     void 대소문자만_다른_이름도_중복이다() throws Exception {
         add(me, "Travel");
 
-        add(me, "travel").andExpect(flash().attribute("error", "이미 있는 카테고리 이름입니다."));
+        add(me, "travel").andExpect(flash().attribute("error", "이미 있는 폴더 이름입니다."));
         rename(me, first(me).id(), "TRAVEL").andExpect(flash().attributeExists("error"));
 
         assertThat(names(me)).containsExactly("쿠폰", "일정·신청", "공부", "맛집·장소", "Travel");

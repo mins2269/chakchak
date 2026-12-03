@@ -65,7 +65,7 @@ public class CategoryController {
 
     @ExceptionHandler(DuplicateCategoryNameException.class)
     public String duplicateName(HttpServletRequest request) {
-        return redirectWithError(request, "이미 있는 카테고리 이름입니다.");
+        return redirectWithError(request, "이미 있는 폴더 이름입니다.");
     }
 
     private String redirectWithError(HttpServletRequest request, String message) {

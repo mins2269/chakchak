@@ -14,6 +14,11 @@
     const stop = document.getElementById('stop');
     const result = document.getElementById('result');
 
+    const saveStatus = document.getElementById('save-status');
+    const SAVED_MS = 1800;
+    let saveStatusTimer = null;
+    const photos = Array.from(root.querySelectorAll('.photo-card'));
+    photos.forEach(fitToPhoto);
     const items = Array.from(root.querySelectorAll('.item')).map(createItem);
     let current = Number(root.dataset.start);
     show(current);
@@ -72,9 +77,31 @@
         items[current].flush();
         current = index;
         items.forEach((item, i) => item.element.hidden = i !== current);
+        photos.forEach((photo, i) => photo.hidden = i !== current);
         document.getElementById('position').textContent = `${current + 1} / ${items.length}`;
         previous.disabled = current === 0;
         next.disabled = current === items.length - 1;
+    }
+
+    // 카드의 비율을 사진에 맞춘다. 크기는 CSS가 남는 공간에 맞춘다.
+    function fitToPhoto(card) {
+        const image = card.querySelector('img');
+        const apply = () => {
+            if (image.naturalWidth > 0) {
+                card.style.setProperty('--ratio', image.naturalWidth / image.naturalHeight);
+            }
+        };
+        image.addEventListener('load', apply);
+        apply();
+    }
+
+    // 화면 아래에 잠깐 띄운다. 저장하지 못한 안내는 남겨 둔다.
+    function showSaveStatus(text, keep) {
+        clearTimeout(saveStatusTimer);
+        saveStatus.textContent = text;
+        if (!keep) {
+            saveStatusTimer = setTimeout(() => saveStatus.textContent = '', SAVED_MS);
+        }
     }
 
     function createItem(element) {
@@ -83,7 +110,6 @@
         const radios = Array.from(element.querySelectorAll('.category'));
         const actionButtons = Array.from(element.querySelectorAll('.action'));
         const notice = element.querySelector('.notice');
-        const saveStatus = element.querySelector('.save-status');
 
         let action = element.dataset.action;
         let changed = 0;    // 입력이 바뀐 횟수
@@ -127,7 +153,7 @@
             } else if (action === 'DELETE') {
                 notice.textContent = '삭제로 선택했어요. 정리를 적용할 때 삭제해요.';
             } else if (hasText && !radios.some(radio => radio.checked)) {
-                notice.textContent = '카테고리를 골라 주세요.';
+                notice.textContent = '폴더를 골라 주세요.';
             } else {
                 notice.textContent = '';
             }
@@ -145,7 +171,6 @@
             }
             const sending = changed;
             const category = radios.find(radio => radio.checked);
-            saveStatus.textContent = '저장 중…';
             try {
                 await send({
                     categoryId: category ? Number(category.value) : null,
@@ -154,9 +179,9 @@
                     action
                 });
                 saved = sending;
-                saveStatus.textContent = '임시 저장했어요.';
+                showSaveStatus('임시 저장했어요.', false);
             } catch (error) {
-                saveStatus.textContent = `저장하지 못했어요. ${error.message}`;
+                showSaveStatus(`저장하지 못했어요. ${error.message}`, true);
             }
         }
 
@@ -181,7 +206,7 @@
                 throw new Error(body.message || '입력값을 확인해 주세요.');
             }
             if (response.status === 404) {
-                throw new Error('스크린샷이나 카테고리가 없습니다. 새로고침해 주세요.');
+                throw new Error('스크린샷이나 폴더가 없습니다. 새로고침해 주세요.');
             }
             if (!response.ok) {
                 throw new Error('다시 시도해 주세요.');

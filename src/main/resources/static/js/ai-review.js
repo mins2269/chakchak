@@ -9,7 +9,8 @@
             heading.textContent = title || heading.dataset.empty;
             item.querySelector('.head-category').textContent =
                     category ? category.nextElementSibling.textContent : '해당 없음';
-            item.querySelector('.head-tags').textContent = tags ? ` · ${tags}` : '';
+            item.querySelector('.head-tags').textContent =
+                    tags.split(',').map(tag => tag.trim()).filter(Boolean).join(' · ') || '없음';
         });
     });
 })();

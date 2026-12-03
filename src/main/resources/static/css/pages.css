@@ -109,28 +109,45 @@ body:has(> .tabbar) > main.page.home > .folder-stage { flex-shrink: 1; }
 #upload-status:empty { display: none; }
 
 /* ---- 사용자 모드 ---- */
+/* 한 화면에 맞춘다. 사진이 남는 높이를 모두 쓰고, 모자라면(낮은 화면) 가운데가 스크롤된다. */
+body.fit-screen { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+body.fit-screen > main.page { flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+body.fit-screen > main.page > * { flex-shrink: 0; }
 .page.sort { gap: 8px; }
-#sort { --frame: clamp(180px, 34vh, 340px); --frame: clamp(180px, 34dvh, 340px); display: flex; flex-direction: column; gap: 8px; }
+body.fit-screen > main.page.sort > #sort { display: flex; flex: 1 0 auto; flex-direction: column; gap: 8px; }
 .sort-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sort-header b { font-size: 18px; }
-/* 이전·다음 버튼은 사진 가운데 높이에 겹쳐 놓는다. */
-.photo-nav { position: relative; z-index: 2; height: 0; margin-bottom: -8px; }
-.photo-nav button { position: absolute; top: calc(var(--frame) / 2 - 22px); width: var(--touch); padding: 0; font-size: 20px; }
-.photo-nav #previous { left: 8px; }
-.photo-nav #next { right: 8px; }
-.item { display: flex; flex-direction: column; gap: 8px; touch-action: pan-y; }
-.frame {
-    position: relative; height: var(--frame); overflow: hidden;
-    border-radius: 20px; background: var(--blue-soft); user-select: none;
+/* 이전·다음은 사진 양옆 바깥에 둔다. 첫 장과 끝 장에서는 회색 비활성이다. */
+.viewer { display: grid; grid-template-columns: var(--touch) minmax(0, 1fr) var(--touch); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 8px; flex: 1 1 0; min-height: 200px; touch-action: pan-y; }
+.viewer > button { width: var(--touch); height: var(--touch); padding: 0; border-radius: 50%; font-size: 20px; }
+.photos { display: flex; align-items: center; justify-content: center; height: 100%; min-width: 0; container-type: size; }
+/* 카드의 폭은 사진 비율(--ratio, sort.js가 넣는다)을 따른다. 가로 사진은 폭에서 멈춘다. */
+.photo-card {
+    --ratio: .5;
+    position: relative; width: min(100cqw, calc(100cqh * var(--ratio))); aspect-ratio: var(--ratio);
+    overflow: hidden; border-radius: 20px; background: var(--blue-soft); user-select: none;
 }
-.frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.photo-card img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .caption {
     position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
-    padding: 0 10px; border-radius: 12px; background: var(--surface); font-size: 12px; white-space: nowrap;
+    padding: 0 10px; border-radius: 14px; background: var(--surface); font-size: 12px; white-space: nowrap;
 }
+.item { display: flex; flex-direction: column; gap: 8px; }
 .item .memo { height: var(--touch); }
-.item .notice { color: var(--danger); font-weight: 700; }
-.item .notice:empty, .item .save-status:empty { margin-top: -8px; }
+.item .notice { color: var(--danger); font-weight: 700; font-size: 13px; }
+.item .notice:empty { display: none; }
+/* 임시 저장 알림: 하단 안전 영역 위에 알림 자리를 늘 비워 두고 그 안에 잠깐 띄운다.
+   자리가 본문 밖에 있어 스크롤해도 입력칸과 버튼을 가리지 않고, 뜨고 사라져도 화면이 움직이지 않는다. */
+body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
+.save-slot {
+    display: flex; flex-shrink: 0; align-items: center; justify-content: center;
+    min-height: calc(48px + env(safe-area-inset-bottom)); padding: 4px 16px calc(4px + env(safe-area-inset-bottom));
+}
+.save-toast {
+    max-width: 100%; padding: 8px 16px; border-radius: 20px;
+    background: var(--text); color: var(--surface); font-size: 13px; line-height: 1.5; text-align: center;
+}
+.save-toast:empty { display: none; }
 
 /* ---- 결과 ---- */
 .edit-link { display: flex; align-items: center; min-height: var(--touch); flex-shrink: 0; font-size: 13px; font-weight: 700; }
@@ -160,14 +177,32 @@ body:has(> .tabbar) > main.page.home > .folder-stage { flex-shrink: 1; }
     padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: var(--surface);
 }
 
-.review-head { display: flex; gap: 10px; }
-.review-thumb { width: 96px; height: 128px; flex-shrink: 0; border-radius: 8px; object-fit: cover; background: var(--blue-soft); }
-.review-item summary { width: fit-content; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; list-style: none; }
-.review-item summary::-webkit-details-marker { display: none; }
-.review-item details[open] summary { background: var(--blue); color: var(--surface); }
-.details-body { padding-top: 8px; }
-.chip-danger span { border-color: var(--danger); color: var(--danger); }
-.chip-danger input:checked + span { background: var(--danger); color: var(--surface); }
+.review-head { display: flex; align-items: center; gap: 10px; }
+.review-thumb { width: 84px; height: 112px; flex-shrink: 0; border-radius: 10px; object-fit: cover; object-position: center top; background: var(--blue-soft); }
+.review-head b { font-size: 15px; }
+.review-values { padding: 10px 12px; border-radius: 12px; background: var(--surface); font-size: 13px; line-height: 1.9; }
+.review-values p { display: flex; gap: 6px; }
+.review-values .label { width: 28px; flex-shrink: 0; color: var(--sub); }
+.head-category { font-weight: 700; color: var(--blue); }
+.head-tags { font-weight: 500; min-width: 0; }
+.review-meta { font-size: 12px; line-height: 1.5; color: var(--sub); }
+/* 정리, 나중에, 수정, 삭제. 고른 것은 채운다. */
+.review-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.choice { position: relative; display: flex; }
+.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choice span {
+    display: flex; flex: 1; align-items: center; justify-content: center; height: var(--touch);
+    border: 1.5px solid var(--blue); border-radius: 22px; background: var(--surface); color: var(--blue);
+    font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.choice input:checked + span { background: var(--blue); color: var(--surface); }
+.choice input:focus-visible + span { outline: 3px solid var(--blue-dark); outline-offset: 1px; }
+.choice-danger span { border-color: var(--danger); color: var(--danger); }
+.choice-danger input:checked + span { background: var(--danger); color: var(--surface); }
+/* '수정'은 펼침 표시라 켜면 연한 파랑으로 보인다. 접혀 있어도 입력값은 함께 보낸다. */
+.choice-edit input:checked + span { background: var(--blue-soft); color: var(--blue-dark); }
+.review-edit { display: none; }
+.review-item:has(.edit-toggle:checked) .review-edit { display: flex; }
 
 /* ---- 보관함, 상세, 카테고리 ---- */
 .page.has-tabbar > .photo { max-height: 50vh; max-height: 50dvh; }

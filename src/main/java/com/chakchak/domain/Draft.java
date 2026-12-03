@@ -81,7 +81,7 @@ public class Draft {
     /** 입력값 전체를 바꾼다. 규칙에 어긋나면 아무것도 바꾸지 않는다. */
     public void write(Category newCategory, String tagInput, String memoInput, DraftAction newAction, Instant now) {
         if (newCategory != null && !newCategory.getUser().getId().equals(screenshot.getUser().getId())) {
-            throw new IllegalArgumentException("다른 사용자의 카테고리입니다.");
+            throw new IllegalArgumentException("다른 사용자의 폴더입니다.");
         }
         String newTags = String.join(",", TagNames.parse(tagInput));
         String newMemo = normalizeMemo(memoInput);

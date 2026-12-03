@@ -77,8 +77,9 @@ class UnorganizedTests extends IntegrationTest {
         mockMvc.perform(get("/").with(user(me)))
                 .andExpect(content().string(containsString("<span id=\"unorganized-count\">2</span>")));
         mockMvc.perform(get("/sort").with(user(me)))
-                .andExpect(content().string(containsString("미정리 2장 중 2장")))
+                // 모두 넘겨 볼 수 있으면 장수 안내가 없다.
                 .andExpect(content().string(not(containsString("분석 중"))))
+                .andExpect(content().string(not(containsString("임시 저장 "))))
                 .andExpect(content().string(not(containsString("AI가 붙인"))));
     }
 
@@ -117,7 +118,7 @@ class UnorganizedTests extends IntegrationTest {
         assertThat(session.items()).hasSize(1);
         assertThat(session.analyzingCount()).isEqualTo(1);
         mockMvc.perform(get("/sort").with(user(me)))
-                .andExpect(content().string(containsString("미정리 2장 중 1장 · 분석 중 1장")));
+                .andExpect(content().string(containsString("분석 중 1장은 끝나면 정리할 수 있어요.")));
     }
 
     @Test

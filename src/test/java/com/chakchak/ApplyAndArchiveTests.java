@@ -144,7 +144,7 @@ class ApplyAndArchiveTests extends IntegrationTest {
 
         assertThat(sortService.result(me.getId(), false).applicable()).isFalse();
         mockMvc.perform(get("/sort/result").with(user(me)))
-                .andExpect(content().string(containsString("카테고리를 골라 주세요.")))
+                .andExpect(content().string(containsString("폴더를 골라 주세요.")))
                 .andExpect(content().string(matchesPattern("(?s).*<button type=\"submit\" disabled=\"disabled\">.*")));
         assertThatThrownBy(() -> applyService.apply(me.getId(), shown(me, false)))
                 .isInstanceOf(CategoryRequiredException.class);

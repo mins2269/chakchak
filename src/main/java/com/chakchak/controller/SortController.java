@@ -77,7 +77,7 @@ public class SortController {
         } catch (ResultChangedException e) {
             redirectAttributes.addFlashAttribute("error", "이미 적용했거나 내용이 바뀌었습니다. 다시 확인해 주세요.");
         } catch (CategoryRequiredException e) {
-            redirectAttributes.addFlashAttribute("error", "카테고리를 골라 주세요.");
+            redirectAttributes.addFlashAttribute("error", "폴더를 골라 주세요.");
         }
         redirectAttributes.addAttribute("later", later);
         return "redirect:/sort/result";

@@ -27,7 +27,7 @@ class TabPageTests extends IntegrationTest {
                 .andExpect(content().string(containsString("준비 중")))
                 .andExpect(content().string(containsString("class=\"top-fill\"")));
         mockMvc.perform(get("/settings").with(user(ME))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("href=\"/categories\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("href=\"/categories\""))))
                 .andExpect(content().string(containsString("href=\"/push\"")))
                 .andExpect(content().string(containsString("action=\"/logout\"")))
                 .andExpect(content().string(containsString("name=\"pushEndpoint\"")));

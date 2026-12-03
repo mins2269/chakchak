@@ -3,7 +3,7 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('사용자 모드 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="fit-screen">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page sort">
     <h1 class="sr-only" th:text="${later} ? '사용자 모드 - 나중에' : '사용자 모드 - 미정리'">사용자 모드</h1>
@@ -24,24 +24,27 @@
         <p class="sub">중단해도 선택은 저장돼요. '정리 적용' 전까지 바꿀 수 있어요.</p>
         <noscript><p class="alert">사용자 모드를 쓰려면 JavaScript를 켜 주세요.</p></noscript>
 
-        <div class="photo-nav">
+        <!--/* 사진은 이전·다음 버튼 사이에 두고, 입력은 아래에 둔다. sort.js가 같은 순서의 사진과 입력을 함께 바꾼다. */-->
+        <div class="viewer">
             <button type="button" id="previous" class="pill" aria-label="이전 사진">‹</button>
+            <div class="photos">
+                <div class="photo-card" th:each="item : ${sortSession.items}" hidden>
+                    <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
+                    <p class="caption" th:text="|촬영일 ${#temporals.format(item.takenOn, 'yyyy-MM-dd')}|"></p>
+                </div>
+            </div>
             <button type="button" id="next" class="pill" aria-label="다음 사진">›</button>
         </div>
 
         <section th:each="item : ${sortSession.items}" class="item" hidden
                  th:data-url="@{/screenshots/{id}/draft(id=${item.id})}" th:data-action="${item.action}">
-            <div class="frame">
-                <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
-                <p class="caption" th:text="|촬영일 ${#temporals.format(item.takenOn, 'yyyy-MM-dd')}|"></p>
-            </div>
             <div class="two">
-                <button type="button" class="action btn-danger" data-action="DELETE" aria-pressed="false">삭제</button>
                 <button type="button" class="action btn-secondary" data-action="LATER" aria-pressed="false">나중에</button>
+                <button type="button" class="action btn-danger" data-action="DELETE" aria-pressed="false">삭제</button>
             </div>
             <form class="stack" autocomplete="off" onsubmit="return false">
                 <fieldset>
-                    <legend>카테고리 (정리하려면 필수)</legend>
+                    <legend>폴더 (정리하려면 필수)</legend>
                     <div class="chips">
                         <label class="chip" th:each="category : ${categories}">
                             <input type="radio" class="category" th:name="|category-${item.id}|" th:value="${category.id}"
@@ -50,21 +53,26 @@
                         </label>
                         <button type="button" class="clear-category pill">선택 해제</button>
                     </div>
-                    <p class="sub" th:if="${#lists.isEmpty(categories)}">카테고리가 없습니다. 카테고리 편집에서 추가해 주세요.</p>
+                    <p class="sub" th:if="${#lists.isEmpty(categories)}">폴더가 없습니다. 보관함의 '편집'에서 추가해 주세요.</p>
                 </fieldset>
                 <input type="text" class="tags" th:value="${item.tags}" aria-label="태그 (선택, 쉼표로 구분, 최대 7개, 각 15자)"
                        placeholder="태그 (선택, 쉼표로 구분, 7개까지)">
                 <textarea class="memo" rows="1" maxlength="1000" th:text="${item.memo}" aria-label="메모 (선택)" placeholder="메모 (선택)"></textarea>
             </form>
             <p class="notice" aria-live="polite"></p>
-            <p class="save-status sub" role="status"></p>
         </section>
 
-        <p class="sub center" th:text="|${later ? '나중에' : '미정리'} ${sortSession.targetCount}장 중 ${#lists.size(sortSession.items)}장${sortSession.analyzingCount > 0 ? ' · 분석 중 ' + sortSession.analyzingCount + '장' : ''}|"></p>
-        <p class="sub center" th:text="|임시 저장 ${sortSession.draftedCount}장|"></p>
+        <!--/* 넘겨 보는 장수가 전체보다 적을 때만 이유를 알린다. 50장은 SortService.MAX_ITEMS */-->
+        <p class="sub center" th:with="rest=${sortSession.targetCount - sortSession.analyzingCount - #lists.size(sortSession.items)}"
+           th:if="${sortSession.analyzingCount > 0 or rest > 0}"
+           th:text="${rest <= 0} ? |분석 중 ${sortSession.analyzingCount}장은 끝나면 정리할 수 있어요.|
+                    : (${sortSession.analyzingCount == 0} ? |한 번에 50장까지예요. 남은 ${rest}장은 이어서 정리해요.|
+                    : |분석 중 ${sortSession.analyzingCount}장은 끝나면, 50장을 넘는 ${rest}장은 이어서 정리해요.|)"></p>
     </div>
-    <a class="text-link" th:href="@{/categories}">카테고리 편집</a>
 </main>
+<div class="save-slot" th:unless="${#lists.isEmpty(sortSession.items)}">
+    <p id="save-status" class="save-toast" role="status"></p>
+</div>
 <script th:src="@{/js/sort.js}"></script>
 </body>
 </html>

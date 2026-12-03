@@ -17,6 +17,7 @@ public class HomeController {
     @GetMapping("/")
     public String home(@AuthenticationPrincipal LoginUser loginUser, Model model) {
         model.addAttribute("summary", screenshotService.summarize(loginUser.getId()));
+        model.addAttribute("folders", screenshotService.recentFolders(loginUser.getId()));
         return "home";
     }
 }

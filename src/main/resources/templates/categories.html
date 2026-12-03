@@ -1,30 +1,31 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>카테고리 편집 - 착착</title>
+    <th:block th:replace="~{fragments/layout :: head('카테고리 편집 - 착착', '#ffffff')}"></th:block>
 </head>
 <body>
-<h1>카테고리 편집</h1>
-<p>카테고리를 바꾸면 스크린샷과 링크에 모두 적용됩니다.</p>
-<p th:if="${error}" th:text="${error}" role="alert"></p>
+<main class="page has-tabbar">
+    <a class="back topbar" th:href="@{/archive}">‹ 보관함</a>
+    <h1 class="title">카테고리 편집</h1>
+    <p class="sub">카테고리를 바꾸면 스크린샷과 링크에 모두 적용됩니다.</p>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
 
-<form th:action="@{/categories}" method="post">
-    <label>새 카테고리 <input type="text" name="name" maxlength="30" required></label>
-    <button type="submit">추가</button>
-</form>
+    <form class="inline-form" th:action="@{/categories}" method="post">
+        <input type="text" name="name" maxlength="30" placeholder="새 카테고리" aria-label="새 카테고리" required>
+        <button type="submit" class="pill pill-filled">추가</button>
+    </form>
 
-<p th:if="${#lists.isEmpty(categories)}">카테고리가 없습니다.</p>
-<ul>
-    <li th:each="category : ${categories}">
-        <form th:action="@{/categories/{id}/rename(id=${category.id})}" method="post">
-            <input type="text" name="name" th:value="${category.name}" maxlength="30" required aria-label="카테고리 이름">
-            <button type="submit">이름 변경</button>
-            <a th:href="@{/categories/{id}/delete(id=${category.id})}">삭제</a>
-        </form>
-    </li>
-</ul>
-<p><a th:href="@{/}">홈</a></p>
+    <p class="box" th:if="${#lists.isEmpty(categories)}">카테고리가 없습니다.</p>
+    <ul class="stack">
+        <li th:each="category : ${categories}">
+            <form class="inline-form" th:action="@{/categories/{id}/rename(id=${category.id})}" method="post">
+                <input type="text" name="name" th:value="${category.name}" maxlength="30" required aria-label="카테고리 이름">
+                <button type="submit" class="pill">이름 변경</button>
+                <a class="pill pill-danger" th:href="@{/categories/{id}/delete(id=${category.id})}">삭제</a>
+            </form>
+        </li>
+    </ul>
+</main>
+<nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
 </body>
 </html>

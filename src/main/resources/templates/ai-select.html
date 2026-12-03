@@ -1,52 +1,52 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AI 모드 - 착착</title>
-    <script th:src="@{/js/ai-select.js}" defer></script>
+    <th:block th:replace="~{fragments/layout :: head('AI 모드 - 착착', '#ffffff')}"></th:block>
 </head>
 <body>
-<h1 th:text="${later} ? 'AI 모드 - 나중에' : 'AI 모드 - 미정리'">AI 모드</h1>
-<p th:if="${error}" th:text="${error}" role="alert"></p>
-<p th:text="|한 번에 최대 ${select.maxItems}장까지 분석할 수 있어요.|"></p>
-<p th:if="${select.analyzingCount > 0}" th:text="|분석 중인 스크린샷 ${select.analyzingCount}장은 선택할 수 없어요.|"></p>
+<main class="page">
+    <a class="back topbar" th:href="@{/}">‹ 홈</a>
+    <h1 class="title" th:text="${later} ? 'AI 모드 - 나중에' : 'AI 모드 - 미정리'">AI 모드</h1>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
+    <p class="sub" th:text="|한 번에 최대 ${select.maxItems}장까지 분석할 수 있어요.|"></p>
+    <p class="sub" th:if="${select.analyzingCount > 0}" th:text="|분석 중인 스크린샷 ${select.analyzingCount}장은 선택할 수 없어요.|"></p>
+    <a class="row row-chevron" th:href="@{/ai/review}">분석을 마친 결과 확인하기</a>
 
-<p><a th:href="@{/ai/review}">분석을 마친 결과 확인하기</a></p>
+    <p class="box" th:if="${#lists.isEmpty(select.items)}">AI로 분석할 스크린샷이 없습니다.</p>
 
-<th:block th:if="${#lists.isEmpty(select.items)}">
-    <p>AI로 분석할 스크린샷이 없습니다.</p>
-</th:block>
+    <form id="ai-select" class="stack grow" th:action="@{/ai/request}" method="post" th:data-max="${select.maxItems}"
+          th:unless="${#lists.isEmpty(select.items)}">
+        <input type="hidden" name="later" th:value="${later}">
+        <div class="select-bar">
+            <span><span id="selected-count">0</span><span th:text="|장 선택 (최대 ${select.maxItems}장)|"></span></span>
+            <span class="select-buttons">
+                <button type="button" id="select-all" class="pill" hidden>전체 선택</button>
+                <button type="button" id="clear-all" class="pill" hidden>선택 해제</button>
+            </span>
+        </div>
+        <p id="select-notice" class="status" role="status"></p>
+        <ul class="grid">
+            <li th:each="item : ${select.items}">
+                <label class="tile">
+                    <input type="checkbox" name="item" th:value="${item.id}" th:disabled="${!item.selectable()}">
+                    <span class="tile-picture"><img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy"></span>
+                    <span class="tile-date" th:text="|촬영일 ${item.takenOn}|"></span>
+                    <span class="tile-state" th:switch="${item.state.name()}">
+                        <span th:case="'NEW'">새로 분석</span>
+                        <span th:case="'RETRYABLE'">분석 실패 - 다시 분석할 수 있어요 (1회)</span>
+                        <span th:case="'HAS_SUGGESTION'">분석 결과가 있어요 - 바로 확인</span>
+                        <span th:case="'FAILED_FINAL'">분석 실패 - 직접 정리해 주세요</span>
+                        <span th:case="*">선택할 수 없어요</span>
+                    </span>
+                </label>
+            </li>
+        </ul>
+        <div class="spacer"></div>
+        <div class="sticky-actions"><button type="submit">선택한 사진 AI 분석</button></div>
+    </form>
 
-<form id="ai-select" th:action="@{/ai/request}" method="post" th:data-max="${select.maxItems}"
-      th:unless="${#lists.isEmpty(select.items)}">
-    <input type="hidden" name="later" th:value="${later}">
-    <p>
-        <button type="button" id="select-all" hidden>전체 선택</button>
-        <button type="button" id="clear-all" hidden>선택 해제</button>
-        <span th:text="|선택 |"></span><span id="selected-count">0</span><span th:text="|장 / 최대 ${select.maxItems}장|"></span>
-    </p>
-    <p id="select-notice" role="status"></p>
-    <ul>
-        <li th:each="item : ${select.items}">
-            <label>
-                <input type="checkbox" name="item" th:value="${item.id}" th:disabled="${!item.selectable()}">
-                <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" width="120" loading="lazy">
-                <span th:text="|촬영일 ${item.takenOn}|"></span>
-                <span th:switch="${item.state.name()}">
-                    <span th:case="'NEW'">새로 분석</span>
-                    <span th:case="'RETRYABLE'">분석 실패 - 다시 분석할 수 있어요 (1회)</span>
-                    <span th:case="'HAS_SUGGESTION'">분석 결과가 있어요 - 바로 확인</span>
-                    <span th:case="'FAILED_FINAL'">분석 실패 - 직접 정리해 주세요</span>
-                    <span th:case="*">선택할 수 없어요</span>
-                </span>
-            </label>
-        </li>
-    </ul>
-    <p><button type="submit">분석</button></p>
-</form>
-
-<p><a th:href="@{/sort(later=${later})}">사용자 모드로 정리</a></p>
-<p><a th:href="@{/}">홈</a></p>
+    <a class="text-link" th:href="@{/sort(later=${later})}">사용자 모드로 정리</a>
+</main>
+<script th:src="@{/js/ai-select.js}"></script>
 </body>
 </html>

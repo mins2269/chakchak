@@ -1,0 +1,153 @@
+/* 공통 부품: 버튼, 입력창, 상자, 목록 행, 칩, 탭바 */
+
+/* ---- 버튼: button 요소의 기본 모양이 주 버튼이다 ---- */
+button, .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--button-height);
+    padding: 0 20px;
+    flex-shrink: 0;
+    border: 2px solid var(--blue);
+    border-radius: 26px;
+    background: var(--blue);
+    color: var(--surface);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn:hover { color: var(--surface); }
+.btn-secondary { background: var(--surface); color: var(--blue); }
+.btn-secondary:hover { color: var(--blue); }
+
+/* 삭제: 연한 빨강 배경, 빨강 테두리, 휴지통. 글자를 바꾸는 코드가 있어 아이콘은 CSS로 그린다. */
+.btn-danger { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+.btn-danger:hover { color: var(--danger); }
+.btn-danger::before {
+    content: '';
+    width: 20px; height: 20px; flex-shrink: 0;
+    background: currentColor;
+    -webkit-mask: var(--trash) center / contain no-repeat;
+    mask: var(--trash) center / contain no-repeat;
+}
+.btn-danger {
+    --trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'/%3E%3C/svg%3E");
+}
+.btn-danger[aria-pressed="true"] { background: var(--danger); color: var(--surface); }
+.btn-secondary[aria-pressed="true"] { background: var(--blue); color: var(--surface); }
+
+button:disabled, .btn[aria-disabled="true"] {
+    border-color: var(--off);
+    background: var(--off);
+    color: var(--off-text);
+    cursor: default;
+}
+
+/* 작은 알약 버튼. 터치 영역은 44px을 지킨다. */
+.pill {
+    display: inline-flex;
+    min-height: var(--touch);
+    padding: 0 14px;
+    border: 1px solid var(--blue);
+    border-radius: 22px;
+    background: var(--surface);
+    color: var(--blue);
+    font-size: 13px;
+    white-space: nowrap;
+}
+a.pill { align-items: center; justify-content: center; font-weight: 700; text-decoration: none; }
+.pill-filled { background: var(--blue); color: var(--surface); }
+.pill-filled:hover { color: var(--surface); }
+.pill-danger { border-color: var(--danger); color: var(--danger); }
+.pill-danger:hover { color: var(--danger); }
+
+.actions { display: flex; flex-direction: column; gap: 10px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.two > .btn, .two > button { padding: 0 8px; }
+
+.back { display: flex; align-items: center; align-self: flex-start; min-height: var(--touch); font-size: 14px; text-decoration: none; }
+.text-link { display: flex; align-items: center; justify-content: center; min-height: var(--touch); font-size: 13px; font-weight: 700; text-decoration: none; }
+
+/* ---- 입력창 ---- */
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], textarea {
+    width: 100%;
+    min-height: var(--touch);
+    padding: 0 12px;
+    border: 1px solid var(--input-line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    /* 16px보다 작으면 아이폰이 입력할 때 화면을 확대한다. */
+    font-size: 16px;
+    font-weight: 400;
+}
+textarea { padding: 9px 12px; line-height: 1.5; resize: vertical; }
+.check { display: flex; align-items: center; gap: 10px; min-height: var(--touch); font-size: 14px; }
+.check input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--blue); }
+
+/* 고르는 칩: label 안에 input과 span을 둔다. */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 3px; margin: -3px; }
+.chip { position: relative; display: flex; flex-shrink: 0; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span {
+    display: flex; align-items: center; min-height: var(--touch); padding: 0 14px;
+    border: 1px solid var(--blue); border-radius: 22px;
+    background: var(--surface); color: var(--blue);
+    font-size: 13px; white-space: nowrap; cursor: pointer;
+}
+.chip input:checked + span { background: var(--blue); color: var(--surface); font-weight: 700; }
+.chip input:focus-visible + span { outline: 3px solid var(--blue-dark); outline-offset: 1px; }
+
+/* ---- 상자와 목록 ---- */
+.box { padding: 12px 14px; border-radius: 16px; background: var(--info); }
+.box-blue { background: var(--blue-soft); color: var(--blue-dark); }
+.box-danger { background: var(--danger-bg); }
+.box-outline { border: 2px solid var(--blue); }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.bullets { padding-left: 18px; list-style: disc; }
+
+.alert { padding: 12px 14px; border-radius: 16px; background: var(--danger-bg); color: var(--danger); font-weight: 700; }
+.status { padding: 12px 14px; border-radius: 16px; background: var(--info); }
+.status:empty { padding: 0; }
+
+.row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: var(--button-height); width: 100%; padding: 8px 16px;
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surface); color: var(--text);
+    font-family: inherit; font-size: 15px; font-weight: 400; text-align: left; text-decoration: none;
+}
+.row:hover { color: var(--text); }
+.row-chevron::after { content: '›'; flex-shrink: 0; }
+.row-main { flex: 1; min-width: 0; }
+
+.thumb { width: 48px; height: 64px; flex-shrink: 0; border-radius: 8px; object-fit: cover; background: var(--blue-soft); }
+.photo { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 20px; background: var(--blue-soft); }
+
+/* ---- 하단 탭바 ---- */
+.tabbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+}
+.tabbar a {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    color: var(--sub); font-size: 12px; font-weight: 500; text-decoration: none;
+}
+.tabbar a[aria-current="page"] { color: var(--blue); font-weight: 700; }
+/* 키보드나 스크립트로 옮겨 간 요소가 탭바 뒤에 숨지 않게 한다. */
+html:has(.tabbar) { scroll-padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 12px); }

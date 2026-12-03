@@ -1,25 +1,23 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="manifest" th:href="@{/manifest.json}">
-    <link rel="apple-touch-icon" th:href="@{/icons/apple-touch-icon.png}">
-    <title>로그인 - 착착</title>
+    <th:block th:replace="~{fragments/layout :: head('로그인 - 착착', '#ffffff')}"></th:block>
 </head>
 <body>
-<h1>로그인</h1>
-<p th:if="${param.error}" role="alert">이메일 또는 비밀번호가 맞지 않습니다.</p>
-<p th:if="${param.blocked}" role="alert">로그인 시도가 많아 잠시 막았습니다. 5분 뒤에 다시 시도해 주세요.</p>
-<p th:if="${param.logout}">로그아웃했습니다.</p>
-<p th:if="${param.relogin}" role="alert">다시 로그인해 주세요.</p>
-<p th:if="${param.signup}" role="status">가입은 완료됐습니다. 로그인해 주세요.</p>
-<form th:action="@{/login}" method="post">
-    <p><label>이메일 <input type="email" name="email" autocomplete="username" required></label></p>
-    <p><label>비밀번호 <input type="password" name="password" autocomplete="current-password" required></label></p>
-    <p><label><input type="checkbox" name="remember-me" checked> 자동 로그인</label></p>
-    <button type="submit">로그인</button>
-</form>
-<p><a th:href="@{/signup}">회원가입</a></p>
+<main class="page auth">
+    <h1 class="title">로그인</h1>
+    <p th:if="${param.error}" class="alert" role="alert">이메일 또는 비밀번호가 맞지 않습니다.</p>
+    <p th:if="${param.blocked}" class="alert" role="alert">로그인 시도가 많아 잠시 막았습니다. 5분 뒤에 다시 시도해 주세요.</p>
+    <p th:if="${param.logout}" class="status">로그아웃했습니다.</p>
+    <p th:if="${param.relogin}" class="alert" role="alert">다시 로그인해 주세요.</p>
+    <p th:if="${param.signup}" class="status" role="status">가입은 완료됐습니다. 로그인해 주세요.</p>
+    <form class="actions" th:action="@{/login}" method="post">
+        <label class="field">이메일 <input type="email" name="email" autocomplete="username" placeholder="name@example.com" required></label>
+        <label class="field">비밀번호 <input type="password" name="password" autocomplete="current-password" placeholder="비밀번호" required></label>
+        <label class="check"><input type="checkbox" name="remember-me" checked> 자동 로그인 (30일)</label>
+        <button type="submit">로그인</button>
+    </form>
+    <a class="btn btn-secondary" th:href="@{/signup}">회원가입</a>
+</main>
 </body>
 </html>

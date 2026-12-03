@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>나중에 폴더</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>body{margin:0}a{color:#2563eb}a:hover{color:#1d4ed8}</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#ffffff;color:#111114;font-family:'Noto Sans KR',sans-serif">
+<div style="flex-grow:1;min-height:0;overflow:auto;padding:36px 20px 20px;display:flex;flex-direction:column;gap:12px"><a href="Library.dc.html" style="display:flex;align-items:center;min-height:44px;flex-shrink:0;font-size:14px;text-decoration:none">‹ 보관함</a><h1 style="margin:0;font-size:28px;line-height:1.35;font-weight:900;letter-spacing:-1px">나중에 정리</h1><div style="font-size:40px;font-weight:700">2장</div><p style="margin:0;font-size:13px;line-height:1.6;color:#55555e">정리 방법을 선택해 주세요.</p><a href="Swipe.dc.html" style="display:flex;flex-direction:column;gap:6px;padding:22px;flex-shrink:0;border-radius:20px;border:2px solid #2563eb;color:#111114;text-decoration:none"><b style="font-size:18px">사용자 모드</b><span style="font-size:13px;color:#55555e">한 장씩 넘기며 직접 정리해요. 한 번에 최대 50장</span></a><a href="AiSelect.dc.html" style="display:flex;flex-direction:column;gap:6px;padding:22px;flex-shrink:0;border-radius:20px;background:#2563eb;color:#ffffff;text-decoration:none"><b style="font-size:18px">AI 모드</b><span style="font-size:13px">사진을 골라 AI 분석을 받아요. 한 번에 최대 20장</span></a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+
+renderVals() {
+const s = this.state || {};
+const chipList = (names, cur, set) => names.map((n,i)=>({name:n,on:i===cur,bg:i===cur?'#2563eb':'#ffffff',fg:i===cur?'#ffffff':'#2563eb',pick:()=>set(i)}));
+return {};
+}
+}
+</script>
+</body>
+</html>

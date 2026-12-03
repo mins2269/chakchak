@@ -1,0 +1,30 @@
+/* 디자인 값. 화면 CSS에서는 색을 직접 쓰지 않고 이 변수를 쓴다. (docs/design/prototype) */
+:root {
+    --font: 'Noto Sans KR', sans-serif;
+
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --blue-soft: #dbeafe;
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --outside: #e8e8ee;
+    --text: #111114;
+    --sub: #55555e;
+    --line: #e2e2e7;
+    --input-line: #d5d8e2;
+    --info: #f4f6fb;
+    --danger: #b42318;
+    --danger-bg: #fdeaea;
+    --off: #e8e8ee;
+    --off-text: #8a8a94;
+    --card-warm: #ffe8c7;
+    --card-empty: #f9f9fb;
+    --dash: #c3c8d4;
+    --dash-icon: #a2a8b6;
+
+    --column: 430px;
+    --side: 20px;
+    --button-height: 52px;
+    --touch: 44px;
+    --tabbar-height: 76px;
+}

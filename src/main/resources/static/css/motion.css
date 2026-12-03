@@ -1,0 +1,23 @@
+/* 화면 전환과 눌림 효과. 동작 줄이기를 켠 사용자에게는 모두 끈다.
+   화면 전환(cross-document View Transitions)을 지원하지 않는 브라우저는 아래 규칙을 무시하고 그냥 이동한다. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+
+    ::view-transition-old(root) { animation: 200ms ease-out both page-out; }
+    ::view-transition-new(root) { animation: 200ms ease-out both page-in; }
+
+    @keyframes page-out { to { opacity: 0; } }
+    @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+
+    /* 탭바와 상단 고정 영역은 화면이 바뀌어도 제자리에 있는 것처럼 보인다.
+       이름은 한 화면에 하나만 있어야 한다. */
+    .tabbar { view-transition-name: tabbar; }
+    .topbar { view-transition-name: topbar; }
+    ::view-transition-group(tabbar), ::view-transition-group(topbar) { animation-duration: 200ms; }
+
+    button, .btn, .pill, .row, .chip span, .card, .tile { transition: transform 100ms ease-out; }
+    button:active:not(:disabled), .btn:active:not([aria-disabled="true"]), a.pill:active, a.row:active,
+    .chip span:active, a.card:active, .tile:active { transform: scale(.98); }
+    /* 기울어진 카드는 기울기를 유지한 채 눌린다. */
+    a.card:active { transform: rotate(var(--tilt, 0deg)) scale(.98); }
+}

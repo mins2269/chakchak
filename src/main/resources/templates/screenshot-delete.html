@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>스크린샷 삭제 - 착착</title>
+    <th:block th:replace="~{fragments/layout :: head('스크린샷 삭제 - 착착', '#ffffff')}"></th:block>
 </head>
 <body>
-<h1>스크린샷 삭제</h1>
-<img th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷" width="160">
-<p>착착에 저장한 이미지와 정보를 삭제할까요?</p>
-<p>사진의 원본은 남아 있어요.</p>
-<form th:action="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}" method="post">
-    <button type="submit">삭제</button>
-</form>
-<p><a th:href="@{/archive/screenshots/{id}(id=${screenshot.id})}">취소</a></p>
+<main class="page">
+    <h1 class="title">스크린샷 삭제</h1>
+    <img class="photo" th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷">
+    <div class="box box-danger">
+        <p>착착에 저장한 이미지와 정보를 삭제할까요?</p>
+        <p>사진의 원본은 남아 있어요.</p>
+    </div>
+    <form class="actions" th:action="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}" method="post">
+        <button type="submit" class="btn-danger">삭제</button>
+    </form>
+    <a class="btn btn-secondary" th:href="@{/archive/screenshots/{id}(id=${screenshot.id})}">취소</a>
+</main>
 </body>
 </html>

@@ -2,6 +2,7 @@ package com.chakchak.repository;
 
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.ScreenshotStatus;
+import com.chakchak.dto.FolderActivity;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
@@ -37,6 +38,15 @@ public interface ScreenshotRepository extends JpaRepository<Screenshot, Long> {
     List<Screenshot> findAllByUserIdAndLaterTrueOrderByUploadedAtDescIdDesc(Long userId);
 
     long countByUserIdAndCategoryId(Long userId, Long categoryId);
+
+    /** 사진이 있는 카테고리를 가장 최근에 올린 사진 순으로 */
+    @Query("""
+            select new com.chakchak.dto.FolderActivity(c.id, c.name, count(s), max(s.uploadedAt))
+            from Screenshot s join s.category c
+            where s.user.id = :userId
+            group by c.id, c.name
+            order by max(s.uploadedAt) desc, c.id desc""")
+    List<FolderActivity> findFolderActivities(@Param("userId") Long userId);
 
     long countByUserIdAndLaterTrue(Long userId);
 

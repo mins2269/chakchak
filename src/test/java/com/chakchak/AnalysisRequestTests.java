@@ -361,9 +361,13 @@ class AnalysisRequestTests extends IntegrationTest {
     @Test
     void 홈과_나중에_폴더에서_AI_모드로_갈_수_있다() throws Exception {
         screenshot(me).moveToLater();
+        // 홈의 모드 버튼은 미정리 사진이 있을 때만 링크다.
+        mockMvc.perform(get("/").with(user(me)))
+                .andExpect(content().string(not(containsString(" href=\"/ai\""))));
+        screenshot(me);
 
         mockMvc.perform(get("/").with(user(me)))
-                .andExpect(content().string(containsString("href=\"/ai\"")));
+                .andExpect(content().string(containsString(" href=\"/ai\"")));
         mockMvc.perform(get("/archive/later").with(user(me)))
                 .andExpect(content().string(containsString("href=\"/ai?later=true\"")));
     }

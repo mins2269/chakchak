@@ -1,42 +1,46 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>결과 - 착착</title>
-    <script th:src="@{/js/reload-on-back.js}" defer></script>
+    <th:block th:replace="~{fragments/layout :: head('결과 - 착착', '#ffffff')}"></th:block>
 </head>
 <body>
-<h1>결과</h1>
-<p th:if="${error}" th:text="${error}" role="alert"></p>
-<p th:if="${#lists.isEmpty(result.items)}">적용할 항목이 없습니다.</p>
+<main class="page">
+    <a class="back topbar" th:href="@{/sort(later=${later})}">‹ 계속 정리</a>
+    <h1 class="title">결과 확인</h1>
+    <p th:unless="${#lists.isEmpty(result.items)}" class="sub"
+       th:text="|저장 ${result.items.?[action.name() == 'ORGANIZE' and categoryName != null].size()} · 삭제 ${result.deleteCount()} · 나중에 ${result.items.?[action.name() == 'LATER'].size()}|"></p>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
+    <p th:if="${#lists.isEmpty(result.items)}" class="box">적용할 항목이 없습니다.</p>
 
-<ul>
-    <li th:each="item : ${result.items}">
-        <p th:text="|촬영일 ${item.takenOn}|"></p>
-        <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" width="160" loading="lazy">
-        <th:block th:if="${item.action.name() == 'ORGANIZE'}">
-            <p th:if="${item.categoryName}" th:text="|정리: ${item.categoryName}|"></p>
-            <p th:if="${item.missingCategory()}" role="alert">카테고리를 골라 주세요.</p>
-        </th:block>
-        <p th:if="${item.action.name() == 'LATER'}">나중에</p>
-        <p th:if="${item.action.name() == 'DELETE'}">삭제</p>
-        <th:block th:if="${item.action.name() != 'DELETE'}">
-            <p th:if="${item.tags != ''}" th:text="|태그: ${item.tags}|"></p>
-            <p th:if="${item.memo != ''}" th:text="|메모: ${item.memo}|"></p>
-        </th:block>
-        <p><a th:href="@{/sort(later=${later},item=${item.id})}">수정</a></p>
-    </li>
-</ul>
+    <ul class="stack">
+        <li th:each="item : ${result.items}" class="row">
+            <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
+            <div class="row-main">
+                <p><b th:text="|촬영일 ${item.takenOn}|"></b></p>
+                <th:block th:if="${item.action.name() == 'ORGANIZE'}">
+                    <p class="sub" th:if="${item.categoryName}" th:text="|정리: ${item.categoryName}|"></p>
+                    <p class="danger-text" th:if="${item.missingCategory()}" role="alert">카테고리를 골라 주세요.</p>
+                </th:block>
+                <p class="sub" th:if="${item.action.name() == 'LATER'}">나중에</p>
+                <p class="danger-text" th:if="${item.action.name() == 'DELETE'}">삭제</p>
+                <th:block th:if="${item.action.name() != 'DELETE'}">
+                    <p class="sub" th:if="${item.tags != ''}" th:text="|태그: ${item.tags}|"></p>
+                    <p class="sub" th:if="${item.memo != ''}" th:text="|메모: ${item.memo}|"></p>
+                </th:block>
+            </div>
+            <a class="edit-link" th:href="@{/sort(later=${later},item=${item.id})}">수정</a>
+        </li>
+    </ul>
 
-<form th:action="@{/sort/apply}" method="post" th:unless="${#lists.isEmpty(result.items)}">
-    <input type="hidden" name="later" th:value="${later}">
-    <input type="hidden" name="item" th:each="item : ${result.items}" th:value="|${item.id}_${item.version}|">
-    <p th:if="${result.deleteCount() > 0}"
-       th:text="|${result.deleteCount()}장은 삭제합니다. 사진의 원본은 남아 있어요.|"></p>
-    <button type="submit" th:disabled="${!result.applicable()}">정리 적용</button>
-</form>
-<p><a th:href="@{/sort(later=${later})}">사용자 모드로 돌아가기</a></p>
-<p><a th:href="@{/}">홈</a></p>
+    <form class="actions" th:action="@{/sort/apply}" method="post" th:unless="${#lists.isEmpty(result.items)}">
+        <input type="hidden" name="later" th:value="${later}">
+        <input type="hidden" name="item" th:each="item : ${result.items}" th:value="|${item.id}_${item.version}|">
+        <p class="box box-danger" th:if="${result.deleteCount() > 0}"
+           th:text="|${result.deleteCount()}장은 삭제합니다. 사진의 원본은 남아 있어요.|"></p>
+        <button type="submit" th:disabled="${!result.applicable()}">정리 적용</button>
+    </form>
+    <a class="text-link" th:href="@{/}">홈</a>
+</main>
+<script th:src="@{/js/reload-on-back.js}"></script>
 </body>
 </html>

@@ -1,22 +1,24 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>카테고리 삭제 - 착착</title>
+    <th:block th:replace="~{fragments/layout :: head('카테고리 삭제 - 착착', '#ffffff')}"></th:block>
 </head>
 <body>
-<h1>카테고리 삭제</h1>
-<p><strong th:text="${category.name}"></strong> 카테고리를 삭제할까요?</p>
-<ul>
-    <li>스크린샷과 링크에 모두 적용됩니다.</li>
-    <li>이 카테고리의 알림이 멈춥니다.</li>
-    <li>스크린샷은 지워지지 않고 '나중에'로 옮겨집니다.</li>
-    <li>링크는 지워지지 않고 '분류 없음'이 됩니다.</li>
-</ul>
-<form th:action="@{/categories/{id}/delete(id=${category.id})}" method="post">
-    <button type="submit">삭제</button>
-</form>
-<p><a th:href="@{/categories}">취소</a></p>
+<main class="page">
+    <h1 class="title">카테고리 삭제</h1>
+    <div class="box box-danger stack">
+        <p><strong th:text="${category.name}"></strong> 카테고리를 삭제할까요?</p>
+        <ul class="bullets">
+            <li>스크린샷과 링크에 모두 적용됩니다.</li>
+            <li>이 카테고리의 알림이 멈춥니다.</li>
+            <li>스크린샷은 지워지지 않고 '나중에'로 옮겨집니다.</li>
+            <li>링크는 지워지지 않고 '분류 없음'이 됩니다.</li>
+        </ul>
+    </div>
+    <form class="actions" th:action="@{/categories/{id}/delete(id=${category.id})}" method="post">
+        <button type="submit" class="btn-danger">삭제</button>
+    </form>
+    <a class="btn btn-secondary" th:href="@{/categories}">취소</a>
+</main>
 </body>
 </html>

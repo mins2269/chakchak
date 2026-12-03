@@ -1,21 +1,23 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>보관함 - 착착</title>
+    <th:block th:replace="~{fragments/layout :: head('보관함 - 착착', '#ffffff')}"></th:block>
 </head>
 <body>
-<h1>보관함</h1>
-<p th:if="${message}" th:text="${message}" role="status"></p>
-<h2>스크린샷</h2>
-<ul>
-    <li th:each="folder : ${archive.folders}">
-        <a th:href="@{/archive/categories/{id}(id=${folder.categoryId})}" th:text="|${folder.name} (${folder.count}장)|"></a>
-    </li>
-    <li><a th:href="@{/archive/later}" th:text="|나중에 (${archive.laterCount}장)|"></a></li>
-</ul>
-<p><a th:href="@{/categories}">카테고리 편집</a></p>
-<p><a th:href="@{/}">홈</a></p>
+<main class="page has-tabbar">
+    <div class="title-row topbar">
+        <h1 class="title">보관함</h1>
+        <a class="pill" th:href="@{/categories}" aria-label="카테고리 편집">편집</a>
+    </div>
+    <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
+    <a class="row row-chevron row-banner" th:href="@{/archive/later}" th:text="|나중에 (${archive.laterCount}장)|"></a>
+    <h2 class="section">스크린샷</h2>
+    <ul class="stack">
+        <li th:each="folder : ${archive.folders}">
+            <a class="row row-chevron" th:href="@{/archive/categories/{id}(id=${folder.categoryId})}" th:text="|${folder.name} (${folder.count}장)|"></a>
+        </li>
+    </ul>
+</main>
+<nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
 </body>
 </html>

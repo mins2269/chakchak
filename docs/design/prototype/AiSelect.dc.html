@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AI 분석할 사진 선택</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>body{margin:0}a{color:#2563eb}a:hover{color:#1d4ed8}</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#ffffff;color:#111114;font-family:'Noto Sans KR',sans-serif">
+<div style="flex-grow:1;min-height:0;overflow:auto;padding:36px 20px 20px;display:flex;flex-direction:column;gap:12px"><a href="Home.dc.html" style="display:flex;align-items:center;min-height:44px;flex-shrink:0;font-size:14px;text-decoration:none">‹ 홈</a><h1 style="margin:0;font-size:28px;line-height:1.35;font-weight:900;letter-spacing:-1px">AI 모드</h1><div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;flex-shrink:0"><span>{{count}}장 선택 (최대 20장)</span><button onClick="{{all}}" style="min-height:44px;flex-shrink:0;padding:0 14px;border-radius:22px;border:1px solid #2563eb;font-family:inherit;font-size:13px;white-space:nowrap;background:#ffffff;color:#2563eb">전체 선택</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex-shrink:0"><sc-for list="{{shots}}" as="p" hint-placeholder-count="7"><button onClick="{{p.tap}}" aria-pressed="{{p.on}}" style="height:104px;border-radius:12px;border:3px solid {{p.line}};background:#dbeafe;color:#111114;font-family:inherit;font-size:14px">{{p.text}}</button></sc-for></div><div style="flex-grow:1"></div><button onClick="{{analyze}}" style="min-height:52px;flex-shrink:0;border-radius:26px;font-family:inherit;font-size:15px;font-weight:700;border:0;background:#2563eb;color:#ffffff">선택한 사진 AI 분석</button><sc-if value="{{ask}}" hint-placeholder-val="{{false}}"><div role="status" style="padding:12px 14px;border-radius:16px;background:#f4f6fb;font-size:14px;line-height:1.6;flex-shrink:0;border:2px solid #2563eb;display:flex;flex-direction:column;gap:8px"><span><b>AI 분석에 동의할까요? (선택)</b><br>분류와 만료일 읽기에 써요. 민감 번호를 가린 글자를 AI에 보내며, 무료 AI에 보낸 내용은 제공사의 제품 개선에 쓰일 수 있어요. 외부 글자 추출을 쓰면 이미지도 전송돼요.</span><a href="AiReview.dc.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:52px;flex-shrink:0;border-radius:26px;font-family:inherit;font-size:15px;font-weight:700;border:0;background:#2563eb;color:#ffffff">동의하고 분석</a><a href="Swipe.dc.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:52px;flex-shrink:0;border-radius:26px;font-family:inherit;font-size:15px;font-weight:700;border:0;background:#ededf1;color:#111114">동의 안 함 · 직접 정리</a></div></sc-if></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+
+renderVals() {
+const s = this.state || {};
+const chipList = (names, cur, set) => names.map((n,i)=>({name:n,on:i===cur,bg:i===cur?'#2563eb':'#ffffff',fg:i===cur?'#ffffff':'#2563eb',pick:()=>set(i)}));
+const sel = s.sel ?? [0,1,2];
+const shots = [0,1,2,3,4,5,6].map(i=>{const on=sel.includes(i);return {on,line:on?'#2563eb':'#dbeafe',text:(i+1)+(on?' ✓':''),tap:()=>this.setState({sel:on?sel.filter(x=>x!==i):sel.concat(i),ask:false})};});
+return {shots,count:sel.length,all:()=>this.setState({sel:[0,1,2,3,4,5,6]}),ask:!!s.ask,analyze:()=>{if(sel.length)this.setState({ask:true});}};
+}
+}
+</script>
+</body>
+</html>

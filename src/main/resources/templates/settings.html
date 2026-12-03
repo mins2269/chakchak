@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('설정 - 착착', '#ffffff')}"></th:block>
+</head>
+<body>
+<main class="page has-tabbar">
+    <h1 class="title">설정</h1>
+    <div class="stack">
+        <a class="row row-chevron" th:href="@{/categories}">카테고리 편집</a>
+        <a class="row row-chevron" th:href="@{/push}">알림 시험</a>
+        <form id="logout-form" th:action="@{/logout}" method="post">
+            <input type="hidden" name="pushEndpoint">
+            <button type="submit" class="row row-chevron">로그아웃</button>
+        </form>
+    </div>
+</main>
+<nav th:replace="~{fragments/layout :: tabbar('settings')}"></nav>
+<script th:src="@{/js/logout-push.js}"></script>
+</body>
+</html>

@@ -96,6 +96,27 @@
         document.getElementById('total-count').textContent = summary.total;
         document.getElementById('organized-count').textContent = summary.organized;
         document.getElementById('unorganized-count').textContent = summary.unorganized;
+        document.getElementById('later-count').textContent = summary.later;
+        showState(summary);
+    }
+
+    // 처음 올린 뒤에는 빈 상태의 문구를 바꾸고 모드 버튼을 쓸 수 있게 한다.
+    function showState(summary) {
+        document.getElementById('home-counts').hidden = summary.total === 0;
+        const none = document.getElementById('empty-none');
+        if (none) {
+            none.hidden = summary.total > 0;
+            document.getElementById('empty-unsorted').hidden = summary.total === 0;
+        }
+        document.querySelectorAll('.mode').forEach(link => {
+            if (summary.unorganized > 0) {
+                link.setAttribute('href', link.dataset.href);
+                link.removeAttribute('aria-disabled');
+            } else {
+                link.removeAttribute('href');
+                link.setAttribute('aria-disabled', 'true');
+            }
+        });
     }
 
     function addMessage(text) {

@@ -1,0 +1,62 @@
+/* 글꼴, 기본 요소, 모바일 우선 레이아웃 */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* 화면을 넘기는 코드가 hidden을 쓴다. display를 정한 규칙이 덮지 못하게 한다. */
+[hidden] { display: none !important; }
+
+html { background: var(--surface); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html:has(body.page-gray) { background: var(--bg); }
+
+body {
+    margin: 0 auto;
+    max-width: var(--column);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+body.page-gray { background: var(--bg); }
+
+/* 넓은 화면에서는 가운데 열만 쓰고 바깥은 회색으로 둔다. */
+@media (min-width: 431px) {
+    html, html:has(body.page-gray) { background: var(--outside); }
+    body { box-shadow: 0 0 24px rgba(20, 30, 60, .08); }
+}
+
+.page {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: calc(36px + env(safe-area-inset-top))
+             calc(var(--side) + env(safe-area-inset-right))
+             20px
+             calc(var(--side) + env(safe-area-inset-left));
+}
+/* 탭바가 없는 화면은 본문이 아래 안전 영역을 비운다. */
+.page:last-of-type:not(.has-tabbar) { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+
+h1, h2, p, ul, fieldset, form { margin: 0; }
+ul { padding: 0; list-style: none; }
+fieldset { padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+img { max-width: 100%; }
+a { color: var(--blue); }
+a:hover { color: var(--blue-dark); }
+:focus-visible { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
+
+.title { font-size: 28px; line-height: 1.35; font-weight: 900; letter-spacing: -1px; }
+.sub { font-size: 13px; color: var(--sub); }
+.center { text-align: center; }
+.spacer { flex: 1 0 0; }
+.sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+}

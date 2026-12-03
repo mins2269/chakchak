@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>상세 - 착착</title>
+    <th:block th:replace="~{fragments/layout :: head('스크린샷 - 착착', '#ffffff')}"></th:block>
 </head>
 <body>
-<h1 th:text="|촬영일 ${screenshot.takenOn}|"></h1>
-<img th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷" width="320">
-<p th:if="${screenshot.categoryName}" th:text="|카테고리: ${screenshot.categoryName}|"></p>
-<p th:if="${screenshot.later}">'나중에' 폴더</p>
-<p th:if="${!#lists.isEmpty(screenshot.tags)}" th:text="|태그: ${#strings.listJoin(screenshot.tags, ', ')}|"></p>
-<p th:if="${screenshot.memo}" th:text="|메모: ${screenshot.memo}|"></p>
-<p><a th:href="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}">삭제</a></p>
-<p th:if="${screenshot.categoryId}"><a th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}">폴더로</a></p>
-<p th:if="${screenshot.later}"><a th:href="@{/archive/later}">폴더로</a></p>
-<p><a th:href="@{/archive}">보관함</a></p>
+<main class="page has-tabbar">
+    <a class="back topbar" th:if="${screenshot.categoryId}" th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}">‹ 폴더로</a>
+    <a class="back topbar" th:if="${screenshot.later}" th:href="@{/archive/later}">‹ 폴더로</a>
+    <a class="back topbar" th:if="${screenshot.categoryId == null and !screenshot.later}" th:href="@{/archive}">‹ 보관함</a>
+    <h1 class="title" th:text="|촬영일 ${screenshot.takenOn}|"></h1>
+    <img class="photo" th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷">
+    <div class="box" th:if="${screenshot.categoryName != null or screenshot.later or !#lists.isEmpty(screenshot.tags) or screenshot.memo != null}">
+        <p th:if="${screenshot.categoryName}" th:text="|카테고리: ${screenshot.categoryName}|"></p>
+        <p th:if="${screenshot.later}">'나중에' 폴더</p>
+        <p th:if="${!#lists.isEmpty(screenshot.tags)}" th:text="|태그: ${#strings.listJoin(screenshot.tags, ', ')}|"></p>
+        <p class="pre" th:if="${screenshot.memo}" th:text="|메모: ${screenshot.memo}|"></p>
+    </div>
+    <a class="btn btn-danger" th:href="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}">삭제</a>
+</main>
+<nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
 </body>
 </html>

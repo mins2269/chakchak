@@ -3,6 +3,7 @@ package com.chakchak;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -361,13 +362,16 @@ class AnalysisRequestTests extends IntegrationTest {
     @Test
     void 홈과_나중에_폴더에서_AI_모드로_갈_수_있다() throws Exception {
         screenshot(me).moveToLater();
-        // 홈의 모드 버튼은 미정리 사진이 있을 때만 링크다.
+        // '나중에'만 있으면 홈의 정리하기는 꺼져 있다.
         mockMvc.perform(get("/").with(user(me)))
-                .andExpect(content().string(not(containsString(" href=\"/ai\""))));
+                .andExpect(content().string(matchesPattern("(?s).*id=\"sort-open\"[^>]*disabled=\"disabled\".*")));
         screenshot(me);
 
+        // 정리하기가 여는 선택 창의 두 링크는 기존 분류 흐름으로 간다.
         mockMvc.perform(get("/").with(user(me)))
-                .andExpect(content().string(containsString(" href=\"/ai\"")));
+                .andExpect(content().string(not(matchesPattern("(?s).*id=\"sort-open\"[^>]*disabled=\"disabled\".*"))))
+                .andExpect(content().string(containsString("href=\"/ai\"")))
+                .andExpect(content().string(containsString("href=\"/sort\"")));
         mockMvc.perform(get("/archive/later").with(user(me)))
                 .andExpect(content().string(containsString("href=\"/ai?later=true\"")));
     }

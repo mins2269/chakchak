@@ -33,11 +33,15 @@ public interface ScreenshotRepository extends JpaRepository<Screenshot, Long> {
     List<Screenshot> findAllByUserIdAndLaterAndStatusInOrderByUploadedAtAscIdAsc(
             Long userId, boolean later, Collection<ScreenshotStatus> statuses);
 
-    List<Screenshot> findAllByUserIdAndCategoryIdOrderByUploadedAtDescIdDesc(Long userId, Long categoryId);
+    /** 폴더 안: 최근에 찍은 것부터. 촬영일 정보가 없던 사진의 촬영일은 올린 날이다. */
+    List<Screenshot> findAllByUserIdAndCategoryIdOrderByTakenOnDescUploadedAtDescIdDesc(Long userId, Long categoryId);
 
-    List<Screenshot> findAllByUserIdAndLaterTrueOrderByUploadedAtDescIdDesc(Long userId);
+    List<Screenshot> findAllByUserIdAndLaterTrueOrderByTakenOnDescUploadedAtDescIdDesc(Long userId);
 
     long countByUserIdAndCategoryId(Long userId, Long categoryId);
+
+    /** 폴더에서 가장 최근에 올린 본인의 스크린샷 */
+    Optional<Screenshot> findFirstByUserIdAndCategoryIdOrderByUploadedAtDescIdDesc(Long userId, Long categoryId);
 
     /** 사진이 있는 카테고리를 가장 최근에 올린 사진 순으로 */
     @Query("""

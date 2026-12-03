@@ -9,6 +9,9 @@
         <h1 class="title">보관함</h1>
         <a class="pill" th:href="@{/categories}" aria-label="카테고리 편집">편집</a>
     </div>
+    <p class="sub">정리 <strong id="organized-count" th:text="${summary.organized}">0</strong> /
+        <span id="total-count" th:text="${summary.total}">0</span>장 · 나중에
+        <span id="later-count" th:text="${summary.later}">0</span>장</p>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <a class="row row-chevron row-banner" th:href="@{/archive/later}" th:text="|나중에 (${archive.laterCount}장)|"></a>
     <h2 class="section">스크린샷</h2>

@@ -4,6 +4,7 @@ import com.chakchak.dto.ScreenshotDetail;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.ArchiveService;
 import com.chakchak.service.DeleteService;
+import com.chakchak.service.ScreenshotService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -20,11 +21,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ArchiveController {
 
     private final ArchiveService archiveService;
+    private final ScreenshotService screenshotService;
     private final DeleteService deleteService;
 
     @GetMapping
     public String folders(@AuthenticationPrincipal LoginUser loginUser, Model model) {
         model.addAttribute("archive", archiveService.folders(loginUser.getId()));
+        model.addAttribute("summary", screenshotService.summarize(loginUser.getId()));
         return "archive";
     }
 

@@ -46,23 +46,47 @@ class HomeScreenTests extends IntegrationTest {
         other = signUp("other@example.com");
     }
 
+    private static final String SORT_OFF = "(?s).*id=\"sort-open\"[^>]*disabled=\"disabled\".*";
+    private static final String UPLOAD_SECONDARY = "(?s).*id=\"upload-button\" class=\"btn upload-button btn-secondary\".*";
+
     @Test
-    void 처음에는_빈_안내를_보여주고_모드_버튼은_링크가_아니다() throws Exception {
+    void 처음에는_빈_안내를_보여주고_올리기가_주_버튼이다() throws Exception {
         home(me).andExpect(content().string(containsString("아직 저장한 스크린샷이 없어요")))
                 .andExpect(content().string(matchesPattern("(?s).*id=\"home-counts\"[^>]*hidden.*")))
-                .andExpect(content().string(matchesPattern("(?s).*id=\"mode-sort\"[^>]*aria-disabled=\"true\".*")))
-                .andExpect(content().string(not(containsString(" href=\"/sort\""))))
-                .andExpect(content().string(not(containsString("최근 분류한 폴더"))));
+                .andExpect(content().string(matchesPattern(SORT_OFF)))
+                .andExpect(content().string(not(matchesPattern(UPLOAD_SECONDARY))));
     }
 
     @Test
-    void 분류한_폴더가_없어도_올린_사진이_있으면_모드_버튼을_쓴다() throws Exception {
+    void 분류한_폴더가_없어도_올린_사진이_있으면_정리하기가_주_버튼이다() throws Exception {
         upload(me, 0);
 
         home(me).andExpect(content().string(matchesPattern("(?s).*id=\"empty-none\"[^>]*hidden.*")))
                 .andExpect(content().string(containsString("아직 분류한 폴더가 없어요")))
-                .andExpect(content().string(containsString(" href=\"/sort\"")))
-                .andExpect(content().string(containsString(" href=\"/ai\"")));
+                .andExpect(content().string(containsString("<span id=\"unorganized-count\">1</span>")))
+                .andExpect(content().string(not(matchesPattern(SORT_OFF))))
+                .andExpect(content().string(matchesPattern(UPLOAD_SECONDARY)));
+    }
+
+    @Test
+    void 정리하기는_두_모드를_고르는_선택_창을_연다() throws Exception {
+        home(me).andExpect(content().string(containsString("data-sheet-open=\"sort-sheet\"")))
+                .andExpect(content().string(matchesPattern("(?s).*id=\"sort-sheet\" class=\"sheet-layer\" hidden.*")))
+                .andExpect(content().string(containsString("role=\"dialog\" aria-modal=\"true\"")))
+                .andExpect(content().string(containsString("어떻게 정리할까요?")))
+                .andExpect(content().string(containsString("AI가 알아서 분류하고 만료일을 읽어요")))
+                .andExpect(content().string(containsString("한 장씩 넘기면서 직접 분류해요")));
+    }
+
+    @Test
+    void 홈에는_폴더_카드와_미정리_장수만_둔다() throws Exception {
+        upload(me, 0).organize(categories(me).get(0));
+
+        home(me).andExpect(content().string(not(containsString("최근 분류한 폴더"))))
+                .andExpect(content().string(not(containsString("보관함에서 전체 보기"))))
+                .andExpect(content().string(not(containsString("10MB까지"))))
+                .andExpect(content().string(not(containsString("나중에"))))
+                .andExpect(content().string(containsString("accept=\"image/jpeg,image/png,image/webp\"")));
     }
 
     @Test
@@ -83,26 +107,39 @@ class HomeScreenTests extends IntegrationTest {
                         org.assertj.core.groups.Tuple.tuple("쿠폰", 2L, "오늘"),
                         org.assertj.core.groups.Tuple.tuple("공부", 1L, "어제"),
                         org.assertj.core.groups.Tuple.tuple("맛집·장소", 1L, "3일 전"));
-        assertThat(folders.more()).isTrue();
         home(me).andExpect(content().string(containsString("folder-stage folders-3")))
-                .andExpect(content().string(containsString("보관함에서 전체 보기")))
                 .andExpect(content().string(containsString("2장 · 오늘")))
                 .andExpect(content().string(not(containsString("일정·신청"))));
     }
 
     @Test
-    void 사진이_있는_카테고리만_폴더로_세고_정리가_끝나면_모드_버튼을_끈다() throws Exception {
+    void 사진이_있는_카테고리만_폴더로_세고_나중에만_남으면_정리하기를_끈다() throws Exception {
         upload(me, 0).organize(categories(me).get(0));
         upload(me, 0).moveToLater();
 
-        HomeFolders folders = screenshotService.recentFolders(me.getId());
-
-        assertThat(folders.cards()).hasSize(1);
-        assertThat(folders.more()).isFalse();
+        assertThat(screenshotService.recentFolders(me.getId()).cards()).hasSize(1);
         home(me).andExpect(content().string(containsString("folder-stage folders-1")))
-                .andExpect(content().string(containsString("<span id=\"later-count\">1</span>")))
-                .andExpect(content().string(not(containsString("보관함에서 전체 보기"))))
-                .andExpect(content().string(not(containsString(" href=\"/ai\""))));
+                .andExpect(content().string(matchesPattern(SORT_OFF)));
+    }
+
+    @Test
+    void 폴더_카드는_가장_최근에_올린_본인_사진을_대표로_쓴다() throws Exception {
+        Category mine = categories(me).get(0);
+        Screenshot old = upload(me, 5);
+        Screenshot recent = upload(me, 1);
+        old.organize(mine);
+        recent.organize(mine);
+        Screenshot theirs = upload(other, 0);
+        theirs.organize(categories(other).get(0));
+
+        assertThat(screenshotService.recentFolders(me.getId()).cards())
+                .extracting(HomeFolder::coverId).containsExactly(recent.getId());
+        home(me).andExpect(content().string(containsString("src=\"/screenshots/" + recent.getId() + "/image\" alt=\"\"")))
+                .andExpect(content().string(not(containsString("/screenshots/" + old.getId() + "/image"))))
+                .andExpect(content().string(not(containsString("/screenshots/" + theirs.getId() + "/image"))))
+                .andExpect(content().string(not(containsString("loading=\"lazy\""))));
+        mockMvc.perform(get("/screenshots/{id}/image", theirs.getId()).with(user(me)))
+                .andExpect(status().isNotFound());
     }
 
     private ResultActions home(LoginUser loginUser) throws Exception {

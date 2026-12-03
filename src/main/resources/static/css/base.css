@@ -4,7 +4,7 @@
 /* 화면을 넘기는 코드가 hidden을 쓴다. display를 정한 규칙이 덮지 못하게 한다. */
 [hidden] { display: none !important; }
 
-html { background: var(--surface); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { background: var(--surface); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
 html:has(body.page-gray) { background: var(--bg); }
 
 body {
@@ -20,6 +20,7 @@ body {
     font-size: 14px;
     line-height: 1.6;
     overflow-wrap: anywhere;
+    overscroll-behavior: none;
 }
 body.page-gray { background: var(--bg); }
 
@@ -60,3 +61,13 @@ a:hover { color: var(--blue-dark); }
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap;
 }
+
+/* ---- 앱 셸: 탭바가 있는 화면은 높이를 화면에 고정하고 가운데 영역만 스크롤한다. ---- */
+html:has(body > .tabbar) { height: 100%; overflow: hidden; }
+body:has(> .tabbar) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+body:has(> .tabbar) > main.page {
+    flex: 1 1 0; min-height: 0;
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+/* 내용은 눌려 줄지 않고 스크롤된다. */
+body:has(> .tabbar) > main.page > * { flex-shrink: 0; }

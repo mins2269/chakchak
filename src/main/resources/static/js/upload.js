@@ -9,10 +9,16 @@
     const input = document.getElementById('upload-files');
     const status = document.getElementById('upload-status');
     const messages = document.getElementById('upload-messages');
+    const toast = document.getElementById('upload-toast');
+    const detail = document.getElementById('upload-detail');
+    const dismiss = document.getElementById('upload-toast-close');
+    const TOAST_MS = 4000;
+    let hideTimer = null;
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
 
     form.addEventListener('submit', event => event.preventDefault());
+    dismiss.addEventListener('click', () => toast.hidden = true);
 
     input.addEventListener('change', async () => {
         const selected = Array.from(input.files);
@@ -21,6 +27,7 @@
         }
         input.disabled = true;
         messages.replaceChildren();
+        showToast('올리는 중…');
 
         const total = {saved: 0, duplicated: 0, failed: 0};
         let files = selected.filter(file => {
@@ -43,7 +50,7 @@
         }
 
         for (let start = 0; start < files.length; start += BATCH_SIZE) {
-            status.textContent = `올리는 중… ${start} / ${files.length}`;
+            showToast(`올리는 중… ${start} / ${files.length}`);
             const batch = files.slice(start, start + BATCH_SIZE);
             try {
                 const response = await send(batch);
@@ -61,8 +68,8 @@
             }
         }
 
-        status.textContent = `성공 ${total.saved}장, 중복 ${total.duplicated}장, 실패 ${total.failed}장`
-            + (excluded > 0 ? `, 제외 ${excluded}장` : '');
+        finishToast(`성공 ${total.saved}장, 중복 ${total.duplicated}장, 실패 ${total.failed}장`
+            + (excluded > 0 ? `, 제외 ${excluded}장` : ''));
         input.value = '';
         input.disabled = false;
     });
@@ -92,31 +99,36 @@
         return response.json();
     }
 
+    // 올린 뒤에는 미정리 장수, 빈 상태의 문구, 두 버튼의 주·보조를 바로 맞춘다.
     function showSummary(summary) {
-        document.getElementById('total-count').textContent = summary.total;
-        document.getElementById('organized-count').textContent = summary.organized;
         document.getElementById('unorganized-count').textContent = summary.unorganized;
-        document.getElementById('later-count').textContent = summary.later;
-        showState(summary);
-    }
-
-    // 처음 올린 뒤에는 빈 상태의 문구를 바꾸고 모드 버튼을 쓸 수 있게 한다.
-    function showState(summary) {
         document.getElementById('home-counts').hidden = summary.total === 0;
         const none = document.getElementById('empty-none');
         if (none) {
             none.hidden = summary.total > 0;
             document.getElementById('empty-unsorted').hidden = summary.total === 0;
         }
-        document.querySelectorAll('.mode').forEach(link => {
-            if (summary.unorganized > 0) {
-                link.setAttribute('href', link.dataset.href);
-                link.removeAttribute('aria-disabled');
-            } else {
-                link.removeAttribute('href');
-                link.setAttribute('aria-disabled', 'true');
-            }
-        });
+        document.getElementById('sort-open').disabled = summary.unorganized === 0;
+        document.getElementById('upload-button').classList.toggle('btn-secondary', summary.unorganized > 0);
+    }
+
+    function showToast(text) {
+        clearTimeout(hideTimer);
+        status.textContent = text;
+        detail.hidden = dismiss.hidden = true;
+        toast.hidden = false;
+        // 앞서 보여준 적용 안내와 겹치지 않게 한다.
+        document.querySelectorAll('.toast[data-timeout]').forEach(other => other.hidden = true);
+    }
+
+    // 파일별 안내가 있으면 읽을 수 있게 남겨 두고, 없으면 잠시 뒤 사라진다.
+    function finishToast(text) {
+        showToast(text);
+        if (messages.children.length > 0) {
+            detail.hidden = dismiss.hidden = false;
+        } else {
+            hideTimer = setTimeout(() => toast.hidden = true, TOAST_MS);
+        }
     }
 
     function addMessage(text) {

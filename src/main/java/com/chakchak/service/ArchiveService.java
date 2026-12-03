@@ -34,12 +34,12 @@ public class ArchiveService {
     public FolderContents category(Long userId, Long categoryId) {
         Category category = categoryService.getOwned(userId, categoryId);
         return new FolderContents(category.getName(), toItems(
-                screenshotRepository.findAllByUserIdAndCategoryIdOrderByUploadedAtDescIdDesc(userId, categoryId)));
+                screenshotRepository.findAllByUserIdAndCategoryIdOrderByTakenOnDescUploadedAtDescIdDesc(userId, categoryId)));
     }
 
     public FolderContents later(Long userId) {
         return new FolderContents("나중에", toItems(
-                screenshotRepository.findAllByUserIdAndLaterTrueOrderByUploadedAtDescIdDesc(userId)));
+                screenshotRepository.findAllByUserIdAndLaterTrueOrderByTakenOnDescUploadedAtDescIdDesc(userId)));
     }
 
     public ScreenshotDetail detail(Long userId, Long screenshotId) {

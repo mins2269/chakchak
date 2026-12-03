@@ -275,11 +275,15 @@ class UploadTests extends IntegrationTest {
 
         mockMvc.perform(get("/").with(user(me)))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "<span id=\"organized-count\">1</span>")))
+                        "<span id=\"unorganized-count\">1</span>")));
+        // 정리한 수와 올린 총 장수는 보관함에서 보여준다.
+        mockMvc.perform(get("/archive").with(user(me)))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<strong id=\"organized-count\">1</strong>")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "<span id=\"total-count\">3</span>")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "<span id=\"unorganized-count\">1</span>")));
+                        "<span id=\"later-count\">1</span>")));
     }
 
     @Test

@@ -4,25 +4,27 @@
     <th:block th:replace="~{fragments/layout :: head(${folder.name} + ' - 착착', '#ffffff')}"></th:block>
 </head>
 <body>
-<main class="page" th:classappend="${later} ? '' : 'has-tabbar'">
+<main class="page has-tabbar">
     <a class="back topbar" th:href="@{/archive}">‹ 보관함</a>
     <h1 class="title" th:text="${folder.name}"></h1>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <p class="sub" th:text="|${#lists.size(folder.items)}장|"></p>
-    <div class="two" th:if="${later and !#lists.isEmpty(folder.items)}">
-        <a class="btn" th:href="@{/ai(later=true)}">AI 모드로 정리</a>
-        <a class="btn btn-secondary" th:href="@{/sort(later=true)}">사용자 모드로 정리</a>
-    </div>
+    <button type="button" data-sheet-open="sort-sheet" aria-haspopup="dialog"
+            th:if="${later and !#lists.isEmpty(folder.items)}">정리하기</button>
     <p class="box" th:if="${#lists.isEmpty(folder.items)}">스크린샷이 없습니다.</p>
-    <ul class="stack">
+    <ul class="photo-grid">
         <li th:each="item : ${folder.items}">
-            <a class="row row-chevron" th:href="@{/archive/screenshots/{id}(id=${item.id})}">
-                <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
-                <span class="row-main" th:text="|촬영일 ${item.takenOn}|"></span>
+            <a th:href="@{/archive/screenshots/{id}(id=${item.id})}">
+                <img th:src="@{/screenshots/{id}/image(id=${item.id})}" th:alt="|촬영일 ${item.takenOn} 스크린샷|" loading="lazy">
             </a>
         </li>
     </ul>
 </main>
-<nav th:unless="${later}" th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
+<nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
+<th:block th:if="${later and !#lists.isEmpty(folder.items)}">
+    <div th:replace="~{fragments/layout :: sortSheet(true)}"></div>
+    <script th:src="@{/js/sheet.js}"></script>
+</th:block>
+<script th:src="@{/js/keep-scroll.js}"></script>
 </body>
 </html>

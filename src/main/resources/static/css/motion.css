@@ -20,4 +20,14 @@
     .chip span:active, a.card:active, .tile:active { transform: scale(.98); }
     /* 기울어진 카드는 기울기를 유지한 채 눌린다. */
     a.card:active { transform: rotate(var(--tilt, 0deg)) scale(.98); }
+
+    /* 선택 창은 아래에서 올라오고 바깥은 같은 시간 동안 어두워진다. */
+    .sheet-layer:not([hidden]) .sheet { animation: sheet-up 200ms ease-out both; }
+    .sheet-layer:not([hidden]) .sheet-dim { animation: fade-in 200ms ease-out both; }
+    @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    /* 선택 창에서 이동할 때 탭바가 어두운 바깥 위로 떠오르지 않게 한다. */
+    .sheet-open .tabbar { view-transition-name: none; }
+    .option { transition: transform 100ms ease-out; }
+    .option:active { transform: scale(.98); }
 }

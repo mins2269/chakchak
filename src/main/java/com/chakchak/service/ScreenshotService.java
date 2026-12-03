@@ -42,9 +42,15 @@ public class ScreenshotService {
         List<HomeFolder> cards = folders.stream()
                 .limit(HOME_FOLDER_COUNT)
                 .map(folder -> new HomeFolder(folder.categoryId(), folder.name(), folder.count(),
-                        daysAgo(folder.lastUploadedAt(), today)))
+                        daysAgo(folder.lastUploadedAt(), today), coverId(userId, folder.categoryId())))
                 .toList();
-        return new HomeFolders(cards, folders.size() > HOME_FOLDER_COUNT);
+        return new HomeFolders(cards);
+    }
+
+    private Long coverId(Long userId, Long categoryId) {
+        return screenshotRepository.findFirstByUserIdAndCategoryIdOrderByUploadedAtDescIdDesc(userId, categoryId)
+                .map(Screenshot::getId)
+                .orElse(null);
     }
 
     private static String daysAgo(Instant uploadedAt, LocalDate today) {

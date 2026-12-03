@@ -2,6 +2,6 @@ package com.chakchak.dto;
 
 import java.util.List;
 
-/** @param more 카드에 보여주지 못한 폴더가 있는지 */
-public record HomeFolders(List<HomeFolder> cards, boolean more) {
+/** 홈에 보여줄 폴더 카드. 최대 3개 */
+public record HomeFolders(List<HomeFolder> cards) {
 }

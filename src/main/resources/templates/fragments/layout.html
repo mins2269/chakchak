@@ -42,5 +42,24 @@
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg>
         <span>설정</span></a>
 </nav>
+
+<!--/* '정리하기' 시트. data-sheet-open="sort-sheet"인 버튼이 연다(sheet.js). later는 '나중에' 항목을 정리할 때 true */-->
+<div th:fragment="sortSheet(later)" id="sort-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sort-sheet-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="sort-sheet-heading" class="sheet-heading">어떻게 정리할까요?</h2>
+        <a class="option option-ai" th:href="${later} ? @{/ai(later=true)} : @{/ai}">
+            <span class="option-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l2 5.5 5.500 2-5.500 2-2 5.500-2-5.500-5.500-2 5.500-2z"/><path d="M19 3v4M17 5h4"/></svg></span>
+            <span class="option-text"><strong>AI 모드</strong><span>AI가 알아서 분류하고 만료일을 읽어요</span></span>
+            <svg class="option-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+        <a class="option" th:href="${later} ? @{/sort(later=true)} : @{/sort}">
+            <span class="option-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.500V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.860-5.990-2.340l-3.600-3.600a2 2 0 0 1 2.830-2.820L7 15"/></svg></span>
+            <span class="option-text"><strong>사용자 모드</strong><span>한 장씩 넘기면서 직접 분류해요</span></span>
+            <svg class="option-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+    </div>
+</div>
 </body>
 </html>

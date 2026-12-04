@@ -3,18 +3,23 @@
 @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
 
-    ::view-transition-old(root) { animation: 200ms ease-out both page-out; }
-    ::view-transition-new(root) { animation: 200ms ease-out both page-in; }
+    /* 화면은 움직이지 않고 짧게 겹쳐 바뀐다. 효과는 브라우저 기본 페이드라 중간에 배경이 비치지 않고,
+       두 화면에서 같은 부분(상태바 자리, 첫 방문 안내의 어두운 바탕)은 그대로 보인다. */
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+        animation-duration: 180ms;
+        animation-timing-function: ease-out;
+    }
 
-    @keyframes page-out { to { opacity: 0; } }
-    @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
-
-    /* 탭바와 상단 고정 영역은 화면이 바뀌어도 제자리에 있는 것처럼 보인다.
+    /* 탭바는 전환에서 빼 제자리에 고정한다. 선택 표시는 새 화면의 것을 바로 보여준다.
        이름은 한 화면에 하나만 있어야 한다. */
     .tabbar { view-transition-name: tabbar; }
-    .top-fill { view-transition-name: top-fill; }
-    .topbar { view-transition-name: topbar; }
-    ::view-transition-group(tabbar), ::view-transition-group(topbar) { animation-duration: 200ms; }
+    ::view-transition-group(tabbar) { animation: none; }
+    ::view-transition-old(tabbar) { display: none; }
+    ::view-transition-new(tabbar) { animation: none; }
+    /* 한쪽 화면에만 탭바가 있으면 화면과 함께 나타나고 사라진다. */
+    ::view-transition-old(tabbar):only-child { display: block; animation: 180ms ease-out both fade-out; }
+    ::view-transition-new(tabbar):only-child { animation: 180ms ease-out both fade-in; }
+    @keyframes fade-out { to { opacity: 0; } }
 
     button, .btn, .pill, .row, .chip span, .card, .tile { transition: transform 100ms ease-out; }
     button:active:not(:disabled), .btn:active:not([aria-disabled="true"]), a.pill:active, a.row:active,

@@ -106,6 +106,7 @@
         shown = null;
         input.blur();
         await search();
+        results.style.visibility = '';
         main.scrollTop = state.top || 0;
     }
 
@@ -118,6 +119,8 @@
         }
     }
     if (saved && saved.q) {
+        // 결과를 다시 읽는 동안 입력 전 안내가 비치지 않게 한다.
+        results.style.visibility = 'hidden';
         restore(saved);
     } else {
         history.replaceState(null, '', location.pathname);

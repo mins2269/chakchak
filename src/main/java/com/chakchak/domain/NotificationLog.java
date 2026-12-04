@@ -65,6 +65,12 @@ public class NotificationLog {
         return new NotificationLog(screenshot, now);
     }
 
+    /** 실패한 기기에 다시 보내기 직전에 남긴다. 같은 행을 쓴다. */
+    public void retry(Instant now) {
+        this.attemptCount++;
+        this.lastAttemptedAt = now;
+    }
+
     /** 여러 기기 중 한 곳이라도 성공하면 보낸 것이다. */
     public void markSent(Instant now) {
         this.status = NotificationStatus.SENT;

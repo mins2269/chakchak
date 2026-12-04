@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -22,6 +23,7 @@ import com.chakchak.repository.NotificationLogRepository;
 import com.chakchak.repository.PushSubscriptionRepository;
 import com.chakchak.repository.UserRepository;
 import com.chakchak.security.LoginUser;
+import com.chakchak.service.AiConsentService;
 import com.chakchak.service.AlertRegisteredEvent;
 import com.chakchak.service.DeleteService;
 import com.chakchak.service.ExpiryNotificationService;
@@ -33,6 +35,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
+import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +63,7 @@ class ExpiryNotificationTests extends IntegrationTest {
     @Autowired NotificationLogRepository logRepository;
     @Autowired PushSubscriptionRepository subscriptionRepository;
     @Autowired ApplicationEvents events;
+    @Autowired AiConsentService aiConsentService;
 
     LoginUser me;
     int sequence;
@@ -204,6 +208,145 @@ class ExpiryNotificationTests extends IntegrationTest {
 
         assertThat(events.stream(AlertRegisteredEvent.class)).extracting(AlertRegisteredEvent::screenshotIds)
                 .containsExactly(List.of(screenshot.getId()), List.of(screenshot.getId()));
+    }
+
+    @Test
+    void 등록_직후_발송은_실패한_기기에만_두_번까지_다시_보낸다() {
+        subscribe(PHONE);
+        subscribe(LAPTOP);
+        sendTo(PHONE, PushOutcome.SENT);
+        sendTo(LAPTOP, PushOutcome.FAILED);
+        Screenshot screenshot = registered("쿠폰", TODAY.plusDays(1));
+
+        notificationService.sendImmediately(List.of(screenshot.getId()), NOW);
+        notificationService.sendImmediately(List.of(screenshot.getId()), NOW);
+        notificationService.sendDue(NOW);
+
+        verifySends(PHONE, 1);
+        verifySends(LAPTOP, 3);
+        assertThat(logRepository.findAll()).singleElement().satisfies(record -> {
+            assertThat(record.getAttemptCount()).isEqualTo(3);
+            assertThat(record.getStatus()).isEqualTo(NotificationStatus.SENT);
+        });
+    }
+
+    @Test
+    void 재시도에서_성공하면_멈추고_끝까지_실패하면_실패로_남긴다() {
+        subscribe(PHONE);
+        sendTo(PHONE, PushOutcome.FAILED, PushOutcome.SENT);
+        Screenshot recovered = registered("쿠폰", TODAY.plusDays(1));
+        notificationService.sendImmediately(List.of(recovered.getId()), NOW);
+        assertThat(logRepository.findAllByScreenshotId(recovered.getId())).singleElement().satisfies(record -> {
+            assertThat(record.getAttemptCount()).isEqualTo(2);
+            assertThat(record.getStatus()).isEqualTo(NotificationStatus.SENT);
+        });
+        verifySends(PHONE, 2);
+
+        sendTo(PHONE, PushOutcome.FAILED);
+        Screenshot lost = registered("쿠폰", TODAY.plusDays(2));
+        notificationService.sendImmediately(List.of(lost.getId()), NOW);
+        notificationService.sendDue(NOW);
+
+        assertThat(logRepository.findAllByScreenshotId(lost.getId())).singleElement().satisfies(record -> {
+            assertThat(record.getAttemptCount()).isEqualTo(3);
+            assertThat(record.getStatus()).isEqualTo(NotificationStatus.FAILED);
+        });
+        verifySends(PHONE, 5);
+    }
+
+    @Test
+    void 구독이_만료된_기기는_다시_보내지_않는다() {
+        subscribe(PHONE);
+        subscribe(LAPTOP);
+        sendTo(PHONE, PushOutcome.EXPIRED);
+        sendTo(LAPTOP, PushOutcome.FAILED, PushOutcome.EXPIRED);
+        Screenshot screenshot = registered("쿠폰", TODAY.plusDays(1));
+
+        notificationService.sendImmediately(List.of(screenshot.getId()), NOW);
+
+        verifySends(PHONE, 1);
+        verifySends(LAPTOP, 2);
+        // 남은 구독이 없으면 다시 구독했을 때 보낼 수 있게 기록을 지운다.
+        assertThat(logRepository.findAll()).isEmpty();
+    }
+
+    @Test
+    void 아침_발송은_다시_보내지_않는다() {
+        subscribe(PHONE);
+        sendTo(PHONE, PushOutcome.FAILED);
+        registered("쿠폰", TODAY.plusDays(1));
+
+        notificationService.sendDue(NOW);
+
+        verifySends(PHONE, 1);
+        assertThat(logRepository.findAll()).extracting(NotificationLog::getAttemptCount).containsExactly(1);
+    }
+
+    @Test
+    void 사용_완료하면_다시_보내지_않는다() {
+        assertStopped(screenshot -> screenshot.markUsed(TODAY, NOW));
+    }
+
+    @Test
+    void 알림을_끄면_다시_보내지_않는다() {
+        assertStopped(screenshot -> settingsService.changeFolderAlert(me.getId(), category("쿠폰").getId(), false));
+    }
+
+    @Test
+    void 삭제하면_다시_보내지_않고_기록도_없다() {
+        assertStopped(screenshot -> deleteService.delete(me.getId(), screenshot.getId()));
+        assertThat(logRepository.findAll()).isEmpty();
+    }
+
+    @Test
+    void 만료일을_바꾸면_예전_날짜는_다시_보내지_않는다() {
+        assertStopped(screenshot -> screenshot.confirmExpiry(TODAY.plusDays(2)));
+    }
+
+    @Test
+    void 로그아웃해_구독이_없어진_기기에는_다시_보내지_않는다() {
+        assertStopped(screenshot -> pushService.removeDevice(me.getId(), PHONE));
+    }
+
+    @Test
+    void AI_동의를_철회해도_확인한_만료일의_알림은_다시_보낸다() {
+        userRepository.findById(me.getId()).orElseThrow().agreeToAi(NOW);
+        subscribe(PHONE);
+        Screenshot screenshot = registered("쿠폰", TODAY.plusDays(1));
+        when(pushSender.send(any(), anyString())).thenAnswer(call -> {
+            aiConsentService.withdraw(me.getId());
+            return PushOutcome.FAILED;
+        }).thenReturn(PushOutcome.SENT);
+
+        notificationService.sendImmediately(List.of(screenshot.getId()), NOW);
+
+        verifySends(PHONE, 2);
+        assertThat(logRepository.findAll()).extracting(NotificationLog::getStatus)
+                .containsExactly(NotificationStatus.SENT);
+    }
+
+    /** 첫 전송이 실패하는 동안 change가 일어나면 더 보내지 않는다. */
+    private void assertStopped(Consumer<Screenshot> change) {
+        subscribe(PHONE);
+        Screenshot screenshot = registered("쿠폰", TODAY.plusDays(1));
+        when(pushSender.send(any(), anyString())).thenAnswer(call -> {
+            change.accept(screenshot);
+            return PushOutcome.FAILED;
+        });
+
+        notificationService.sendImmediately(List.of(screenshot.getId()), NOW);
+
+        verifySends(PHONE, 1);
+    }
+
+    private void sendTo(String endpoint, PushOutcome first, PushOutcome... next) {
+        doReturn(first, (Object[]) next).when(pushSender)
+                .send(argThat(device -> device != null && device.endpoint().equals(endpoint)), anyString());
+    }
+
+    private void verifySends(String endpoint, int count) {
+        verify(pushSender, times(count))
+                .send(argThat(device -> device != null && device.endpoint().equals(endpoint)), anyString());
     }
 
     private void subscribe(String endpoint) {

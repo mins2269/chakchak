@@ -60,7 +60,7 @@ public class SecurityConfig {
                                             PushService pushService) {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/signup", "/login", "/error").permitAll()
+                        .requestMatchers("/signup", "/login", "/error", "/privacy", "/terms").permitAll()
                         // 홈 화면 추가에 필요한 파일. 브라우저가 로그인 정보 없이 읽기도 한다.
                         .requestMatchers("/manifest.json", "/sw.js", "/icons/**", "/css/**").permitAll()
                         .anyRequest().authenticated())

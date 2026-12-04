@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('이용약관 - 착착', '#ffffff')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page policy">
+    <a class="back topbar" th:href="${signedIn} ? @{/settings} : @{/signup}" th:text="${signedIn} ? '‹ 설정' : '‹ 회원가입'">‹ 돌아가기</a>
+    <h1 class="title">이용약관</h1>
+    <p class="box">시연용 초안이에요. 법률 검토를 받지 않았어요. (2026년 12월 4일 기준)</p>
+    <h2 class="section">1. 서비스</h2>
+    <p>착착은 스크린샷을 올려 폴더로 정리하고, 만료일이 있는 항목을 알려주는 시연용 서비스예요.</p>
+    <h2 class="section">2. 계정</h2>
+    <ul class="bullets">
+        <li>이메일과 비밀번호로 가입해요. 비밀번호는 스스로 관리해 주세요.</li>
+        <li>다른 사람의 이메일이나 계정을 쓰지 말아 주세요.</li>
+    </ul>
+    <h2 class="section">3. 올리는 내용</h2>
+    <ul class="bullets">
+        <li>올린 이미지의 책임은 올린 사람에게 있어요. 올릴 권리가 있는 이미지만 올려 주세요.</li>
+        <li>다른 사람의 개인정보나 민감한 정보가 담긴 이미지는 올리지 않기를 권해요.</li>
+        <li>JPEG, PNG, WEBP 이미지만 올릴 수 있고, 파일은 10MB, 계정당 500장까지예요.</li>
+    </ul>
+    <h2 class="section">4. AI 분석</h2>
+    <ul class="bullets">
+        <li>AI 분석은 선택이에요.</li>
+        <li>AI의 폴더, 제목, 태그, 만료일 제안은 틀릴 수 있어요. 원본을 확인한 뒤 적용해 주세요.</li>
+        <li>하루 분석 횟수에 한도가 있어 분석하지 못할 수 있어요.</li>
+    </ul>
+    <h2 class="section">5. 만료 알림</h2>
+    <ul class="bullets">
+        <li>알림은 보조 수단이에요. 기기 설정, 네트워크, 서버 상태에 따라 늦거나 오지 않을 수 있어요. 중요한 만료일은 직접 확인해 주세요.</li>
+        <li>아이폰은 iOS 16.4 이상에서 홈 화면에 추가한 앱으로 접속해야 알림을 받아요.</li>
+    </ul>
+    <h2 class="section">6. 서비스의 변경과 중단</h2>
+    <ul class="bullets">
+        <li>시연용 서비스라 기능이 바뀌거나 운영이 끝날 수 있어요. 운영이 끝나면 저장한 파일과 데이터가 삭제될 수 있으니 원본은 따로 보관해 주세요.</li>
+    </ul>
+    <h2 class="section">7. 하지 말아야 할 일</h2>
+    <ul class="bullets">
+        <li>서비스의 정상 운영을 방해하는 행위</li>
+        <li>다른 사람의 정보에 접근하려는 시도</li>
+    </ul>
+</main>
+</body>
+</html>

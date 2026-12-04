@@ -233,6 +233,12 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .inline-form { display: flex; align-items: center; gap: 6px; }
 .inline-form input { flex: 1; min-width: 0; }
 
+/* ---- 개인정보처리방침, 이용약관 ---- */
+.policy { line-height: 1.7; }
+.policy .bullets li + li { margin-top: 4px; }
+.page.policy:last-of-type { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+.inline-links a { display: inline-flex; align-items: center; min-height: var(--touch); }
+
 /* ---- 홈 화면 추가 안내 ---- */
 .guide-brand { color: var(--blue); font-weight: 700; }
 

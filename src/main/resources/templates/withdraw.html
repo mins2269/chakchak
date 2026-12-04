@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('회원 탈퇴 - 착착', '#ffffff')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page">
+    <a class="back topbar" th:href="@{/settings}">‹ 설정</a>
+    <h1 class="title">회원 탈퇴</h1>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
+    <div class="box box-danger stack">
+        <p><b>탈퇴하면 아래를 모두 삭제해요. 되돌릴 수 없어요.</b></p>
+        <ul class="bullets">
+            <li>올린 사진 파일과 추출한 글자, AI 제안</li>
+            <li>폴더, 태그, 메모, 만료일</li>
+            <li>알림 기기 등록과 발송 기록, 자동 로그인</li>
+        </ul>
+        <p>기기에 있는 사진의 원본은 남아 있어요.</p>
+    </div>
+    <form class="actions" th:action="@{/settings/withdraw}" method="post">
+        <label class="field">비밀번호를 다시 입력해 주세요
+            <input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit" class="btn-danger">탈퇴하기</button>
+    </form>
+    <a class="btn btn-secondary" th:href="@{/settings}">취소</a>
+</main>
+</body>
+</html>

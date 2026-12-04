@@ -19,7 +19,7 @@
         <p class="sub">비밀번호는 8~64자, 영문과 숫자를 포함해요.</p>
         <label class="check"><input type="checkbox" name="remember-me" th:checked="${rememberMeChecked}"> 자동 로그인 (30일)</label>
         <label class="check"><input type="checkbox" class="agree" th:field="*{storageAgreed}" required> 이미지 저장에 동의 (필수)</label>
-        <p class="sub">올린 스크린샷은 서비스에 저장되고, 삭제하면 지워져요.</p>
+        <p class="sub">올린 스크린샷은 서비스에 저장되고, 삭제하거나 탈퇴하면 지워져요.</p>
         <p class="sub inline-links"><a th:href="@{/privacy}">개인정보처리방침</a> · <a th:href="@{/terms}">이용약관</a></p>
         <button type="submit">가입하기</button>
     </form>

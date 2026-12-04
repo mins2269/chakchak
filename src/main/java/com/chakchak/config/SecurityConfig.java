@@ -2,6 +2,8 @@ package com.chakchak.config;
 
 import com.chakchak.repository.UserRepository;
 import com.chakchak.security.CookieTheftRedirectFilter;
+import com.chakchak.security.DeletedAccountFilter;
+import com.chakchak.security.DeletedAccounts;
 import com.chakchak.security.DeviceRememberMeServices;
 import com.chakchak.security.LoginAttemptLimiter;
 import com.chakchak.security.LoginLimitFilter;
@@ -57,7 +59,8 @@ public class SecurityConfig {
                                             LoginAttemptLimiter loginAttemptLimiter,
                                             SignupLimiter signupLimiter,
                                             UserRepository userRepository,
-                                            PushService pushService) {
+                                            PushService pushService,
+                                            DeletedAccounts deletedAccounts) {
         return http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/signup", "/login", "/error", "/privacy", "/terms").permitAll()
@@ -81,6 +84,8 @@ public class SecurityConfig {
                 .addFilterBefore(new SignupLimitFilter(signupLimiter), UsernamePasswordAuthenticationFilter.class)
                 // 토큰이 맞지 않을 때 500 대신 로그인 화면으로 보낸다.
                 .addFilterBefore(new CookieTheftRedirectFilter(), RememberMeAuthenticationFilter.class)
+                // 탈퇴한 계정의 남은 세션을 끊는다.
+                .addFilterAfter(new DeletedAccountFilter(deletedAccounts), RememberMeAuthenticationFilter.class)
                 // 로그아웃하면 rememberMeServices가 이 사용자의 토큰을 모두 지우고, 현재 기기의 푸시 구독을 지운다.
                 .logout(logout -> logout
                         .addLogoutHandler(new PushLogoutHandler(pushService))

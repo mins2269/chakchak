@@ -22,6 +22,7 @@
             <input type="hidden" name="pushEndpoint">
             <button type="submit" class="row row-chevron">로그아웃</button>
         </form>
+        <a class="row row-chevron" th:href="@{/settings/withdraw}">회원 탈퇴</a>
     </div>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('settings')}"></nav>

@@ -10,6 +10,7 @@
     <p th:if="${param.error}" class="alert" role="alert">이메일 또는 비밀번호가 맞지 않습니다.</p>
     <p th:if="${param.blocked}" class="alert" role="alert">로그인 시도가 많아 잠시 막았습니다. 5분 뒤에 다시 시도해 주세요.</p>
     <p th:if="${param.logout}" class="status">로그아웃했습니다.</p>
+    <p th:if="${param.withdrawn}" class="status" role="status">탈퇴했어요. 저장한 파일과 데이터를 삭제했어요.</p>
     <p th:if="${param.relogin}" class="alert" role="alert">다시 로그인해 주세요.</p>
     <p th:if="${param.signup}" class="status" role="status">가입은 완료됐습니다. 로그인해 주세요.</p>
     <form class="actions" th:action="@{/login}" method="post">

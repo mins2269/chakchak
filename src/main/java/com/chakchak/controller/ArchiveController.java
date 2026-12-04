@@ -32,6 +32,8 @@ public class ArchiveController {
 
     /** 삭제 확인을 알림 탭에서 열었다는 표시 */
     private static final String FROM_INBOX = "notifications";
+    /** 상세를 검색 결과에서 열었다는 표시 */
+    private static final String FROM_SEARCH = "search";
 
     private final TabGuide tabGuide;
     private final ArchiveService archiveService;
@@ -63,7 +65,9 @@ public class ArchiveController {
     }
 
     @GetMapping("/screenshots/{id}")
-    public String detail(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id, Model model) {
+    public String detail(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
+                         @RequestParam(required = false) String from, Model model) {
+        model.addAttribute("fromSearch", FROM_SEARCH.equals(from));
         model.addAttribute("screenshot", archiveService.detail(loginUser.getId(), id));
         return "screenshot-detail";
     }
@@ -72,7 +76,7 @@ public class ArchiveController {
     public String expiry(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
                          @RequestParam ExpiryChoice choice,
                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-                         RedirectAttributes redirectAttributes) {
+                         @RequestParam(required = false) String from, RedirectAttributes redirectAttributes) {
         try {
             redirectAttributes.addFlashAttribute("message",
                     expiryService.choose(loginUser.getId(), id, new ExpirySelection(choice, date)));
@@ -81,7 +85,7 @@ public class ArchiveController {
         } catch (ExpiryNotAvailableException e) {
             redirectAttributes.addFlashAttribute("error", "알림이 켜진 폴더의 스크린샷만 만료일을 지정할 수 있어요.");
         }
-        return "redirect:/archive/screenshots/" + id;
+        return "redirect:/archive/screenshots/" + id + (FROM_SEARCH.equals(from) ? "?from=" + FROM_SEARCH : "");
     }
 
     @GetMapping("/screenshots/{id}/delete")

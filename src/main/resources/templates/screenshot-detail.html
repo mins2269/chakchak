@@ -6,9 +6,12 @@
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar">
-    <a class="back topbar" th:if="${screenshot.categoryId}" th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}">‹ 폴더로</a>
-    <a class="back topbar" th:if="${screenshot.later}" th:href="@{/archive/later}">‹ 폴더로</a>
-    <a class="back topbar" th:if="${screenshot.categoryId == null and !screenshot.later}" th:href="@{/archive}">‹ 보관함</a>
+    <a id="search-back" class="back topbar" th:if="${fromSearch}" th:href="@{/search} + '#return'">‹ 검색</a>
+    <th:block th:unless="${fromSearch}">
+        <a class="back topbar" th:if="${screenshot.categoryId}" th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}">‹ 폴더로</a>
+        <a class="back topbar" th:if="${screenshot.later}" th:href="@{/archive/later}">‹ 폴더로</a>
+        <a class="back topbar" th:if="${screenshot.categoryId == null and !screenshot.later}" th:href="@{/archive}">‹ 보관함</a>
+    </th:block>
     <h1 class="title" th:text="|촬영일 ${screenshot.takenOn}|"></h1>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
@@ -27,9 +30,10 @@
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
 <th:block th:if="${screenshot.expiry != null}">
-    <div th:replace="~{fragments/layout :: expirySheet(@{/archive/screenshots/{id}/expiry(id=${screenshot.id})})}"></div>
+    <div th:replace="~{fragments/layout :: expirySheet(${fromSearch} ? @{/archive/screenshots/{id}/expiry(id=${screenshot.id},from='search')} : @{/archive/screenshots/{id}/expiry(id=${screenshot.id})})}"></div>
     <script th:src="@{/js/sheet.js}"></script>
     <script th:src="@{/js/expiry.js}"></script>
 </th:block>
+<script th:if="${fromSearch}" th:src="@{/js/search-back.js}"></script>
 </body>
 </html>

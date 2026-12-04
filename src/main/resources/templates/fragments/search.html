@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* 검색 결과. result는 SearchResult */-->
+<div th:fragment="results(result)" class="search-body">
+    <p class="search-note" th:unless="${result.searched}">제목, 사진 속 글자, 태그, 메모에서 찾아요.</p>
+    <th:block th:if="${result.searched}">
+        <p class="search-note" th:if="${result.textExcluded}">AI 분석에 동의하면 사진 속 글자도 찾을 수 있어요.</p>
+        <p class="search-note" th:if="${#lists.isEmpty(result.items)}">찾는 스크린샷이 없어요. 다른 단어로 검색해 보세요.</p>
+        <p class="box" th:if="${result.tooMany}">결과가 많아요. 검색어를 더 구체적으로 입력해 보세요.</p>
+        <ul class="stack" th:unless="${#lists.isEmpty(result.items)}">
+            <li th:each="item : ${result.items}">
+                <a class="search-item" th:href="@{/archive/screenshots/{id}(id=${item.id},from='search')}">
+                    <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+                    <span class="row-main">
+                        <span class="search-title"><th:block th:each="part : ${item.title}"><b th:if="${part.match}" th:text="${part.text}"></b><th:block th:unless="${part.match}" th:text="${part.text}"></th:block></th:block></span>
+                        <span class="search-snippet" th:unless="${#lists.isEmpty(item.snippet)}"><th:block th:each="part : ${item.snippet}"><b th:if="${part.match}" th:text="${part.text}"></b><th:block th:unless="${part.match}" th:text="${part.text}"></th:block></th:block></span>
+                        <span class="search-meta" th:text="|${item.folder} · ${item.takenOn}|"></span>
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </th:block>
+</div>
+</body>
+</html>

@@ -210,3 +210,22 @@ button.expiry-row { justify-content: space-between; min-height: var(--touch); pa
 .expiry-name { font-weight: 700; }
 /* 아이폰은 빈 날짜칸의 높이가 줄어든다. */
 input[type="date"].expiry-date { display: block; -webkit-appearance: none; appearance: none; height: var(--touch); text-align: left; }
+
+/* ---- 작은 버튼 (사용자 모드, AI 최종 확인): 보이는 높이 40px, 누르는 영역 44px ---- */
+.act, .choice span {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 6px;
+    height: var(--act-height); min-height: var(--act-height);
+    border: 1.5px solid var(--input-line); border-radius: 20px; background: var(--surface); color: var(--sub);
+    font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.act::after, .choice span::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--touch); transform: translateY(-50%); }
+.act-danger, .choice-danger span { border-color: var(--danger-bg); background: var(--danger-bg); color: var(--danger); }
+.act { padding: 0 20px; }
+.act[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: var(--surface); }
+.act-danger[aria-pressed="true"] { border-color: var(--danger); background: var(--danger); color: var(--surface); }
+.act-clock::before, .act-trash::before {
+    content: ''; width: 18px; height: 18px; flex-shrink: 0; background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+.act-clock { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.act-trash { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'/%3E%3C/svg%3E"); }

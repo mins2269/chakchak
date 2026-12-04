@@ -223,6 +223,27 @@ class UserModeTests extends IntegrationTest {
     }
 
     @Test
+    void 태그와_메모는_아래_창에서_입력하고_선택_해제_칩과_안내_문구는_없다() throws Exception {
+        Screenshot screenshot = screenshot(me);
+
+        mockMvc.perform(get("/sort").with(user(me)))
+                .andExpect(content().string(containsString("폴더 선택")))
+                .andExpect(content().string(containsString("id=\"note-" + screenshot.getId() + "\"")))
+                .andExpect(content().string(containsString("태그·메모 추가")))
+                .andExpect(content().string(containsString("data-stop-url=\"/?stopped=true\"")))
+                .andExpect(content().string(not(containsString("선택 해제"))))
+                .andExpect(content().string(not(containsString("중단해도"))));
+    }
+
+    @Test
+    void 중단하고_홈으로_오면_이어서_할_수_있다고_알린다() throws Exception {
+        mockMvc.perform(get("/").param("stopped", "true").with(user(me)))
+                .andExpect(content().string(containsString("임시 저장했어요. 이어서 정리할 수 있어요.")));
+        mockMvc.perform(get("/").with(user(me)))
+                .andExpect(content().string(not(containsString("이어서 정리할 수 있어요"))));
+    }
+
+    @Test
     void 대상이_없으면_안내한다() throws Exception {
         mockMvc.perform(get("/sort").param("later", "true").with(user(me)))
                 .andExpect(content().string(containsString("정리할 스크린샷이 없습니다.")));

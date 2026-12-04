@@ -19,6 +19,9 @@
     --off-text: #8a8a94;
     --card-warm: #ffe8c7;
     --blue-faint: #f4f8ff;
+    --round-gray: #f0f0f4;
+    /* 작은 보조 버튼의 보이는 높이. 누르는 영역은 --touch */
+    --act-height: 40px;
     --dim: rgba(0, 0, 0, .4);
     --card-empty: #f9f9fb;
     --dash: #c3c8d4;

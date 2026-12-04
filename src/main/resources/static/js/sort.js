@@ -26,7 +26,7 @@
     previous.addEventListener('click', () => show(current - 1));
     next.addEventListener('click', () => show(current + 1));
 
-    stop.addEventListener('click', () => leave('/'));
+    stop.addEventListener('click', () => leave(root.dataset.stopUrl));
     result.addEventListener('click', () => leave(root.dataset.resultUrl));
 
     // 저장하지 못한 입력이 있으면 나가지 않고 그 항목을 보여준다.
@@ -78,7 +78,6 @@
         current = index;
         items.forEach((item, i) => item.element.hidden = i !== current);
         photos.forEach((photo, i) => photo.hidden = i !== current);
-        items[current].showHint();
         document.getElementById('position').textContent = `${current + 1} / ${items.length}`;
         previous.disabled = current === 0;
         next.disabled = current === items.length - 1;
@@ -106,8 +105,12 @@
     }
 
     function createItem(element) {
-        const tags = element.querySelector('.tags');
-        const memo = element.querySelector('.memo');
+        const note = document.getElementById(element.dataset.note);
+        const tags = note.querySelector('.tags');
+        const memo = note.querySelector('.memo');
+        const noteError = note.querySelector('.note-error');
+        const noteDone = note.querySelector('.note-done');
+        const preview = element.querySelector('.note-preview');
         const radios = Array.from(element.querySelectorAll('.category'));
         const actionButtons = Array.from(element.querySelectorAll('.action'));
         const notice = element.querySelector('.notice');
@@ -119,10 +122,31 @@
         let timer = null;
         let queue = Promise.resolve();  // 저장은 순서대로 보낸다.
 
-        radios.forEach(radio => radio.addEventListener('change', () => edit(0)));
-        element.querySelector('.clear-category').addEventListener('click', () => {
-            radios.forEach(radio => radio.checked = false);
+        // 고른 폴더를 다시 누르면 선택이 풀린다.
+        let chosen = radios.find(radio => radio.checked) || null;
+        radios.forEach(radio => radio.addEventListener('click', () => {
+            if (chosen === radio) {
+                radio.checked = false;
+                chosen = null;
+            } else {
+                chosen = radio;
+            }
             edit(0);
+        }));
+        // 저장하지 못하면 창을 연 채 이유를 보여준다. 바깥을 눌러 닫을 수는 있다.
+        noteDone.addEventListener('click', async () => {
+            noteDone.disabled = true;
+            await flush();
+            noteDone.disabled = false;
+            if (saved === changed) {
+                note.dispatchEvent(new Event('sheet-close'));
+            }
+        });
+        tags.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.isComposing) {
+                event.preventDefault();
+                noteDone.click();
+            }
         });
         expiry.addEventListener('expiry-change', () => edit(0));
         [tags, memo].forEach(field => {
@@ -148,12 +172,13 @@
                 const selected = action === button.dataset.action;
                 const label = button.dataset.action === 'LATER' ? '나중에' : '삭제';
                 button.setAttribute('aria-pressed', String(selected));
-                button.textContent = selected ? `${label} 취소` : label;
+                button.querySelector('.act-text').textContent = selected ? `${label} 취소` : label;
             });
             expiry.hidden = !radios.some(radio => radio.checked && radio.dataset.alert === 'true');
-            if (!element.hidden) {
-                showHint();
-            }
+            const summary = [tags.value.split(',').map(tag => tag.trim()).filter(Boolean).join(', '),
+                memo.value.trim().replace(/\s+/g, ' ')].filter(Boolean).join(' · ');
+            preview.textContent = summary || '태그·메모 추가';
+            preview.parentElement.classList.toggle('filled', summary !== '');
             const hasText = tags.value.trim() !== '' || memo.value.trim() !== '';
             if (action === 'LATER') {
                 notice.textContent = "'나중에'로 선택했어요.";
@@ -164,11 +189,6 @@
             } else {
                 notice.textContent = '';
             }
-        }
-
-        // 만료일 줄이 보일 때는 위의 안내를 숨겨 사진 자리를 지킨다.
-        function showHint() {
-            document.getElementById('sort-hint').hidden = !expiry.hidden;
         }
 
         function flush() {
@@ -193,9 +213,12 @@
                     expiryDate: expiry.dataset.date || null
                 });
                 saved = sending;
+                noteError.hidden = true;
                 showSaveStatus('임시 저장했어요.', false);
             } catch (error) {
-                showSaveStatus(`저장하지 못했어요. ${error.message}`, true);
+                noteError.textContent = `저장하지 못했어요. ${error.message}`;
+                noteError.hidden = false;
+                showSaveStatus(noteError.textContent, true);
             }
         }
 
@@ -227,6 +250,6 @@
             }
         }
 
-        return {element, flush, showHint, isDirty: () => saved !== changed};
+        return {element, flush, isDirty: () => saved !== changed};
     }
 })();

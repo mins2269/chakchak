@@ -58,7 +58,7 @@
                 <div class="stack review-edit">
                     <img class="photo" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷 원본" loading="lazy">
                     <fieldset>
-                        <legend>폴더 (정리하려면 필수)</legend>
+                        <legend class="folder-legend">폴더 선택</legend>
                         <div class="chips">
                             <label class="chip" th:each="category : ${categories}">
                                 <input type="radio" class="review-category" th:data-alert="${category.alertEnabled}" th:name="|category-${item.id}|" th:value="${category.id}"

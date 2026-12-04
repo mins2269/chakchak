@@ -15,51 +15,50 @@
         <a class="btn" th:href="@{/}">홈으로</a>
     </th:block>
 
-    <div id="sort" th:unless="${#lists.isEmpty(sortSession.items)}" th:data-start="${startIndex}" th:data-result-url="@{/sort/result(later=${later})}">
+    <div id="sort" th:unless="${#lists.isEmpty(sortSession.items)}" th:data-start="${startIndex}" th:data-result-url="@{/sort/result(later=${later})}" th:data-stop-url="@{/(stopped=true)}">
         <div class="sort-header topbar">
-            <button type="button" id="stop" class="pill">중단</button>
+            <button type="button" id="stop" class="text-button">중단</button>
             <b id="position" aria-live="polite"></b>
-            <button type="button" id="result" class="pill pill-filled">결과</button>
+            <button type="button" id="result" class="text-button text-button-strong">결과</button>
         </div>
-        <p id="sort-hint" class="sub">중단해도 선택은 저장돼요. '정리 적용' 전까지 바꿀 수 있어요.</p>
         <noscript><p class="alert">사용자 모드를 쓰려면 JavaScript를 켜 주세요.</p></noscript>
 
         <!--/* 사진은 이전·다음 버튼 사이에 두고, 입력은 아래에 둔다. sort.js가 같은 순서의 사진과 입력을 함께 바꾼다. */-->
         <div class="viewer">
-            <button type="button" id="previous" class="pill" aria-label="이전 사진">‹</button>
+            <button type="button" id="previous" class="arrow" aria-label="이전 사진">‹</button>
             <div class="photos">
                 <div class="photo-card" th:each="item : ${sortSession.items}" hidden>
                     <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
                     <p class="caption" th:text="|촬영일 ${#temporals.format(item.takenOn, 'yyyy-MM-dd')}|"></p>
                 </div>
             </div>
-            <button type="button" id="next" class="pill" aria-label="다음 사진">›</button>
+            <button type="button" id="next" class="arrow" aria-label="다음 사진">›</button>
         </div>
 
-        <section th:each="item : ${sortSession.items}" class="item" hidden
+        <section th:each="item : ${sortSession.items}" class="item" hidden th:data-note="|note-${item.id}|"
                  th:data-url="@{/screenshots/{id}/draft(id=${item.id})}" th:data-action="${item.action}">
-            <div class="two">
-                <button type="button" class="action btn-secondary" data-action="LATER" aria-pressed="false">나중에</button>
-                <button type="button" class="action btn-danger" data-action="DELETE" aria-pressed="false">삭제</button>
+            <div class="acts">
+                <button type="button" class="action act act-clock" data-action="LATER" aria-pressed="false"><span class="act-text">나중에</span></button>
+                <button type="button" class="action act act-danger act-trash" data-action="DELETE" aria-pressed="false"><span class="act-text">삭제</span></button>
             </div>
             <form class="stack" autocomplete="off" onsubmit="return false">
                 <fieldset>
-                    <legend>폴더 (정리하려면 필수)</legend>
+                    <legend class="folder-legend">폴더 선택</legend>
                     <div class="chips">
                         <label class="chip" th:each="category : ${categories}">
                             <input type="radio" class="category" th:data-alert="${category.alertEnabled}" th:name="|category-${item.id}|" th:value="${category.id}"
                                    th:checked="${category.id == item.categoryId}">
                             <span th:text="${category.name}"></span>
                         </label>
-                        <button type="button" class="clear-category pill">선택 해제</button>
                     </div>
                     <p class="sub" th:if="${#lists.isEmpty(categories)}">폴더가 없습니다. 보관함의 '편집'에서 추가해 주세요.</p>
                 </fieldset>
                 <button th:replace="~{fragments/layout :: expiryRow(${item.expiry}, ${item.name},
                         ${categories.?[alertEnabled].![id].contains(item.categoryId)})}"></button>
-                <input type="text" class="tags" th:value="${item.tags}" aria-label="태그 (선택, 쉼표로 구분, 최대 7개, 각 15자)"
-                       placeholder="태그 (선택, 쉼표로 구분, 7개까지)">
-                <textarea class="memo" rows="1" maxlength="1000" th:text="${item.memo}" aria-label="메모 (선택)" placeholder="메모 (선택)"></textarea>
+                <!--/* 태그·메모는 아래 창에서 입력한다. 이 줄은 입력한 내용을 미리 보여준다. (sort.js) */-->
+                <button type="button" class="note-row" th:data-sheet-open="|note-${item.id}|" aria-haspopup="dialog">
+                    <span class="note-preview">태그·메모 추가</span>
+                </button>
             </form>
             <p class="notice" aria-live="polite"></p>
         </section>
@@ -74,6 +73,22 @@
 </main>
 <div class="save-slot" th:unless="${#lists.isEmpty(sortSession.items)}">
     <p id="save-status" class="save-toast" role="status"></p>
+</div>
+<!--/* 항목마다 태그·메모 창을 둔다. 입력하면 바로 임시 저장한다. */-->
+<div th:each="item : ${sortSession.items}" th:id="|note-${item.id}|" class="sheet-layer note-sheet" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" th:aria-labelledby="|note-heading-${item.id}|" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 th:id="|note-heading-${item.id}|" class="sheet-heading">태그·메모</h2>
+        <div class="actions">
+            <label class="field">태그 (선택, 쉼표로 구분, 최대 7개, 각 15자)
+                <input type="text" class="tags" th:value="${item.tags}" autocomplete="off"></label>
+            <label class="field">메모 (선택)
+                <textarea class="memo" rows="3" maxlength="1000" th:text="${item.memo}" autocomplete="off"></textarea></label>
+            <p class="alert note-error" role="alert" hidden></p>
+            <button type="button" class="note-done">완료</button>
+        </div>
+    </div>
 </div>
 <th:block th:unless="${#lists.isEmpty(sortSession.items)}">
     <div th:replace="~{fragments/layout :: expirySheet(null)}"></div>

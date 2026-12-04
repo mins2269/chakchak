@@ -116,10 +116,18 @@ body.fit-screen > main.page > * { flex-shrink: 0; }
 .page.sort { gap: 8px; }
 body.fit-screen > main.page.sort > #sort { display: flex; flex: 1 0 auto; flex-direction: column; gap: 8px; }
 .sort-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sort-header b { font-size: 18px; }
-/* 이전·다음은 사진 양옆 바깥에 둔다. 첫 장과 끝 장에서는 회색 비활성이다. */
-.viewer { display: grid; grid-template-columns: var(--touch) minmax(0, 1fr) var(--touch); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 8px; flex: 1 1 0; min-height: 200px; touch-action: pan-y; }
-.viewer > button { width: var(--touch); height: var(--touch); padding: 0; border-radius: 50%; font-size: 20px; }
+/* 헤더는 글자 버튼이다. */
+.text-button { min-height: var(--touch); min-width: var(--touch); padding: 0 4px; border: 0; background: none; color: var(--blue); font-size: 16px; font-weight: 500; }
+.text-button-strong { font-weight: 700; }
+.text-button:disabled { background: none; color: var(--off-text); }
+.sort-header b { font-size: 20px; font-weight: 700; }
+/* 이전·다음은 사진 양옆 바깥에 둔다. 보이는 원은 36px, 누르는 영역은 44px. 첫 장과 끝 장에서는 흐리다. */
+.viewer { display: grid; grid-template-columns: var(--touch) minmax(0, 1fr) var(--touch); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 4px; flex: 1 1 0; min-height: 200px; touch-action: pan-y; }
+.viewer > .arrow, .viewer > .arrow:disabled {
+    width: var(--touch); height: var(--touch); min-height: var(--touch); padding: 0; border: 4px solid transparent; border-radius: 50%;
+    background: var(--round-gray) padding-box; color: var(--text); font-size: 20px; font-weight: 500;
+}
+.viewer > .arrow:disabled { color: var(--off-text); opacity: .6; }
 .photos { display: flex; align-items: center; justify-content: center; height: 100%; min-width: 0; container-type: size; }
 /* 카드의 폭은 사진 비율(--ratio, sort.js가 넣는다)을 따른다. 가로 사진은 폭에서 멈춘다. */
 .photo-card {
@@ -133,7 +141,14 @@ body.fit-screen > main.page.sort > #sort { display: flex; flex: 1 0 auto; flex-d
     padding: 0 10px; border-radius: 14px; background: var(--surface); font-size: 12px; white-space: nowrap;
 }
 .item { display: flex; flex-direction: column; gap: 8px; }
-.item .memo { height: var(--touch); }
+.acts { display: flex; justify-content: center; gap: 10px; padding: 2px 0; }
+.folder-legend { font-size: 15px; font-weight: 700; }
+/* 태그·메모를 접은 한 줄 */
+button.note-row { justify-content: flex-start; width: 100%; min-height: var(--touch); padding: 0 14px; border: 1.5px dashed var(--dash); border-radius: 12px; background: var(--surface); color: var(--sub); font-size: 13px; font-weight: 500; }
+button.note-row.filled { color: var(--text); }
+.note-preview { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-preview::before { content: '+ '; }
+.filled .note-preview::before { content: none; }
 .item .notice { color: var(--danger); font-weight: 700; font-size: 13px; }
 .item .notice:empty { display: none; }
 /* 임시 저장 알림: 하단 안전 영역 위에 알림 자리를 늘 비워 두고 그 안에 잠깐 띄운다.
@@ -188,19 +203,16 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .review-meta { font-size: 12px; line-height: 1.5; color: var(--sub); }
 /* 정리, 나중에, 수정, 삭제. 고른 것은 채운다. */
 .review-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.choice { position: relative; display: flex; }
+.choice { position: relative; display: flex; align-items: center; min-height: var(--touch); }
 .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.choice span {
-    display: flex; flex: 1; align-items: center; justify-content: center; height: var(--touch);
-    border: 1.5px solid var(--blue); border-radius: 22px; background: var(--surface); color: var(--blue);
-    font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer;
-}
-.choice input:checked + span { background: var(--blue); color: var(--surface); }
+.choice span { flex: 1; }
+/* 고른 것만 채운다. '정리'를 고르지 않았으면 보조 모양이다. */
+.choice input:checked + span { border-color: var(--blue); background: var(--blue); color: var(--surface); }
+.choice input[value="ORGANIZE"]:checked + span { font-weight: 700; }
 .choice input:focus-visible + span { outline: 3px solid var(--blue-dark); outline-offset: 1px; }
-.choice-danger span { border-color: var(--danger); color: var(--danger); }
-.choice-danger input:checked + span { background: var(--danger); color: var(--surface); }
+.choice-danger input:checked + span { border-color: var(--danger); background: var(--danger); color: var(--surface); }
 /* '수정'은 펼침 표시라 켜면 연한 파랑으로 보인다. 접혀 있어도 입력값은 함께 보낸다. */
-.choice-edit input:checked + span { background: var(--blue-soft); color: var(--blue-dark); }
+.choice-edit input:checked + span { border-color: var(--blue-soft); background: var(--blue-soft); color: var(--blue-dark); }
 .review-edit { display: none; }
 .review-item:has(.edit-toggle:checked) .review-edit { display: flex; }
 

@@ -221,6 +221,38 @@ ERD 자체를 바꿔야 할 때만 한다.
 
 실패하면 서버에서 `docker compose logs --since 10m app | grep 푸시`를 본다. 상태 코드와 푸시 서비스가 알려준 이유가 남고, 구독 주소는 남지 않는다.
 
+## 정적 파일 캐시
+화면의 CSS·JS·아이콘 주소에는 내용의 MD5가 붙고, 그 주소만 브라우저가 1년 보관한다. 화면은 보관하지 않으므로 새로 배포하면 화면이 새 주소를 가리킨다. (`known-issues.md` 29)
+
+### 배포 뒤 옛 파일이 남지 않았는지 확인
+Mac의 저장소 폴더에서, 배포한 커밋을 checkout한 상태로 실행한다. `SITE`는 배포 주소다.
+```bash
+SITE=https://chakchakstudio.com
+curl -s "$SITE/login" | grep -oE '/(css|js|icons)/[^"]+-[0-9a-f]{32}\.[a-z]+' | sort -u | while read -r u; do
+    h=$(echo "$u" | grep -oE '[0-9a-f]{32}')
+    f="src/main/resources/static$(echo "$u" | sed "s/-$h//")"
+    server=다름; [ "$(curl -s "$SITE$u" | md5)" = "$h" ] && server=같음
+    repo=다름; [ "$(md5 -q "$f")" = "$h" ] && repo=같음
+    echo "$u 서버=$server 저장소=$repo $(curl -sI "$SITE$u" | grep -i '^cache-control' | tr -d '\r')"
+done
+curl -sI "$SITE/login" | grep -i '^cache-control'
+```
+- 모든 줄이 `서버=같음 저장소=같음`이고 `max-age=31536000, private, immutable`이어야 한다. `저장소=다름`이면 서버가 이 커밋의 파일이 아니다.
+- 마지막 줄(화면)은 `no-store`여야 한다.
+- 로그인 화면에는 CSS와 홈 화면 아이콘만 있다. JS는 로그인한 브라우저의 개발자 도구에서 주소의 해시와 응답 헤더를 본다.
+- 아이폰에서는 홈 화면 앱을 닫았다가 다시 열어 바뀐 화면을 확인한다.
+
+### 이 변경만 되돌리기
+Mac에서 커밋 "perf: 정적 파일에 내용 해시 주소와 장기 캐시 적용"을 되돌리고 다시 배포한다.
+```bash
+git log --oneline --grep "정적 파일에 내용 해시"   # 커밋 확인
+git revert <커밋>
+git push && ./scripts/deploy.sh
+```
+- 되돌리면 화면이 해시 없는 주소(`no-store`)를 다시 쓴다. 브라우저에 남은 해시 파일은 아무 화면도 가리키지 않으므로 지울 필요가 없다.
+- 급하면 5의 롤백(`APP_TAG=previous docker compose up -d app`)을 쓴다. 이때는 같은 배포의 다른 변경도 함께 되돌아간다.
+- DB 변경은 없다.
+
 ## 8. 상태 확인
 ```bash
 docker compose ps

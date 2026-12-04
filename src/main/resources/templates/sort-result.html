@@ -17,13 +17,13 @@
         <li th:each="item : ${result.items}" class="row">
             <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
             <div class="row-main">
-                <p><b th:text="|촬영일 ${item.takenOn}|"></b></p>
                 <th:block th:if="${item.action.name() == 'ORGANIZE'}">
-                    <p class="sub" th:if="${item.categoryName}" th:text="|정리: ${item.categoryName}|"></p>
+                    <p th:if="${item.categoryName}"><span class="sub">정리:</span> <strong class="list-folder" th:text="${item.categoryName}"></strong></p>
                     <p class="danger-text" th:if="${item.missingCategory()}" role="alert">폴더를 골라 주세요.</p>
                 </th:block>
-                <p class="sub" th:if="${item.action.name() == 'LATER'}">나중에</p>
+                <p th:if="${item.action.name() == 'LATER'}"><strong class="list-folder">나중에</strong></p>
                 <p class="danger-text" th:if="${item.action.name() == 'DELETE'}">삭제</p>
+                <p class="list-date" th:text="|촬영일 ${item.takenOn}|"></p>
                 <p class="sub" th:if="${item.expiry}" th:text="${item.expiry}"></p>
                 <th:block th:if="${item.action.name() != 'DELETE'}">
                     <p class="sub" th:if="${item.tags != ''}" th:text="|태그: ${item.tags}|"></p>

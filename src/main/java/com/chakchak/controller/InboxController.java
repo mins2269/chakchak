@@ -13,6 +13,7 @@ import com.chakchak.service.InboxService;
 import com.chakchak.service.NotUsableException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +34,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class InboxController {
 
-    private static final String REDIRECT = "redirect:/notifications";
     private static final String NOT_AVAILABLE = "알림이 켜진 폴더의 스크린샷만 만료일을 지정할 수 있어요.";
 
     private final TabGuide tabGuide;
@@ -45,6 +45,7 @@ public class InboxController {
     public String inbox(@AuthenticationPrincipal LoginUser loginUser,
                         @RequestParam(defaultValue = "") Set<String> all,
                         HttpServletRequest request, HttpServletResponse response, Model model) {
+        InboxReturn.remember(request.getSession(), all);
         model.addAttribute("inbox", inboxService.open(loginUser.getId(), all, today()));
         tabGuide.show(GuideTab.NOTIFICATIONS, loginUser.getId(), request, response, model);
         return "notifications";
@@ -52,12 +53,13 @@ public class InboxController {
 
     @GetMapping("/{id}/expiry")
     public String expiry(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id, Model model,
-                         RedirectAttributes redirectAttributes) {
+                         HttpSession session, RedirectAttributes redirectAttributes) {
         ScreenshotDetail screenshot = archiveService.detail(loginUser.getId(), id);
         if (screenshot.expiry() == null) {
             redirectAttributes.addFlashAttribute("error", NOT_AVAILABLE);
-            return REDIRECT;
+            return back(session);
         }
+        model.addAttribute("inboxUrl", InboxReturn.url(session));
         model.addAttribute("screenshot", screenshot);
         return "notification-expiry";
     }
@@ -67,7 +69,7 @@ public class InboxController {
                                @RequestParam ExpiryChoice choice,
                                @RequestParam(required = false)
                                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-                               RedirectAttributes redirectAttributes) {
+                               HttpSession session, RedirectAttributes redirectAttributes) {
         try {
             redirectAttributes.addFlashAttribute("message",
                     expiryService.choose(loginUser.getId(), id, new ExpirySelection(choice, date)));
@@ -77,37 +79,42 @@ public class InboxController {
         } catch (ExpiryNotAvailableException e) {
             redirectAttributes.addFlashAttribute("error", NOT_AVAILABLE);
         }
-        return REDIRECT;
+        return back(session);
     }
 
     /** 사용 완료의 확인창 */
     @GetMapping("/{id}/used")
     public String confirmUsed(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id, Model model,
-                              RedirectAttributes redirectAttributes) {
+                              HttpSession session, RedirectAttributes redirectAttributes) {
         try {
             model.addAttribute("name", inboxService.usableName(loginUser.getId(), id, today()));
         } catch (NotUsableException e) {
-            return notUsable(redirectAttributes);
+            return notUsable(session, redirectAttributes);
         }
+        model.addAttribute("inboxUrl", InboxReturn.url(session));
         model.addAttribute("id", id);
         return "notification-used";
     }
 
     @PostMapping("/{id}/used")
     public String used(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
-                       RedirectAttributes redirectAttributes) {
+                       HttpSession session, RedirectAttributes redirectAttributes) {
         try {
             inboxService.markUsed(loginUser.getId(), id, today());
         } catch (NotUsableException e) {
-            return notUsable(redirectAttributes);
+            return notUsable(session, redirectAttributes);
         }
         redirectAttributes.addFlashAttribute("message", "사용 완료했어요. 이 항목의 알림은 멈춰요.");
-        return REDIRECT;
+        return back(session);
     }
 
-    private String notUsable(RedirectAttributes redirectAttributes) {
+    private String notUsable(HttpSession session, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("error", "이미 처리했거나 사용 완료할 수 없는 항목이에요.");
-        return REDIRECT;
+        return back(session);
+    }
+
+    private static String back(HttpSession session) {
+        return "redirect:" + InboxReturn.url(session);
     }
 
     private static LocalDate today() {

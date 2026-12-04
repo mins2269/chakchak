@@ -6,8 +6,10 @@
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar detail">
-    <a id="search-back" class="back topbar" th:if="${fromSearch}" th:href="@{/search} + '#return'">‹ 검색</a>
-    <th:block th:unless="${fromSearch}">
+    <!--/* 뒤로 가기와 선택한 탭은 열어 온 곳을 따른다. from: search, notifications, 없으면 보관함 */-->
+    <a class="back topbar" th:if="${from == 'search'}" th:href="@{/search} + '#return'" data-back="/search">‹ 검색</a>
+    <a class="back topbar" th:if="${from == 'notifications'}" th:href="${inboxUrl}" data-back="/notifications">‹ 알림</a>
+    <th:block th:if="${from == null}">
         <a class="back topbar" th:if="${screenshot.categoryId}" th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}">‹ 폴더로</a>
         <a class="back topbar" th:if="${screenshot.later}" th:href="@{/archive/later}">‹ 폴더로</a>
         <a class="back topbar" th:if="${screenshot.categoryId == null and !screenshot.later}" th:href="@{/archive}">‹ 보관함</a>
@@ -19,21 +21,23 @@
     <p class="detail-date" th:text="|촬영일 ${screenshot.takenOn}|"></p>
     <p class="box" th:if="${screenshot.used}">사용 완료한 항목이에요. 알림은 보내지 않아요.</p>
     <div class="box detail-info">
-        <p th:text="|폴더: ${screenshot.categoryName ?: (screenshot.later ? '나중에' : '미정리')}|"></p>
+        <p>폴더: <strong class="detail-folder" th:text="${screenshot.categoryName ?: (screenshot.later ? '나중에' : '미정리')}"></strong></p>
         <p class="tag-list">태그: <span class="tag" th:each="tag : ${screenshot.tags}" th:text="|#${tag}|"></span><th:block th:if="${#lists.isEmpty(screenshot.tags)}">없음</th:block></p>
         <p class="pre" th:if="${screenshot.memo}" th:text="|메모: ${screenshot.memo}|"></p>
         <th:block th:if="${screenshot.expiry != null}">
             <button th:replace="~{fragments/layout :: expiryRow(${screenshot.expiry}, ${screenshot.name}, true)}"></button>
         </th:block>
     </div>
-    <a class="detail-delete" th:href="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}">삭제</a>
+    <a class="btn btn-danger btn-small detail-delete"
+       th:href="${from == null} ? @{/archive/screenshots/{id}/delete(id=${screenshot.id})}
+                : @{/archive/screenshots/{id}/delete(id=${screenshot.id},from=${from},back='detail')}">삭제</a>
 </main>
-<nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
+<nav th:replace="~{fragments/layout :: tabbar(${from == 'search' ? 'home' : (from == 'notifications' ? 'notifications' : 'archive')})}"></nav>
 <th:block th:if="${screenshot.expiry != null}">
-    <div th:replace="~{fragments/layout :: expirySheet(${fromSearch} ? @{/archive/screenshots/{id}/expiry(id=${screenshot.id},from='search')} : @{/archive/screenshots/{id}/expiry(id=${screenshot.id})})}"></div>
+    <div th:replace="~{fragments/layout :: expirySheet(${from == null} ? @{/archive/screenshots/{id}/expiry(id=${screenshot.id})} : @{/archive/screenshots/{id}/expiry(id=${screenshot.id},from=${from})})}"></div>
     <script th:src="@{/js/sheet.js}"></script>
     <script th:src="@{/js/expiry.js}"></script>
 </th:block>
-<script th:if="${fromSearch}" th:src="@{/js/search-back.js}"></script>
+<script th:if="${from != null}" th:src="@{/js/back.js}"></script>
 </body>
 </html>

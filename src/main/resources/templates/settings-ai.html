@@ -24,12 +24,12 @@
         </div>
         <form class="actions" th:action="@{/settings/ai}" method="post">
             <input type="hidden" name="agree" value="false">
-            <button type="submit" class="btn-secondary">동의 철회</button>
+            <button type="submit" class="btn-secondary btn-mid">동의 철회</button>
         </form>
     </th:block>
     <form class="actions" th:unless="${aiAgreed}" th:action="@{/settings/ai}" method="post">
         <input type="hidden" name="agree" value="true">
-        <button type="submit">AI 분석에 동의</button>
+        <button type="submit" class="btn-mid">AI 분석에 동의</button>
     </form>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('settings')}"></nav>

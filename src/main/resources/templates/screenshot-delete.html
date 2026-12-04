@@ -13,10 +13,10 @@
         <p>사진의 원본은 남아 있어요.</p>
     </div>
     <form class="actions" th:action="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}" method="post">
-        <input type="hidden" name="from" value="notifications" th:if="${fromInbox}">
-        <button type="submit" class="btn-danger">삭제</button>
+        <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
+        <button type="submit" class="btn-danger btn-mid">삭제</button>
     </form>
-    <a class="btn btn-secondary" th:href="${fromInbox} ? @{/notifications} : @{/archive/screenshots/{id}(id=${screenshot.id})}">취소</a>
+    <a class="btn btn-text btn-mid" th:href="${cancelUrl}">취소</a>
 </main>
 </body>
 </html>

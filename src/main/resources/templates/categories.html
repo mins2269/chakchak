@@ -13,7 +13,7 @@
 
     <form class="inline-form" th:action="@{/categories}" method="post">
         <input type="text" name="name" maxlength="30" placeholder="새 폴더" aria-label="새 폴더" required>
-        <button type="submit" class="pill pill-filled">추가</button>
+        <button type="submit" class="btn-small">추가</button>
     </form>
 
     <p class="box" th:if="${#lists.isEmpty(categories)}">폴더가 없습니다.</p>
@@ -21,8 +21,8 @@
         <li th:each="category : ${categories}">
             <form class="inline-form" th:action="@{/categories/{id}/rename(id=${category.id})}" method="post">
                 <input type="text" name="name" th:value="${category.name}" maxlength="30" required aria-label="폴더 이름">
-                <button type="submit" class="pill">이름 변경</button>
-                <a class="pill pill-danger" th:href="@{/categories/{id}/delete(id=${category.id})}">삭제</a>
+                <button type="submit" class="btn-secondary btn-small">이름 변경</button>
+                <a class="btn btn-danger btn-small btn-no-icon" th:href="@{/categories/{id}/delete(id=${category.id})}">삭제</a>
             </form>
         </li>
     </ul>

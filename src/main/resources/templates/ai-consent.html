@@ -17,9 +17,9 @@
         <input type="hidden" name="later" th:value="${later}">
         <input type="hidden" name="item" th:each="id : ${items}" th:value="${id}">
         <input type="hidden" name="agree" value="true">
-        <button type="submit">동의하고 분석</button>
+        <button type="submit" class="btn-mid">동의하고 분석</button>
     </form>
-    <a class="btn btn-secondary" th:href="@{/sort(later=${later})}">동의하지 않고 사용자 모드로 정리</a>
+    <a class="btn btn-secondary btn-mid" th:href="@{/sort(later=${later})}">동의하지 않고 사용자 모드로 정리</a>
 </main>
 </body>
 </html>

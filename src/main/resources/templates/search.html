@@ -35,6 +35,8 @@
     <noscript><p class="sub">키보드의 검색 키를 눌러 검색해 주세요.</p></noscript>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>
+<div th:if="${message}" class="toast" role="status" data-timeout="4000" th:text="${message}"></div>
+<script th:src="@{/js/toast.js}"></script>
 <script th:src="@{/js/search.js}"></script>
 </body>
 </html>

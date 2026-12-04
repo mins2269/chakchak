@@ -18,13 +18,13 @@
             <li class="row" th:each="item : ${status.items}" th:data-id="${item.id}">
                 <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
                 <span class="item-message row-main" th:text="${item.message}"></span>
-                <a class="manual pill" th:href="@{/sort(item=${item.id})}"
+                <a class="manual btn btn-secondary btn-small" th:href="@{/sort(item=${item.id})}"
                    th:hidden="${item.progress.name() != 'FAILED'}">직접 정리</a>
             </li>
         </ul>
     </div>
     <p id="review-link" th:hidden="${status.reviewReady == 0}"><a class="btn" th:href="@{/ai/review}">분석 결과 확인하고 정리하기</a></p>
-    <a class="btn btn-secondary" th:href="@{/ai/status(item=${items})}">새로고침</a>
+    <a class="btn btn-secondary btn-mid" th:href="@{/ai/status(item=${items})}">새로고침</a>
     <div class="two">
         <a class="text-link" th:href="@{/ai}">AI 모드 목록</a>
         <a class="text-link" th:href="@{/sort}">사용자 모드로 정리</a>

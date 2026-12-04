@@ -17,9 +17,9 @@
         </ul>
     </div>
     <form class="actions" th:action="@{/categories/{id}/delete(id=${category.id})}" method="post">
-        <button type="submit" class="btn-danger">삭제</button>
+        <button type="submit" class="btn-danger btn-mid">삭제</button>
     </form>
-    <a class="btn btn-secondary" th:href="@{/categories}">취소</a>
+    <a class="btn btn-text btn-mid" th:href="@{/categories}">취소</a>
 </main>
 </body>
 </html>

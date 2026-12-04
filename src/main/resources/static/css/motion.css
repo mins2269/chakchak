@@ -21,8 +21,8 @@
     ::view-transition-new(tabbar):only-child { animation: 180ms ease-out both fade-in; }
     @keyframes fade-out { to { opacity: 0; } }
 
-    button, .btn, .pill, .row, .chip span, .card, .tile { transition: transform 100ms ease-out; }
-    button:active:not(:disabled), .btn:active:not([aria-disabled="true"]), a.pill:active, a.row:active,
+    button, .btn, .row, .chip span, .card, .tile { transition: transform 100ms ease-out; }
+    button:active:not(:disabled), .btn:active:not([aria-disabled="true"]), a.row:active,
     .chip span:active, a.card:active, .tile:active { transform: scale(.98); }
     /* 기울어진 카드는 기울기를 유지한 채 눌린다. */
     a.card:active { transform: rotate(var(--tilt, 0deg)) scale(.98); }

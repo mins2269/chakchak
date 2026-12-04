@@ -57,7 +57,7 @@
             <th:block th:unless="${tab.last}">
                 <form th:action="@{/guide/skip}" method="post">
                     <input type="hidden" name="tab" th:value="${tab.name()}">
-                    <button type="submit" class="guide-skip">건너뛰기</button>
+                    <button type="submit" class="guide-skip btn-text">건너뛰기</button>
                 </form>
                 <form th:action="@{/guide/next}" method="post">
                     <input type="hidden" name="tab" th:value="${tab.name()}">
@@ -111,10 +111,10 @@
     <label class="field">만료일 (직접 변경 가능)
         <input type="date" name="date" class="expiry-date" min="1000-01-01" max="9999-12-31" th:value="${value}"></label>
     <p class="danger-text expiry-past" role="status" hidden>지난 날짜예요.</p>
-    <button type="submit" name="choice" value="REGISTER" class="expiry-register">이 날짜로 알림 등록</button>
+    <button type="submit" name="choice" value="REGISTER" class="expiry-register btn-mid">이 날짜로 알림 등록</button>
     <div class="two">
-        <button type="submit" name="choice" value="CHECK_LATER" class="btn-quiet" formnovalidate>나중에 확인</button>
-        <button type="submit" name="choice" value="NONE" class="btn-quiet" formnovalidate>만료일 없음</button>
+        <button type="submit" name="choice" value="CHECK_LATER" class="btn-secondary btn-mid" formnovalidate>나중에 확인</button>
+        <button type="submit" name="choice" value="NONE" class="btn-secondary btn-mid" formnovalidate>만료일 없음</button>
     </div>
 </th:block>
 

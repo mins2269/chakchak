@@ -6,10 +6,10 @@
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar">
-    <a class="back topbar" th:href="@{/notifications}">‹ 알림</a>
+    <a class="back topbar" th:href="${inboxUrl}" data-back="/notifications">‹ 알림</a>
     <h1 class="title">만료일 지정</h1>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
-    <a class="expiry-original" th:href="@{/archive/screenshots/{id}(id=${screenshot.id})}">
+    <a class="expiry-original" th:href="@{/archive/screenshots/{id}(id=${screenshot.id},from='notifications')}">
         <img th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" th:alt="|원본 스크린샷 · ${screenshot.name}|">
     </a>
     <p class="expiry-name" th:text="${screenshot.name}"></p>
@@ -17,9 +17,10 @@
     <form class="actions expiry-page" th:action="@{/notifications/{id}/expiry(id=${screenshot.id})}" method="post">
         <th:block th:replace="~{fragments/layout :: expiryControls(${screenshot.expiry.prefill()})}"></th:block>
     </form>
-    <a class="btn btn-danger" th:href="@{/archive/screenshots/{id}/delete(id=${screenshot.id},from='notifications')}">스크린샷 삭제</a>
+    <a class="btn btn-danger btn-mid" th:href="@{/archive/screenshots/{id}/delete(id=${screenshot.id},from='notifications')}">삭제</a>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('notifications')}"></nav>
 <script th:src="@{/js/expiry.js}"></script>
+<script th:src="@{/js/back.js}"></script>
 </body>
 </html>

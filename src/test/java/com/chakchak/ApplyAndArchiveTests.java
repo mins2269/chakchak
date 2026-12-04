@@ -276,11 +276,11 @@ class ApplyAndArchiveTests extends IntegrationTest {
         mockMvc.perform(get("/archive/categories/{id}", category.getId()).with(user(me)))
                 .andExpect(content().string(containsString("/screenshots/" + screenshot.getId() + "/image")));
         mockMvc.perform(get("/archive/screenshots/{id}", screenshot.getId()).with(user(me)))
-                .andExpect(content().string(containsString("폴더: " + category.getName())))
+                .andExpect(content().string(containsString("폴더: <strong class=\"detail-folder\">" + category.getName() + "</strong>")))
                 .andExpect(content().string(containsString("<span class=\"tag\">#태그1</span>")))
                 .andExpect(content().string(containsString("class=\"detail-photo\"")))
                 .andExpect(content().string(containsString("class=\"detail-date\"")))
-                .andExpect(content().string(containsString("class=\"detail-delete\"")))
+                .andExpect(content().string(containsString("class=\"btn btn-danger btn-small detail-delete\"")))
                 .andExpect(content().string(containsString("&lt;i&gt;메모&lt;/i&gt;")));
         mockMvc.perform(get("/archive/screenshots/{id}/delete", screenshot.getId()).with(user(me)))
                 .andExpect(content().string(containsString("사진의 원본은 남아 있어요")));

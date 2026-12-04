@@ -13,9 +13,9 @@
         <p>이 항목의 알림이 멈춰요. 되돌릴 수 없어요.</p>
     </div>
     <form class="actions" th:action="@{/notifications/{id}/used(id=${id})}" method="post">
-        <button type="submit">사용 완료</button>
+        <button type="submit" class="btn-mid">사용 완료</button>
     </form>
-    <a class="btn btn-secondary" th:href="@{/notifications}">취소</a>
+    <a class="btn btn-text btn-mid" th:href="${inboxUrl}">취소</a>
 </main>
 </body>
 </html>

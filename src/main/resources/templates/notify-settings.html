@@ -28,7 +28,7 @@
         <label class="field" for="notify-days">만료 며칠 전에 받을까요? (1~30일)</label>
         <div class="inline-form">
             <input type="number" id="notify-days" name="days" min="1" max="30" inputmode="numeric" required th:value="${settings.notifyDays}">
-            <button type="submit" class="pill">저장</button>
+            <button type="submit" class="btn-secondary btn-small">저장</button>
         </div>
     </form>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
@@ -38,8 +38,8 @@
         <p id="push-unsupported" class="box box-blue" role="alert" hidden>이 환경에서는 알림을 지원하지 않아요.
             아이폰 사용자는 홈 화면에 추가해야 만료 알림 같은 주요 기능을 쓸 수 있어요. (iOS 16.4 이상)
             <a th:href="@{/settings/home-screen}">홈 화면 추가 방법 보기</a></p>
-        <button type="button" id="push-enable">이 기기에서 알림 허용</button>
-        <button type="button" id="push-test" class="btn-secondary">테스트 알림 보내기</button>
+        <button type="button" id="push-enable" class="btn-mid">이 기기에서 알림 허용</button>
+        <button type="button" id="push-test" class="btn-secondary btn-mid">테스트 알림 보내기</button>
         <p id="push-status" class="status" role="status"></p>
         <p id="push-guide" class="box" hidden>아이폰은 홈 화면에 추가한 아이콘으로 접속해야 알림을 받을 수 있어요. 매일 오전 9시에 확인해 보내요.</p>
         <p class="sub">이 계정에 등록한 기기: <span th:text="${settings.push.deviceCount}">0</span>대 (새로고침하면 갱신돼요)</p>

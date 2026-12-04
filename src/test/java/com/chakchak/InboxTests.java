@@ -1,6 +1,7 @@
 package com.chakchak;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
@@ -35,6 +36,7 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -124,8 +126,8 @@ class InboxTests extends IntegrationTest {
 
         Inbox inbox = inboxService.open(me.getId(), Set.of(), today);
 
-        assertThat(inbox.toConfirm().items()).extracting(ConfirmItem::name)
-                .containsExactly("쿠폰 · 촬영일 " + unconfirmed.getTakenOn());
+        assertThat(inbox.toConfirm().items()).extracting(ConfirmItem::folder, ConfirmItem::takenOn)
+                .containsExactly(tuple("쿠폰", unconfirmed.getTakenOn()));
         assertThat(inbox.upcoming().items()).extracting(AlertItem::name).containsExactly("쿠폰");
         assertThat(inbox.expired().items()).extracting(AlertItem::name).containsExactly("쿠폰");
         String full = today.plusDays(3).format(java.time.format.DateTimeFormatter.ofPattern("yyyy.MM.dd"));
@@ -176,7 +178,7 @@ class InboxTests extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("value=\"2099-12-20\"")))
                 .andExpect(content().string(containsString("유효기간 2099.12.20")))
-                .andExpect(content().string(containsString("스크린샷 삭제")));
+                .andExpect(content().string(containsString("class=\"btn btn-danger btn-mid\"")));
     }
 
     @Test
@@ -185,7 +187,7 @@ class InboxTests extends IntegrationTest {
 
         mockMvc.perform(post("/notifications/{id}/expiry", screenshot.getId()).with(user(me)).with(csrf())
                         .param("choice", "REGISTER").param("date", today.plusDays(3).toString()))
-                .andExpect(redirectedUrl("/notifications"))
+                .andExpect(redirectedUrl("/notifications#return"))
                 .andExpect(flash().attribute("message", "알림에 등록했어요."));
 
         assertThat(screenshot.getExpiryStatus()).isEqualTo(ExpiryStatus.CONFIRMED);
@@ -208,7 +210,7 @@ class InboxTests extends IntegrationTest {
                 .isInstanceOf(NotUsableException.class);
 
         mockMvc.perform(post("/notifications/{id}/used", screenshot.getId()).with(user(me)).with(csrf()))
-                .andExpect(redirectedUrl("/notifications"));
+                .andExpect(redirectedUrl("/notifications#return"));
 
         assertThat(screenshot.getUsedAt()).isNotNull();
         assertThat(inboxService.open(me.getId(), Set.of(), today).upcoming().items()).isEmpty();
@@ -226,8 +228,56 @@ class InboxTests extends IntegrationTest {
 
         mockMvc.perform(post("/archive/screenshots/{id}/delete", expired.getId()).param("from", "notifications")
                         .with(user(me)).with(csrf()))
-                .andExpect(redirectedUrl("/notifications"))
+                .andExpect(redirectedUrl("/notifications#return"))
                 .andExpect(flash().attribute("message", "삭제했습니다. 사진의 원본은 남아 있어요."));
+    }
+
+    @Test
+    void 알림_탭에서_연_상세는_알림_탭을_고른_채_알림으로_돌아간다() throws Exception {
+        Screenshot screenshot = confirmed(today.plusDays(1));
+        String detail = "/archive/screenshots/" + screenshot.getId();
+
+        mockMvc.perform(get("/notifications").with(user(me)))
+                .andExpect(content().string(containsString("href=\"" + detail + "?from=notifications\"")));
+        mockMvc.perform(get(detail).param("from", "notifications").with(user(me)))
+                .andExpect(content().string(containsString("‹ 알림")))
+                .andExpect(content().string(containsString("href=\"/notifications#return\"")))
+                .andExpect(content().string(containsString("<a href=\"/notifications\" aria-current=\"page\">")))
+                .andExpect(content().string(containsString(detail + "/expiry?from=notifications")))
+                .andExpect(content().string(containsString(detail + "/delete?from=notifications&amp;back=detail")));
+        mockMvc.perform(get(detail).with(user(me)))
+                .andExpect(content().string(containsString("‹ 폴더로")))
+                .andExpect(content().string(containsString("<a href=\"/archive\" aria-current=\"page\">")));
+        mockMvc.perform(get(detail).param("from", "elsewhere").with(user(me)))
+                .andExpect(content().string(containsString("‹ 폴더로")))
+                .andExpect(content().string(not(containsString("elsewhere"))));
+        mockMvc.perform(post(detail + "/expiry").param("from", "notifications").param("choice", "REGISTER")
+                        .param("date", today.plusDays(5).toString()).with(user(me)).with(csrf()))
+                .andExpect(redirectedUrl(detail + "?from=notifications"));
+        // 상세에서 연 삭제 확인은 상세로, 알림 탭의 줄에서 연 것은 알림 탭으로 취소한다.
+        mockMvc.perform(get(detail + "/delete").param("from", "notifications").param("back", "detail").with(user(me)))
+                .andExpect(content().string(containsString("href=\"" + detail + "?from=notifications\"")));
+        mockMvc.perform(get(detail + "/delete").param("from", "notifications").with(user(me)))
+                .andExpect(content().string(containsString("href=\"/notifications#return\"")));
+    }
+
+    @Test
+    void 알림_탭에서_펼친_구역은_다녀온_뒤에도_펼쳐_둔다() throws Exception {
+        Screenshot screenshot = confirmed(today.plusDays(1));
+        var session = new MockHttpSession();
+        mockMvc.perform(get("/notifications").param("all", "upcoming", "expired", "bad&x=1").session(session)
+                .with(user(me)));
+        String back = "/notifications?all=upcoming&all=expired#return";
+
+        mockMvc.perform(get("/archive/screenshots/{id}", screenshot.getId()).param("from", "notifications")
+                        .session(session).with(user(me)))
+                .andExpect(content().string(containsString("href=\"/notifications?all=upcoming&amp;all=expired#return\"")));
+        mockMvc.perform(post("/notifications/{id}/used", screenshot.getId()).session(session).with(user(me))
+                        .with(csrf()))
+                .andExpect(redirectedUrl(back));
+        mockMvc.perform(post("/archive/screenshots/{id}/delete", screenshot.getId()).param("from", "notifications")
+                        .param("back", "detail").session(session).with(user(me)).with(csrf()))
+                .andExpect(redirectedUrl(back));
     }
 
     /** AI가 만료일을 읽었지만 확인하지 않은 알림 폴더의 항목 */

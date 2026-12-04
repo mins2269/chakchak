@@ -6,7 +6,6 @@ import com.chakchak.dto.AlertItem;
 import com.chakchak.dto.ConfirmItem;
 import com.chakchak.dto.Inbox;
 import com.chakchak.dto.InboxSection;
-import com.chakchak.dto.ScreenshotName;
 import com.chakchak.repository.ScreenshotRepository;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -47,7 +46,7 @@ public class InboxService {
                         Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(screenshot -> {
                     LocalDate date = aiDate(suggestions.get(screenshot.getId()));
-                    return new ConfirmItem(screenshot.getId(), ScreenshotName.of(screenshot),
+                    return new ConfirmItem(screenshot.getId(), folderName(screenshot), screenshot.getTakenOn(),
                             date == null ? null : shortDate(date, today));
                 })
                 .toList();

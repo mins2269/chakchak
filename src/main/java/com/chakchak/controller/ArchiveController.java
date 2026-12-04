@@ -12,6 +12,7 @@ import com.chakchak.service.ExpiryService;
 import com.chakchak.service.ScreenshotService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -30,10 +31,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class ArchiveController {
 
-    /** 삭제 확인을 알림 탭에서 열었다는 표시 */
+    /** 상세나 삭제 확인을 알림 탭에서 열었다는 표시 */
     private static final String FROM_INBOX = "notifications";
     /** 상세를 검색 결과에서 열었다는 표시 */
     private static final String FROM_SEARCH = "search";
+    /** 삭제 확인을 상세에서 열었다는 표시. 취소하면 상세로 돌아간다. */
+    private static final String BACK_DETAIL = "detail";
 
     private final TabGuide tabGuide;
     private final ArchiveService archiveService;
@@ -66,9 +69,10 @@ public class ArchiveController {
 
     @GetMapping("/screenshots/{id}")
     public String detail(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
-                         @RequestParam(required = false) String from, Model model) {
-        model.addAttribute("fromSearch", FROM_SEARCH.equals(from));
+                         @RequestParam(required = false) String from, HttpSession session, Model model) {
         model.addAttribute("screenshot", archiveService.detail(loginUser.getId(), id));
+        model.addAttribute("from", origin(from));
+        model.addAttribute("inboxUrl", InboxReturn.url(session));
         return "screenshot-detail";
     }
 
@@ -85,30 +89,48 @@ public class ArchiveController {
         } catch (ExpiryNotAvailableException e) {
             redirectAttributes.addFlashAttribute("error", "알림이 켜진 폴더의 스크린샷만 만료일을 지정할 수 있어요.");
         }
-        return "redirect:/archive/screenshots/" + id + (FROM_SEARCH.equals(from) ? "?from=" + FROM_SEARCH : "");
+        return "redirect:" + detailUrl(id, origin(from));
     }
 
     @GetMapping("/screenshots/{id}/delete")
     public String confirmDelete(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
-                                @RequestParam(required = false) String from, Model model) {
-        model.addAttribute("fromInbox", FROM_INBOX.equals(from));
+                                @RequestParam(required = false) String from,
+                                @RequestParam(required = false) String back, HttpSession session, Model model) {
         model.addAttribute("screenshot", archiveService.detail(loginUser.getId(), id));
+        String origin = origin(from);
+        model.addAttribute("from", origin);
+        // 알림 탭의 줄이나 만료일 화면에서 열었으면 알림 탭으로, 상세에서 열었으면 상세로 돌아간다.
+        model.addAttribute("cancelUrl", FROM_INBOX.equals(origin) && !BACK_DETAIL.equals(back)
+                ? InboxReturn.url(session) : detailUrl(id, origin));
         return "screenshot-delete";
     }
 
     @PostMapping("/screenshots/{id}/delete")
     public String delete(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
-                         @RequestParam(required = false) String from, RedirectAttributes redirectAttributes) {
+                         @RequestParam(required = false) String from, HttpSession session,
+                         RedirectAttributes redirectAttributes) {
         // 지운 뒤에 돌아갈 폴더를 먼저 확인한다.
         ScreenshotDetail screenshot = archiveService.detail(loginUser.getId(), id);
         deleteService.delete(loginUser.getId(), id);
         redirectAttributes.addFlashAttribute("message", "삭제했습니다. 사진의 원본은 남아 있어요.");
         if (FROM_INBOX.equals(from)) {
-            return "redirect:/notifications";
+            return "redirect:" + InboxReturn.url(session);
+        }
+        if (FROM_SEARCH.equals(from)) {
+            return "redirect:/search#return";
         }
         if (screenshot.categoryId() != null) {
             return "redirect:/archive/categories/" + screenshot.categoryId();
         }
         return screenshot.later() ? "redirect:/archive/later" : "redirect:/archive";
+    }
+
+    /** 알려진 값만 받는다. 그 외에는 보관함에서 연 것으로 본다. */
+    private static String origin(String from) {
+        return FROM_SEARCH.equals(from) || FROM_INBOX.equals(from) ? from : null;
+    }
+
+    private static String detailUrl(Long id, String origin) {
+        return "/archive/screenshots/" + id + (origin == null ? "" : "?from=" + origin);
     }
 }

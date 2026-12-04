@@ -1,6 +1,8 @@
 /* 공통 부품: 버튼, 입력창, 상자, 목록 행, 칩, 탭바 */
 
-/* ---- 버튼: button 요소의 기본 모양이 주 버튼이다 ---- */
+/* ---- 버튼: 모양은 알약, 색은 역할로 정한다. 버튼의 색과 모양은 여기서만 정한다. ----
+   역할: 주(button, .btn. 한 화면에 하나) / 보조(.btn-secondary) / 위험(.btn-danger) / 글자(.btn-text)
+   크기: 큰 것(기본) / 중간(.btn-mid) / 작은 것(.btn-small). 누르는 영역은 모두 44px 이상 */
 button, .btn {
     display: flex;
     align-items: center;
@@ -9,8 +11,8 @@ button, .btn {
     min-height: var(--button-height);
     padding: 0 20px;
     flex-shrink: 0;
-    border: 2px solid var(--blue);
-    border-radius: 26px;
+    border: 1.5px solid var(--blue);
+    border-radius: 999px;
     background: var(--blue);
     color: var(--surface);
     font-family: inherit;
@@ -22,18 +24,15 @@ button, .btn {
     cursor: pointer;
 }
 .btn:hover { color: var(--surface); }
-.btn-secondary { background: var(--surface); color: var(--blue); }
-.btn-secondary:hover { color: var(--blue); }
+.btn-secondary { border-color: var(--input-line); background: var(--surface); color: var(--sub); font-weight: 500; }
+.btn-secondary:hover { color: var(--sub); }
 
-/* 테두리 없는 회색 버튼 (만료일 지정) */
-.btn-quiet { border-color: var(--off); background: var(--off); color: var(--text); }
-
-/* 삭제: 연한 빨강 배경, 빨강 테두리, 휴지통. 글자를 바꾸는 코드가 있어 아이콘은 CSS로 그린다. */
-.btn-danger { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+/* 위험(삭제): 연한 빨강, 테두리 없음, 휴지통. 글자를 바꾸는 코드가 있어 아이콘은 CSS로 그린다. */
+.btn-danger { border-color: var(--danger-bg); background: var(--danger-bg); color: var(--danger); font-weight: 500; }
 .btn-danger:hover { color: var(--danger); }
 .btn-danger::before {
     content: '';
-    width: 20px; height: 20px; flex-shrink: 0;
+    width: 18px; height: 18px; flex-shrink: 0;
     background: currentColor;
     -webkit-mask: var(--trash) center / contain no-repeat;
     mask: var(--trash) center / contain no-repeat;
@@ -41,33 +40,24 @@ button, .btn {
 .btn-danger {
     --trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'/%3E%3C/svg%3E");
 }
-.btn-danger[aria-pressed="true"] { background: var(--danger); color: var(--surface); }
-.btn-secondary[aria-pressed="true"] { background: var(--blue); color: var(--surface); }
+/* 여러 버튼이 한 줄에 있어 좁으면 글자만 둔다. */
+.btn-danger.btn-no-icon::before { content: none; }
+
+.btn-text { min-height: var(--touch); border-color: transparent; background: transparent; color: var(--blue); font-weight: 500; }
+.btn-text:hover { color: var(--blue); }
+
+.btn-mid { min-height: var(--button-mid); font-size: 15px; }
+/* 보이는 높이는 작게 두고 누르는 영역은 위아래로 넓힌다. */
+.btn-small { position: relative; height: var(--button-small); min-height: var(--button-small); padding: 0 14px; gap: 6px; font-size: 13px; white-space: nowrap; }
+.btn-small::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--touch); transform: translateY(-50%); }
+.btn-small.btn-danger::before { width: 16px; height: 16px; }
 
 button:disabled, .btn[aria-disabled="true"] {
     border-color: var(--off);
     background: var(--off);
-    color: var(--off-text);
+    color: var(--disabled-text);
     cursor: default;
 }
-
-/* 작은 알약 버튼. 터치 영역은 44px을 지킨다. */
-.pill {
-    display: inline-flex;
-    min-height: var(--touch);
-    padding: 0 14px;
-    border: 1px solid var(--blue);
-    border-radius: 22px;
-    background: var(--surface);
-    color: var(--blue);
-    font-size: 13px;
-    white-space: nowrap;
-}
-a.pill { align-items: center; justify-content: center; font-weight: 700; text-decoration: none; }
-.pill-filled { background: var(--blue); color: var(--surface); }
-.pill-filled:hover { color: var(--surface); }
-.pill-danger { border-color: var(--danger); color: var(--danger); }
-.pill-danger:hover { color: var(--danger); }
 
 .actions { display: flex; flex-direction: column; gap: 10px; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -110,6 +100,9 @@ textarea { padding: 9px 12px; line-height: 1.5; resize: vertical; }
 
 /* ---- 상자와 목록 ---- */
 .box { padding: 12px 14px; border-radius: 16px; background: var(--info); }
+/* 목록의 폴더 이름은 굵게, 그 옆의 촬영일은 작게 */
+.list-folder { font-size: 16px; font-weight: 700; }
+.list-date { color: var(--sub); font-size: 12px; font-weight: 400; }
 /* 태그 칩 */
 .tag { display: inline-block; padding: 1px 10px; border-radius: 14px; background: var(--blue-soft); color: var(--blue-dark); font-size: 13px; font-weight: 500; line-height: 1.7; white-space: nowrap; }
 .tag-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
@@ -136,8 +129,9 @@ textarea { padding: 9px 12px; line-height: 1.5; resize: vertical; }
 .row-chevron::after { content: '›'; flex-shrink: 0; }
 .row-main { flex: 1; min-width: 0; }
 
-.thumb { width: 48px; height: 64px; flex-shrink: 0; border-radius: 8px; object-fit: cover; background: var(--blue-soft); }
-.photo { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 20px; background: var(--blue-soft); }
+.thumb { width: 48px; height: 64px; flex-shrink: 0; border-radius: 8px; object-fit: cover; }
+/* 큰 사진은 원래 비율로, 화면 폭 안에서 화면 높이의 60%까지. 긴 사진은 폭이 줄어든다. 뒤에 상자 색을 두지 않는다. */
+.photo, .detail-photo { display: block; align-self: center; width: auto; height: auto; max-width: 100%; max-height: 60vh; max-height: 60dvh; border-radius: 20px; }
 
 /* ---- 하단 탭바: 화면 아래에 떠 있는 알약 모양. 본문을 밀거나 당겨도 움직이지 않는다. ---- */
 .tabbar {
@@ -193,7 +187,6 @@ body:has(> .guide) > .tabbar { z-index: 27; }
 .guide-dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--input-line); }
 .guide-dots span.on { width: 16px; background: var(--blue); }
 .guide-foot button { width: auto; min-height: var(--touch); padding: 0 16px; font-size: 14px; }
-.guide-foot .guide-skip { border: 0; background: transparent; color: var(--sub); font-weight: 500; }
 
 /* ---- 아래에서 올라오는 선택 창 ---- */
 .sheet-layer { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
@@ -237,7 +230,7 @@ body:has(> .guide) > .tabbar { z-index: 27; }
     font-size: 13px; line-height: 1.45; text-align: center; word-break: keep-all;
 }
 .toast-text { flex: 1; min-width: 0; }
-.toast .pill { flex-shrink: 0; }
+.toast .btn { flex-shrink: 0; }
 .result-list { max-height: 45vh; max-height: 45dvh; overflow-y: auto; margin-bottom: 14px; font-size: 13px; }
 .result-list li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .sheet-button { width: 100%; }

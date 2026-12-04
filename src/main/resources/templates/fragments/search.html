@@ -17,7 +17,7 @@
                 <a class="search-item" th:href="@{/archive/screenshots/{id}(id=${item.id},from='search')}">
                     <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
                     <span class="row-main">
-                        <span class="search-head"><strong th:text="${item.folder}"></strong>
+                        <span class="search-head"><strong class="list-folder" th:text="${item.folder}"></strong>
                             <span class="search-date" th:text="${#temporals.format(item.takenOn, 'MM/dd')}"></span></span>
                         <span class="search-snippet" th:unless="${#lists.isEmpty(item.snippet)}"><th:block th:each="part : ${item.snippet}"><b th:if="${part.match}" th:text="${part.text}"></b><th:block th:unless="${part.match}" th:text="${part.text}"></th:block></th:block></span>
                         <span class="search-tags" th:unless="${#lists.isEmpty(item.tags)}"><th:block th:each="part : ${item.tags}"><b th:if="${part.match}" th:text="${part.text}"></b><th:block th:unless="${part.match}" th:text="${part.text}"></th:block></th:block></span>

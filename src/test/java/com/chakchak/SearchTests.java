@@ -170,7 +170,7 @@ class SearchTests extends IntegrationTest {
         assertThat(item.tags()).isEmpty();
         results(me, "치킨", null)
                 .andExpect(content().string(containsString("<b>치킨</b>")))
-                .andExpect(content().string(containsString("<strong>미정리</strong>")))
+                .andExpect(content().string(containsString("<strong class=\"list-folder\">미정리</strong>")))
                 .andExpect(content().string(containsString(">11/02</span>")))
                 .andExpect(content().string(containsString("?from=search")))
                 .andExpect(content().string(not(containsString("숨은 제목"))));
@@ -277,12 +277,20 @@ class SearchTests extends IntegrationTest {
 
         mockMvc.perform(get("/archive/screenshots/" + screenshot.getId()).param("from", "search").with(user(me)))
                 .andExpect(content().string(containsString("href=\"/search#return\"")))
+                .andExpect(content().string(containsString("<a href=\"/\" aria-current=\"page\">")))
                 .andExpect(content().string(not(containsString("‹ 보관함"))));
         mockMvc.perform(get("/archive/screenshots/" + screenshot.getId()).with(user(me)))
                 .andExpect(content().string(containsString("‹ 보관함")))
-                .andExpect(content().string(not(containsString("search-back"))));
+                .andExpect(content().string(not(containsString("data-back"))));
         mockMvc.perform(get("/archive/screenshots/" + screenshot.getId()).param("from", "search").with(user(other)))
                 .andExpect(status().isNotFound());
+        mockMvc.perform(get("/archive/screenshots/" + screenshot.getId() + "/delete").param("from", "search")
+                        .param("back", "detail").with(user(me)))
+                .andExpect(content().string(containsString(
+                        "href=\"/archive/screenshots/" + screenshot.getId() + "?from=search\"")));
+        mockMvc.perform(post("/archive/screenshots/" + screenshot.getId() + "/delete").param("from", "search")
+                        .with(user(me)).with(csrf()))
+                .andExpect(redirectedUrl("/search#return"));
     }
 
     private org.springframework.test.web.servlet.ResultActions results(LoginUser owner, String query, Long folder)

@@ -21,10 +21,9 @@
                 <input type="hidden" name="item" th:value="|${item.id}_${item.version}|">
                 <div class="review-head">
                     <img class="review-thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
-                    <b class="head-title row-main" th:text="|촬영일 ${item.takenOn}|"></b>
                 </div>
                 <div class="review-values">
-                    <p><span class="label">폴더</span><span class="head-category"><th:block th:each="category : ${categories}"><th:block
+                    <p><span class="label">폴더</span><span class="head-category list-folder"><th:block th:each="category : ${categories}"><th:block
                             th:if="${category.id == item.categoryId}" th:text="${category.name}"></th:block></th:block><th:block
                             th:if="${item.categoryId == null}">해당 없음</th:block></span></p>
                     <p><span class="label">태그</span><span class="head-tags tag-list"><span class="tag" th:each="tag : ${item.tagList()}"

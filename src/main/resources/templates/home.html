@@ -76,8 +76,8 @@
 <!--/* 업로드 결과는 한 줄로 알리고, 파일별 안내는 선택 창에서 보여준다. */-->
 <div id="upload-toast" class="toast" hidden>
     <span id="upload-status" class="toast-text" role="status"></span>
-    <button type="button" id="upload-detail" class="pill" data-sheet-open="upload-sheet" aria-haspopup="dialog" hidden>자세히</button>
-    <button type="button" id="upload-toast-close" class="pill" aria-label="알림 닫기" hidden>닫기</button>
+    <button type="button" id="upload-detail" class="btn-secondary btn-small" data-sheet-open="upload-sheet" aria-haspopup="dialog" hidden>자세히</button>
+    <button type="button" id="upload-toast-close" class="btn-secondary btn-small" aria-label="알림 닫기" hidden>닫기</button>
 </div>
 <div id="upload-sheet" class="sheet-layer" hidden>
     <div class="sheet-dim" data-sheet-close></div>
@@ -85,7 +85,7 @@
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 id="upload-sheet-heading" class="sheet-heading">업로드 결과</h2>
         <ul id="upload-messages" class="result-list"></ul>
-        <button type="button" class="btn-secondary sheet-button" data-sheet-close>닫기</button>
+        <button type="button" class="btn-secondary btn-mid sheet-button" data-sheet-close>닫기</button>
     </div>
 </div>
 <div th:replace="~{fragments/layout :: sortSheet(false)}"></div>

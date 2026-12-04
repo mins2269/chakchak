@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('AI 분석 동의 - 착착', '#ffffff')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page has-tabbar">
+    <a class="back topbar" th:href="@{/settings}">‹ 설정</a>
+    <h1 class="title">AI 분석 동의</h1>
+    <p>지금 상태: <b th:text="${aiAgreed} ? '동의함' : '동의 안 함'"></b></p>
+    <div class="box box-outline stack">
+        <th:block th:replace="~{fragments/layout :: aiNotice}"></th:block>
+    </div>
+    <th:block th:if="${aiAgreed}">
+        <div class="box box-danger stack">
+            <p><b>동의를 철회하면</b></p>
+            <ul class="bullets">
+                <li>추출한 글자와 아직 적용하지 않은 AI 제안을 삭제해요.</li>
+                <li>확인을 기다리거나 분석 중인 사진은 미정리로 돌아가요.</li>
+                <li>이미 적용한 폴더·제목·태그·만료일은 그대로예요. AI가 읽은 근거 문장은 삭제해요.</li>
+                <li>AI 분류, 태그 제안, 만료일 읽기를 쓸 수 없어요. 나중에 다시 동의할 수 있어요.</li>
+            </ul>
+        </div>
+        <form class="actions" th:action="@{/settings/ai}" method="post">
+            <input type="hidden" name="agree" value="false">
+            <button type="submit" class="btn-secondary">동의 철회</button>
+        </form>
+    </th:block>
+    <form class="actions" th:unless="${aiAgreed}" th:action="@{/settings/ai}" method="post">
+        <input type="hidden" name="agree" value="true">
+        <button type="submit">AI 분석에 동의</button>
+    </form>
+</main>
+<nav th:replace="~{fragments/layout :: tabbar('settings')}"></nav>
+</body>
+</html>

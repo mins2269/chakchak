@@ -60,6 +60,11 @@ public interface ScreenshotRepository extends JpaRepository<Screenshot, Long> {
 
     List<Screenshot> findAllByCategoryIdAndExpiryStatus(Long categoryId, ExpiryStatus expiryStatus);
 
+    /** AI 동의 철회: 사용자의 모든 스크린샷을 잠근다. 분석 처리의 저장과 겹치지 않게 한다. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Screenshot s where s.user.id = :userId order by s.id")
+    List<Screenshot> findAllByUserIdForUpdate(@Param("userId") Long userId);
+
     /** 알림 탭: 알림이 켜진 폴더의 사용 완료가 아닌 항목. 최근에 올린 것부터. */
     @Query("""
             select s from Screenshot s join fetch s.category c

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('홈 화면 추가 안내 - 착착', '#ffffff')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page">
+    <a class="back topbar" th:href="@{/settings}">‹ 설정</a>
+    <p class="guide-brand">착착</p>
+    <h1 class="title">홈 화면에 아이콘<br>추가를 추천해요</h1>
+    <p class="sub">아이콘을 누르면 바로 접속할 수 있어요.</p>
+    <div class="box box-blue">
+        <p><b>아이폰 사용자는 꼭 확인해 주세요</b></p>
+        <p>홈 화면에 추가해야 만료 알림 같은 서비스 주요 기능을 사용할 수 있어요.</p>
+    </div>
+    <div class="box">
+        <p><b>추가 방법</b></p>
+        <p>1. 브라우저의 공유 버튼 또는 메뉴를 누릅니다.</p>
+        <p>2. '홈 화면에 추가'를 선택합니다.</p>
+        <p>3. 추가한 아이콘으로 다시 접속합니다.</p>
+    </div>
+    <p class="sub">이 안내는 설정에서 다시 볼 수 있어요.</p>
+    <div class="spacer"></div>
+    <a class="btn" th:href="@{/settings}">안내를 확인했어요</a>
+</main>
+</body>
+</html>

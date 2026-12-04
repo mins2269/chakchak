@@ -128,6 +128,8 @@ textarea { padding: 9px 12px; line-height: 1.5; resize: vertical; }
     font-family: inherit; font-size: 15px; font-weight: 400; text-align: left; text-decoration: none;
 }
 .row:hover { color: var(--text); }
+.row-state { display: flex; flex-shrink: 0; gap: 8px; font-size: 13px; font-weight: 700; color: var(--blue); }
+.row-state::after { color: var(--text); font-size: 15px; font-weight: 400; }
 .row-chevron::after { content: '›'; flex-shrink: 0; }
 .row-main { flex: 1; min-width: 0; }
 

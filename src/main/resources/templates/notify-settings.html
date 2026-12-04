@@ -36,7 +36,8 @@
     <p th:unless="${settings.push.configured}" class="alert" role="alert">서버에 알림 설정이 아직 없습니다.</p>
     <div th:if="${settings.push.configured}" id="push" class="actions" th:data-public-key="${settings.push.publicKey}">
         <p id="push-unsupported" class="box box-blue" role="alert" hidden>이 환경에서는 알림을 지원하지 않아요.
-            아이폰 사용자는 홈 화면에 추가해야 만료 알림 같은 주요 기능을 쓸 수 있어요. (iOS 16.4 이상)</p>
+            아이폰 사용자는 홈 화면에 추가해야 만료 알림 같은 주요 기능을 쓸 수 있어요. (iOS 16.4 이상)
+            <a th:href="@{/settings/home-screen}">홈 화면 추가 방법 보기</a></p>
         <button type="button" id="push-enable">이 기기에서 알림 허용</button>
         <button type="button" id="push-test" class="btn-secondary">테스트 알림 보내기</button>
         <p id="push-status" class="status" role="status"></p>

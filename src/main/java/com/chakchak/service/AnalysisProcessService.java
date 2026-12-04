@@ -5,6 +5,7 @@ import com.chakchak.analysis.AiException;
 import com.chakchak.analysis.AiGateway;
 import com.chakchak.analysis.AiRateLimitedException;
 import com.chakchak.analysis.AiRequest;
+import com.chakchak.analysis.AiSendCancelledException;
 import com.chakchak.analysis.AiResponseParser;
 import com.chakchak.analysis.AiSuggestion;
 import com.chakchak.analysis.InvalidAiResponseException;
@@ -102,7 +103,11 @@ public class AnalysisProcessService {
         String sent = truncate(SensitiveTextMasker.mask(text));
         String raw;
         try {
-            raw = aiGateway.call(new AiRequest(sent, prepared.categoryNames(), LocalDate.now(Screenshot.ZONE)));
+            raw = aiGateway.call(new AiRequest(sent, prepared.categoryNames(), LocalDate.now(Screenshot.ZONE)),
+                    () -> maySend(screenshotId, requestId));
+        } catch (AiSendCancelledException e) {
+            inTransaction(() -> cancel(screenshotId, requestId));
+            return;
         } catch (AiRateLimitedException e) {
             fail(screenshotId, requestId, AnalysisFailureReason.RATE_LIMITED);
             return;
@@ -188,6 +193,20 @@ public class AnalysisProcessService {
         } catch (RuntimeException e) {
             log.error("분석 실패를 기록하지 못했습니다. screenshotId={}, 종류={}", screenshotId, e.getClass().getSimpleName());
         }
+    }
+
+    private boolean maySend(Long screenshotId, String requestId) {
+        return inTransaction(() -> screenshotRepository.findById(screenshotId)
+                .map(screenshot -> screenshot.isCurrentAnalysis(requestId) && screenshot.getUser().hasAgreedToAi())
+                .orElse(false));
+    }
+
+    /** 보내지 않기로 한 요청이 아직 현재 요청이면 미정리로 되돌린다. */
+    private Next cancel(Long screenshotId, String requestId) {
+        screenshotRepository.findByIdForUpdate(screenshotId)
+                .filter(screenshot -> screenshot.isCurrentAnalysis(requestId))
+                .ifPresent(this::discard);
+        return Next.STOP;
     }
 
     /** 동의가 없으면 분석하지 않고 미정리로 되돌리며, 읽어 둔 글자도 지운다. */

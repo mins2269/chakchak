@@ -233,6 +233,9 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .inline-form { display: flex; align-items: center; gap: 6px; }
 .inline-form input { flex: 1; min-width: 0; }
 
+/* ---- 홈 화면 추가 안내 ---- */
+.guide-brand { color: var(--blue); font-weight: 700; }
+
 /* ---- 알림 설정 ---- */
 .toggle .toggle-state { flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--sub); }
 .toggle[aria-pressed="true"] .toggle-state { color: var(--blue); }

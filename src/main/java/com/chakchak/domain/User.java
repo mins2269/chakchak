@@ -73,6 +73,11 @@ public class User {
         }
     }
 
+    /** 동의 철회. 읽은 글자와 적용 전 제안은 서비스가 지운다. */
+    public void withdrawAi() {
+        this.aiAgreedAt = null;
+    }
+
     public boolean hasAgreedToAi() {
         return aiAgreedAt != null;
     }

@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.chakchak.security.LoginUser;
+import com.chakchak.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -17,6 +18,7 @@ class TabPageTests extends IntegrationTest {
     private static final LoginUser ME = new LoginUser(1L, "me@example.com", "hash");
 
     @Autowired MockMvc mockMvc;
+    @Autowired UserService userService;
 
     @Test
     void 알림_화면과_설정_화면은_로그인해야_본다() throws Exception {
@@ -26,7 +28,8 @@ class TabPageTests extends IntegrationTest {
         mockMvc.perform(get("/notifications").with(user(ME))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("만료된 항목")))
                 .andExpect(content().string(containsString("class=\"top-fill\"")));
-        mockMvc.perform(get("/settings").with(user(ME))).andExpect(status().isOk())
+        userService.signUp("tab@example.com", "password1");
+        mockMvc.perform(get("/settings").with(user(userDetailsService.loadUserByUsername("tab@example.com")))).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("href=\"/categories\""))))
                 .andExpect(content().string(containsString("href=\"/settings/notifications\"")))
                 .andExpect(content().string(containsString("action=\"/logout\"")))

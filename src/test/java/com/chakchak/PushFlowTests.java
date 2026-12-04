@@ -66,14 +66,15 @@ class PushFlowTests extends IntegrationTest {
         for (String icon : new String[] {"icon-192", "icon-512", "apple-touch-icon"}) {
             mockMvc.perform(get("/icons/" + icon + ".png")).andExpect(status().isOk());
         }
-        mockMvc.perform(get("/push")).andExpect(redirectedUrl("/login"));
+        mockMvc.perform(get("/settings/notifications")).andExpect(redirectedUrl("/login"));
     }
 
     @Test
     void 알림_화면은_공개키와_본인의_기기_수를_보여준다() throws Exception {
         subscribe(other, LAPTOP).andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/push").with(user(me))).andExpect(status().isOk())
+        mockMvc.perform(get("/push").with(user(me))).andExpect(redirectedUrl("/settings/notifications"));
+        mockMvc.perform(get("/settings/notifications").with(user(me))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("data-public-key=\"public-key\"")))
                 .andExpect(content().string(containsString("<span>0</span>대")));
     }

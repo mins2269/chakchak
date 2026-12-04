@@ -1,6 +1,7 @@
 package com.chakchak.controller;
 
 import com.chakchak.domain.DraftAction;
+import com.chakchak.domain.ExpiryChoice;
 import com.chakchak.domain.InvalidDraftException;
 import com.chakchak.dto.AnalysisRequestResult;
 import com.chakchak.dto.AnalysisStatus;
@@ -17,8 +18,11 @@ import com.chakchak.service.AnalysisStatusService;
 import com.chakchak.service.CategoryRequiredException;
 import com.chakchak.service.CategoryService;
 import com.chakchak.service.ResultChangedException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -106,7 +110,8 @@ public class AiController {
     /**
      * '정리 적용'. 항목마다 결정과 입력값을 받는다.
      *
-     * @param params item=스크린샷id_제안버전, 그리고 항목마다 action-id, category-id, title-id, tags-id, memo-id
+     * @param params item=스크린샷id_제안버전, 그리고 항목마다 action-id, category-id, title-id, tags-id, memo-id,
+     *               expiry-choice-id, expiry-date-id
      */
     @PostMapping("/ai/review/apply")
     public String applyReview(@AuthenticationPrincipal LoginUser loginUser,
@@ -139,7 +144,8 @@ public class AiController {
                 .map(item -> byId.containsKey(item.id())
                         ? item.withInput(byId.get(item.id()).action(), byId.get(item.id()).categoryId(),
                         nullToEmpty(byId.get(item.id()).title()), nullToEmpty(byId.get(item.id()).tags()),
-                        nullToEmpty(byId.get(item.id()).memo()))
+                        nullToEmpty(byId.get(item.id()).memo()), byId.get(item.id()).expiryChoice(),
+                        byId.get(item.id()).expiryDate())
                         : item)
                 .toList();
         model.addAttribute("error", error);
@@ -165,12 +171,18 @@ public class AiController {
                 }
                 return new ReviewDecision(id, Long.parseLong(parts[1]), DraftAction.valueOf(action),
                         category == null || category.isBlank() ? null : Long.parseLong(category),
-                        params.getFirst("title-" + id), params.getFirst("tags-" + id), params.getFirst("memo-" + id));
+                        params.getFirst("title-" + id), params.getFirst("tags-" + id), params.getFirst("memo-" + id),
+                        blankToNull(params.getFirst("expiry-choice-" + id), ExpiryChoice::valueOf),
+                        blankToNull(params.getFirst("expiry-date-" + id), LocalDate::parse));
             }
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | DateTimeParseException e) {
             // 아래에서 잘못된 요청으로 처리한다. (숫자 형식, 알 수 없는 결정, 빠진 값)
         }
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    }
+
+    private static <T> T blankToNull(String value, Function<String, T> parser) {
+        return value == null || value.isBlank() ? null : parser.apply(value);
     }
 
     private static String nullToEmpty(String value) {

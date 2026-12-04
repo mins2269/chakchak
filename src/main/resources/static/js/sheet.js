@@ -1,15 +1,13 @@
-// 아래에서 올라오는 선택 창. 바깥을 누르거나 Esc로 닫고, 닫으면 연 버튼으로 포커스를 돌려준다.
+// 아래에서 올라오는 선택 창. data-sheet-open 버튼이 연다. 바깥을 누르거나 Esc로 닫고, 닫으면 연 버튼으로 포커스를 돌려준다.
 (() => {
-    document.querySelectorAll('[data-sheet-open]').forEach(opener => {
-        const layer = document.getElementById(opener.dataset.sheetOpen);
-        if (!layer) {
-            return;
-        }
+    document.querySelectorAll('.sheet-layer').forEach(layer => {
         const sheet = layer.querySelector('[role="dialog"]');
+        let opener = null;
         // 시트가 열린 동안에는 뒤의 화면을 누르거나 포커스를 옮길 수 없다.
         const behind = () => Array.from(document.body.children).filter(element => element !== layer);
 
-        function open() {
+        function open(button) {
+            opener = button;
             layer.hidden = false;
             document.body.classList.add('sheet-open');
             behind().forEach(element => element.inert = true);
@@ -28,8 +26,10 @@
             }
         }
 
-        opener.addEventListener('click', open);
+        document.querySelectorAll(`[data-sheet-open="${layer.id}"]`)
+            .forEach(button => button.addEventListener('click', () => open(button)));
         layer.querySelectorAll('[data-sheet-close]').forEach(element => element.addEventListener('click', () => close(true)));
+        layer.addEventListener('sheet-close', () => close(true));
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && !layer.hidden) {
                 event.preventDefault();

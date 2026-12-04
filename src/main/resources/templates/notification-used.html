@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('사용 완료 - 착착', '#ffffff')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page">
+    <h1 class="title">사용 완료</h1>
+    <img class="photo" th:src="@{/screenshots/{id}/image(id=${id})}" alt="스크린샷">
+    <div class="box box-blue">
+        <p><strong th:text="${name}"></strong> 항목을 사용 완료할까요?</p>
+        <p>이 항목의 알림이 멈춰요. 되돌릴 수 없어요.</p>
+    </div>
+    <form class="actions" th:action="@{/notifications/{id}/used(id=${id})}" method="post">
+        <button type="submit">사용 완료</button>
+    </form>
+    <a class="btn btn-secondary" th:href="@{/notifications}">취소</a>
+</main>
+</body>
+</html>

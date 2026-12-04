@@ -26,6 +26,7 @@ public class Category {
 
     public static final int NAME_MAX_LENGTH = 30;
     private static final List<String> DEFAULT_NAMES = List.of("쿠폰", "일정·신청", "공부", "맛집·장소");
+    private static final String ALERT_DEFAULT_NAME = "쿠폰";
     /** 화면의 폴더·표시 이름과 겹쳐서 쓸 수 없다. */
     private static final Set<String> RESERVED_NAMES = Set.of("나중에", "분류 없음", "해당 없음");
 
@@ -79,10 +80,23 @@ public class Category {
         return stripped;
     }
 
-    /** 가입할 때 만드는 기본 카테고리. 알림은 꺼진 상태다. */
+    /** 가입할 때 만드는 기본 카테고리. '쿠폰'만 알림이 켜진 상태다. */
     public static List<Category> defaultsFor(User user, Instant now) {
         return DEFAULT_NAMES.stream()
-                .map(name -> new Category(user, name, now))
+                .map(name -> {
+                    Category category = new Category(user, name, now);
+                    category.alertEnabled = ALERT_DEFAULT_NAME.equals(name);
+                    return category;
+                })
                 .toList();
+    }
+
+    public void enableAlert() {
+        this.alertEnabled = true;
+    }
+
+    /** 알림만 끈다. 확인해 둔 만료일은 스크린샷에 남는다. */
+    public void disableAlert() {
+        this.alertEnabled = false;
     }
 }

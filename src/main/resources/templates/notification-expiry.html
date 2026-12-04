@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('만료일 지정 - 착착', '#ffffff')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page has-tabbar">
+    <a class="back topbar" th:href="@{/notifications}">‹ 알림</a>
+    <h1 class="title">만료일 지정</h1>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
+    <a class="expiry-original" th:href="@{/archive/screenshots/{id}(id=${screenshot.id})}">
+        <img th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" th:alt="|원본 스크린샷 · ${screenshot.name}|">
+    </a>
+    <p class="expiry-name" th:text="${screenshot.name}"></p>
+    <p class="box" th:if="${screenshot.expiry.evidence != null}" th:text="|AI가 읽은 문장: “${screenshot.expiry.evidence}”|"></p>
+    <form class="actions expiry-page" th:action="@{/notifications/{id}/expiry(id=${screenshot.id})}" method="post">
+        <th:block th:replace="~{fragments/layout :: expiryControls(${screenshot.expiry.prefill()})}"></th:block>
+    </form>
+    <a class="btn btn-danger" th:href="@{/archive/screenshots/{id}/delete(id=${screenshot.id},from='notifications')}">스크린샷 삭제</a>
+</main>
+<nav th:replace="~{fragments/layout :: tabbar('notifications')}"></nav>
+<script th:src="@{/js/expiry.js}"></script>
+</body>
+</html>

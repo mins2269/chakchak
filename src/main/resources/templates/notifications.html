@@ -5,10 +5,50 @@
 </head>
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page has-tabbar">
-    <h1 class="title">알림</h1>
-    <p class="sub">준비 중이에요.</p>
+<main class="page has-tabbar inbox">
+    <div class="title-row topbar">
+        <h1 class="title">알림</h1>
+        <a class="pill" th:href="@{/settings/notifications}">알림 설정</a>
+    </div>
+    <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
+
+    <h2 id="confirm" class="section" th:text="|확인 필요 ${inbox.toConfirm.total}|">확인 필요</h2>
+    <p class="sub" th:if="${inbox.toConfirm.total == 0}">확인할 항목이 없어요.</p>
+    <a class="inbox-confirm" th:each="item : ${inbox.toConfirm.items}" th:href="@{/notifications/{id}/expiry(id=${item.id})}">
+        <b th:text="${item.name}"></b> · <span th:text="${item.aiDate != null} ? |AI 제안 ${item.aiDate}| : '날짜를 입력해 주세요'"></span> ›
+    </a>
+    <th:block th:replace="~{:: more(${inbox.toConfirm}, 'confirm', '가까운 3개만 보기')}"></th:block>
+
+    <h2 id="upcoming" class="section" th:text="|다가오는 알림 ${inbox.upcoming.total}|">다가오는 알림</h2>
+    <p class="sub" th:if="${inbox.upcoming.total == 0}">다가오는 알림이 없어요.</p>
+    <div class="box inbox-item" th:each="item : ${inbox.upcoming.items}">
+        <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id})}">
+            <b th:text="|${item.dday} · ${item.name}|"></b>
+            <span th:text="|${item.date} 만료|"></span>
+        </a>
+        <a class="pill" th:href="@{/notifications/{id}/used(id=${item.id})}">사용 완료</a>
+    </div>
+    <th:block th:replace="~{:: more(${inbox.upcoming}, 'upcoming', '가까운 3개만 보기')}"></th:block>
+
+    <h2 id="expired" class="section" th:text="|만료된 항목 ${inbox.expired.total}|">만료된 항목</h2>
+    <p class="sub" th:if="${inbox.expired.total == 0}">만료된 항목이 없어요.</p>
+    <div class="box inbox-item" th:each="item : ${inbox.expired.items}">
+        <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id})}">
+            <b th:text="${item.name}"></b>
+            <span th:text="|${item.date} 만료 · 삭제를 권해요|"></span>
+        </a>
+        <a class="pill" th:href="@{/archive/screenshots/{id}/delete(id=${item.id},from='notifications')}">삭제</a>
+    </div>
+    <th:block th:replace="~{:: more(${inbox.expired}, 'expired', '최근 3개만 보기')}"></th:block>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('notifications')}"></nav>
+
+<!--/* 구역의 '전체 보기'와 접기. 누른 뒤에도 그 구역이 보이도록 제목 위치로 연다. */-->
+<th:block th:if="${section != null}" th:fragment="more(section, key, foldText)">
+    <a class="pill inbox-more" th:if="${section.foldable()}"
+       th:href="@{/notifications(all=${section.toggled})} + '#' + ${key}"
+       th:text="${section.all} ? ${foldText} : |전체 보기 (${section.total})|"></a>
+</th:block>
 </body>
 </html>

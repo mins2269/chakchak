@@ -24,6 +24,7 @@
                 </th:block>
                 <p class="sub" th:if="${item.action.name() == 'LATER'}">나중에</p>
                 <p class="danger-text" th:if="${item.action.name() == 'DELETE'}">삭제</p>
+                <p class="sub" th:if="${item.expiry}" th:text="${item.expiry}"></p>
                 <th:block th:if="${item.action.name() != 'DELETE'}">
                     <p class="sub" th:if="${item.tags != ''}" th:text="|태그: ${item.tags}|"></p>
                     <p class="sub" th:if="${item.memo != ''}" th:text="|메모: ${item.memo}|"></p>

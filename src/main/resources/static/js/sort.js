@@ -78,6 +78,7 @@
         current = index;
         items.forEach((item, i) => item.element.hidden = i !== current);
         photos.forEach((photo, i) => photo.hidden = i !== current);
+        items[current].showHint();
         document.getElementById('position').textContent = `${current + 1} / ${items.length}`;
         previous.disabled = current === 0;
         next.disabled = current === items.length - 1;
@@ -110,6 +111,7 @@
         const radios = Array.from(element.querySelectorAll('.category'));
         const actionButtons = Array.from(element.querySelectorAll('.action'));
         const notice = element.querySelector('.notice');
+        const expiry = element.querySelector('.expiry-row');
 
         let action = element.dataset.action;
         let changed = 0;    // 입력이 바뀐 횟수
@@ -122,6 +124,7 @@
             radios.forEach(radio => radio.checked = false);
             edit(0);
         });
+        expiry.addEventListener('expiry-change', () => edit(0));
         [tags, memo].forEach(field => {
             field.addEventListener('input', () => edit(SAVE_DELAY_MS));
             field.addEventListener('change', flush);
@@ -147,6 +150,10 @@
                 button.setAttribute('aria-pressed', String(selected));
                 button.textContent = selected ? `${label} 취소` : label;
             });
+            expiry.hidden = !radios.some(radio => radio.checked && radio.dataset.alert === 'true');
+            if (!element.hidden) {
+                showHint();
+            }
             const hasText = tags.value.trim() !== '' || memo.value.trim() !== '';
             if (action === 'LATER') {
                 notice.textContent = "'나중에'로 선택했어요.";
@@ -157,6 +164,11 @@
             } else {
                 notice.textContent = '';
             }
+        }
+
+        // 만료일 줄이 보일 때는 위의 안내를 숨겨 사진 자리를 지킨다.
+        function showHint() {
+            document.getElementById('sort-hint').hidden = !expiry.hidden;
         }
 
         function flush() {
@@ -176,7 +188,9 @@
                     categoryId: category ? Number(category.value) : null,
                     tags: tags.value,
                     memo: memo.value,
-                    action
+                    action,
+                    expiryChoice: expiry.dataset.choice || null,
+                    expiryDate: expiry.dataset.date || null
                 });
                 saved = sending;
                 showSaveStatus('임시 저장했어요.', false);
@@ -213,6 +227,6 @@
             }
         }
 
-        return {element, flush, isDirty: () => saved !== changed};
+        return {element, flush, showHint, isDirty: () => saved !== changed};
     }
 })();

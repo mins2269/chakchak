@@ -21,7 +21,7 @@
             <b id="position" aria-live="polite"></b>
             <button type="button" id="result" class="pill pill-filled">결과</button>
         </div>
-        <p class="sub">중단해도 선택은 저장돼요. '정리 적용' 전까지 바꿀 수 있어요.</p>
+        <p id="sort-hint" class="sub">중단해도 선택은 저장돼요. '정리 적용' 전까지 바꿀 수 있어요.</p>
         <noscript><p class="alert">사용자 모드를 쓰려면 JavaScript를 켜 주세요.</p></noscript>
 
         <!--/* 사진은 이전·다음 버튼 사이에 두고, 입력은 아래에 둔다. sort.js가 같은 순서의 사진과 입력을 함께 바꾼다. */-->
@@ -47,7 +47,7 @@
                     <legend>폴더 (정리하려면 필수)</legend>
                     <div class="chips">
                         <label class="chip" th:each="category : ${categories}">
-                            <input type="radio" class="category" th:name="|category-${item.id}|" th:value="${category.id}"
+                            <input type="radio" class="category" th:data-alert="${category.alertEnabled}" th:name="|category-${item.id}|" th:value="${category.id}"
                                    th:checked="${category.id == item.categoryId}">
                             <span th:text="${category.name}"></span>
                         </label>
@@ -55,6 +55,8 @@
                     </div>
                     <p class="sub" th:if="${#lists.isEmpty(categories)}">폴더가 없습니다. 보관함의 '편집'에서 추가해 주세요.</p>
                 </fieldset>
+                <button th:replace="~{fragments/layout :: expiryRow(${item.expiry}, ${item.name},
+                        ${categories.?[alertEnabled].![id].contains(item.categoryId)})}"></button>
                 <input type="text" class="tags" th:value="${item.tags}" aria-label="태그 (선택, 쉼표로 구분, 최대 7개, 각 15자)"
                        placeholder="태그 (선택, 쉼표로 구분, 7개까지)">
                 <textarea class="memo" rows="1" maxlength="1000" th:text="${item.memo}" aria-label="메모 (선택)" placeholder="메모 (선택)"></textarea>
@@ -73,6 +75,11 @@
 <div class="save-slot" th:unless="${#lists.isEmpty(sortSession.items)}">
     <p id="save-status" class="save-toast" role="status"></p>
 </div>
+<th:block th:unless="${#lists.isEmpty(sortSession.items)}">
+    <div th:replace="~{fragments/layout :: expirySheet(null)}"></div>
+</th:block>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/expiry.js}"></script>
 <script th:src="@{/js/sort.js}"></script>
 </body>
 </html>

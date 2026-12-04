@@ -19,16 +19,16 @@ class TabPageTests extends IntegrationTest {
     @Autowired MockMvc mockMvc;
 
     @Test
-    void 임시_알림_화면과_설정_화면은_로그인해야_본다() throws Exception {
+    void 알림_화면과_설정_화면은_로그인해야_본다() throws Exception {
         for (String url : new String[] {"/notifications", "/settings"}) {
             mockMvc.perform(get(url)).andExpect(redirectedUrl("/login"));
         }
         mockMvc.perform(get("/notifications").with(user(ME))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("준비 중")))
+                .andExpect(content().string(containsString("만료된 항목")))
                 .andExpect(content().string(containsString("class=\"top-fill\"")));
         mockMvc.perform(get("/settings").with(user(ME))).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("href=\"/categories\""))))
-                .andExpect(content().string(containsString("href=\"/push\"")))
+                .andExpect(content().string(containsString("href=\"/settings/notifications\"")))
                 .andExpect(content().string(containsString("action=\"/logout\"")))
                 .andExpect(content().string(containsString("name=\"pushEndpoint\"")));
     }

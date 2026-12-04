@@ -339,7 +339,7 @@ class ApplyAndArchiveTests extends IntegrationTest {
 
     private void draft(LoginUser owner, Screenshot screenshot, Long categoryId, String tags, String memo,
                        DraftAction action) {
-        sortService.saveDraft(owner.getId(), screenshot.getId(), new DraftRequest(categoryId, tags, memo, action));
+        sortService.saveDraft(owner.getId(), screenshot.getId(), new DraftRequest(categoryId, tags, memo, action, null, null));
     }
 
     /** 결과 화면이 보내는 값 */

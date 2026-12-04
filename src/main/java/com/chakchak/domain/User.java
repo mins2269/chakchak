@@ -21,6 +21,8 @@ public class User {
 
     public static final int EMAIL_MAX_LENGTH = 254;
     private static final int DEFAULT_NOTIFY_DAYS = 3;
+    public static final int MIN_NOTIFY_DAYS = 1;
+    public static final int MAX_NOTIFY_DAYS = 30;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -54,6 +56,14 @@ public class User {
     /** 이미지 저장 동의를 받은 가입자를 만든다. */
     public static User signUp(String email, String passwordHash, Instant now) {
         return new User(normalizeEmail(email), passwordHash, now);
+    }
+
+    /** 만료 며칠 전에 알릴지. 사용자당 하나다. */
+    public void changeNotifyDays(int days) {
+        if (days < MIN_NOTIFY_DAYS || days > MAX_NOTIFY_DAYS) {
+            throw new InvalidNotifyDaysException();
+        }
+        this.notifyDays = days;
     }
 
     /** AI 분석 동의. 이미 동의했으면 처음 동의한 시각을 유지한다. */

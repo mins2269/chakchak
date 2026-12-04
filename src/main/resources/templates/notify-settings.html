@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('알림 설정 - 착착', '#ffffff')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page has-tabbar">
+    <a class="back topbar" th:href="@{/settings}">‹ 설정</a>
+    <h1 class="title">알림 설정</h1>
+    <p class="sub">알림받을 폴더를 켜 주세요.</p>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
+    <p class="box" th:if="${#lists.isEmpty(settings.folders)}">폴더가 없습니다. 보관함의 '편집'에서 추가해 주세요.</p>
+    <ul class="stack">
+        <li th:each="folder : ${settings.folders}">
+            <form th:action="@{/settings/notifications/folders/{id}(id=${folder.id})}" method="post">
+                <input type="hidden" name="enabled" th:value="${!folder.enabled}">
+                <button type="submit" class="row toggle" th:attr="aria-pressed=${folder.enabled}">
+                    <span th:text="${folder.name}"></span>
+                    <span class="toggle-state" th:text="${folder.enabled} ? '알림 켜짐' : '꺼짐'"></span>
+                </button>
+            </form>
+        </li>
+    </ul>
+    <p class="box" th:if="${notice}" role="status"><span th:text="${notice}"></span> <a th:href="@{/notifications}">알림 탭 보기</a></p>
+
+    <form class="stack" th:action="@{/settings/notifications/days}" method="post">
+        <label class="field" for="notify-days">만료 며칠 전에 받을까요? (1~30일)</label>
+        <div class="inline-form">
+            <input type="number" id="notify-days" name="days" min="1" max="30" inputmode="numeric" required th:value="${settings.notifyDays}">
+            <button type="submit" class="pill">저장</button>
+        </div>
+    </form>
+    <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
+
+    <p th:unless="${settings.push.configured}" class="alert" role="alert">서버에 알림 설정이 아직 없습니다.</p>
+    <div th:if="${settings.push.configured}" id="push" class="actions" th:data-public-key="${settings.push.publicKey}">
+        <p id="push-unsupported" class="box box-blue" role="alert" hidden>이 환경에서는 알림을 지원하지 않아요.
+            아이폰 사용자는 홈 화면에 추가해야 만료 알림 같은 주요 기능을 쓸 수 있어요. (iOS 16.4 이상)</p>
+        <button type="button" id="push-enable">이 기기에서 알림 허용</button>
+        <button type="button" id="push-test" class="btn-secondary">테스트 알림 보내기</button>
+        <p id="push-status" class="status" role="status"></p>
+        <p id="push-guide" class="box" hidden>아이폰은 홈 화면에 추가한 아이콘으로 접속해야 알림을 받을 수 있어요. 매일 오전 9시에 확인해 보내요.</p>
+        <p class="sub">이 계정에 등록한 기기: <span th:text="${settings.push.deviceCount}">0</span>대 (새로고침하면 갱신돼요)</p>
+    </div>
+    <noscript><p class="alert">알림 허용에는 JavaScript가 필요해요.</p></noscript>
+</main>
+<nav th:replace="~{fragments/layout :: tabbar('settings')}"></nav>
+<script th:src="@{/js/push.js}"></script>
+</body>
+</html>

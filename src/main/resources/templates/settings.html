@@ -8,7 +8,7 @@
 <main class="page has-tabbar">
     <h1 class="title">설정</h1>
     <div class="stack">
-        <a class="row row-chevron" th:href="@{/push}">알림 시험</a>
+        <a class="row row-chevron" th:href="@{/settings/notifications}">알림 설정</a>
         <form id="logout-form" th:action="@{/logout}" method="post">
             <input type="hidden" name="pushEndpoint">
             <button type="submit" class="row row-chevron">로그아웃</button>

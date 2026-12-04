@@ -9,14 +9,15 @@
     <a class="back topbar" th:href="@{/ai}">‹ 사진 선택</a>
     <h1 class="title">최종 확인</h1>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
-    <p class="sub">AI가 제안한 내용이에요. 고치거나 '나중에', '삭제'를 고른 뒤 '정리 적용'을 누르면 반영돼요. 누르기 전에는 스크린샷에 반영되지 않아요.</p>
+    <p class="sub">AI가 제안한 내용이에요. 고치거나 '나중에', '삭제'를 고른 뒤 '정리 적용'을 누르면 반영돼요. 누르기 전에는 스크린샷에 반영되지 않아요. 만료일은 '이 날짜로 알림 등록'을 눌러야 등록돼요.</p>
     <p class="box box-blue" th:if="${review.pendingCount > #lists.size(review.items)}"
        th:text="|확인을 기다리는 ${review.pendingCount}장 중 ${#lists.size(review.items)}장을 먼저 보여줘요. 이 장들을 적용한 뒤 나머지를 확인해 주세요.|"></p>
     <p class="box" th:if="${#lists.isEmpty(review.items)}">확인할 분석 결과가 없습니다.</p>
 
     <form class="actions" th:action="@{/ai/review/apply}" method="post" th:unless="${#lists.isEmpty(review.items)}">
         <ul class="stack">
-            <li class="box stack review-item" th:each="item : ${review.items}">
+            <li class="box stack review-item" th:each="item : ${review.items}"
+                th:with="alert=${categories.?[alertEnabled].![id].contains(item.categoryId)}">
                 <input type="hidden" name="item" th:value="|${item.id}_${item.version}|">
                 <div class="review-head">
                     <img class="review-thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
@@ -33,10 +34,14 @@
                 <p class="review-meta">
                     <span th:text="|촬영일 ${item.takenOn}|"></span>
                     <th:block th:if="${item.evidence != null}"> · 근거: <q th:text="${item.evidence}"></q></th:block>
-                    <th:block th:if="${item.expiryDate != null}"> · AI가 읽은 만료일: <span th:text="${item.expiryDate}"></span> (만료일은 정리 적용 때 반영되지 않아요)</th:block>
+                    <span class="expiry-meta" th:if="${item.expiryDate != null}" th:hidden="${alert}"> · AI가 읽은 만료일: <span th:text="${item.expiryDate}"></span></span>
                 </p>
                 <p class="review-meta" th:if="${item.fromDraft}">사용자 모드에서 적어 둔 값을 먼저 보여줘요. 빈 곳만 AI 제안으로 채웠어요.</p>
                 <p class="danger-text" th:if="${item.categoryId == null}">AI가 맞는 폴더를 찾지 못했어요. (해당 없음) 직접 골라 주세요.</p>
+
+                <button th:replace="~{fragments/layout :: expiryRow(${item.expiry}, ${item.title}, ${alert})}"></button>
+                <input type="hidden" class="expiry-choice-input" th:name="|expiry-choice-${item.id}|" th:value="${item.expiry.choice}">
+                <input type="hidden" class="expiry-date-input" th:name="|expiry-date-${item.id}|" th:value="${item.expiry.date}">
 
                 <!--/* 폴더가 없거나 오류가 있으면 '수정'을 켜서 펼쳐 둔다. */-->
                 <div class="review-actions" role="group" aria-label="이 스크린샷은">
@@ -56,7 +61,7 @@
                         <legend>폴더 (정리하려면 필수)</legend>
                         <div class="chips">
                             <label class="chip" th:each="category : ${categories}">
-                                <input type="radio" class="review-category" th:name="|category-${item.id}|" th:value="${category.id}"
+                                <input type="radio" class="review-category" th:data-alert="${category.alertEnabled}" th:name="|category-${item.id}|" th:value="${category.id}"
                                        th:checked="${category.id == item.categoryId}">
                                 <span th:text="${category.name}"></span>
                             </label>
@@ -74,7 +79,12 @@
     </form>
     <a class="text-link" th:href="@{/}">홈</a>
 </main>
+<th:block th:unless="${#lists.isEmpty(review.items)}">
+    <div th:replace="~{fragments/layout :: expirySheet(null)}"></div>
+</th:block>
 <script th:src="@{/js/reload-on-back.js}"></script>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/expiry.js}"></script>
 <script th:src="@{/js/ai-review.js}"></script>
 </body>
 </html>

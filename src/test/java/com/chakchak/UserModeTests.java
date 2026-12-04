@@ -190,7 +190,7 @@ class UserModeTests extends IntegrationTest {
         // 가장 오래된 것과 가장 새것을 임시 저장한다.
         for (Screenshot drafted : List.of(all.get(0), all.get(59))) {
             sortService.saveDraft(me.getId(), drafted.getId(),
-                    new DraftRequest(null, null, "메모", DraftAction.ORGANIZE));
+                    new DraftRequest(null, null, "메모", DraftAction.ORGANIZE, null, null));
         }
 
         SortSession session = sortService.open(me.getId(), false);
@@ -208,7 +208,7 @@ class UserModeTests extends IntegrationTest {
     void 화면에_촬영일과_임시_저장한_입력을_보여주고_제목_입력은_없다() throws Exception {
         Screenshot screenshot = screenshot(me);
         sortService.saveDraft(me.getId(), screenshot.getId(),
-                new DraftRequest(category(me).getId(), "a,b", "<b>메모</b>", DraftAction.LATER));
+                new DraftRequest(category(me).getId(), "a,b", "<b>메모</b>", DraftAction.LATER, null, null));
         flushAndClear();
 
         mockMvc.perform(get("/sort").with(user(me)))
@@ -234,9 +234,9 @@ class UserModeTests extends IntegrationTest {
         Screenshot withMemo = screenshot(me);
         Screenshot categoryOnly = screenshot(me);
         sortService.saveDraft(me.getId(), withMemo.getId(),
-                new DraftRequest(category.getId(), null, "메모", DraftAction.ORGANIZE));
+                new DraftRequest(category.getId(), null, "메모", DraftAction.ORGANIZE, null, null));
         sortService.saveDraft(me.getId(), categoryOnly.getId(),
-                new DraftRequest(category.getId(), null, null, DraftAction.ORGANIZE));
+                new DraftRequest(category.getId(), null, null, DraftAction.ORGANIZE, null, null));
         flushAndClear();
 
         categoryService.delete(me.getId(), category.getId());

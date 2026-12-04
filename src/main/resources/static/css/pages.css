@@ -206,6 +206,8 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 
 /* ---- 보관함, 상세, 카테고리 ---- */
 .page.has-tabbar > .photo { max-height: 50vh; max-height: 50dvh; }
+/* 만료일 줄이 있는 상세는 사진을 줄여 삭제 버튼까지 한 화면에 둔다. */
+.page.has-tabbar:has(> .expiry-row) > .photo { max-height: 38vh; max-height: 38dvh; }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .section { margin-top: 6px; font-size: 16px; }
 /* 폴더 안: 화면 폭을 꽉 채우는 3열 사진 격자 */
@@ -218,3 +220,19 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .pre { white-space: pre-wrap; }
 .inline-form { display: flex; align-items: center; gap: 6px; }
 .inline-form input { flex: 1; min-width: 0; }
+
+/* ---- 알림 설정 ---- */
+.toggle .toggle-state { flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--sub); }
+.toggle[aria-pressed="true"] .toggle-state { color: var(--blue); }
+
+/* ---- 알림 탭 ---- */
+.inbox-confirm { display: block; min-height: var(--touch); padding: 12px 16px; border-radius: 16px; background: var(--blue-soft); color: var(--blue-dark); text-decoration: none; }
+.inbox-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.inbox-item > .row-main { display: flex; flex-direction: column; color: var(--text); text-decoration: none; }
+.inbox-item > .row-main span { font-size: 12px; color: var(--sub); }
+.inbox-item > .pill { flex-shrink: 0; }
+.inbox-more { justify-content: center; flex-shrink: 0; }
+.inbox .section { scroll-margin-top: var(--top-fill); }
+/* 확인 필요의 만료일 지정: 원본은 위쪽을 보여주고, 누르면 상세에서 크게 본다. */
+.expiry-original { display: block; height: 120px; overflow: hidden; border-radius: 14px; background: var(--blue-soft); }
+.expiry-original img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }

@@ -13,7 +13,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,10 +29,10 @@ public class PushController {
 
     private final PushService pushService;
 
+    /** 예전의 '알림 시험' 화면. 같은 기능이 알림 설정에 있다. */
     @GetMapping
-    public String page(@AuthenticationPrincipal LoginUser loginUser, Model model) {
-        model.addAttribute("push", pushService.page(loginUser.getId()));
-        return "push";
+    public String page() {
+        return "redirect:/settings/notifications";
     }
 
     @PostMapping("/subscriptions")

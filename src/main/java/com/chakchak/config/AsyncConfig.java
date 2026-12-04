@@ -23,4 +23,17 @@ public class AsyncConfig {
         executor.setAwaitTerminationSeconds(30);
         return executor;
     }
+
+    /** 등록 직후의 알림. 분석을 기다리지 않도록 따로 둔다. */
+    @Bean("notificationExecutor")
+    ThreadPoolTaskExecutor notificationExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(1);
+        executor.setQueueCapacity(1000);
+        executor.setThreadNamePrefix("notification-");
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(30);
+        return executor;
+    }
 }

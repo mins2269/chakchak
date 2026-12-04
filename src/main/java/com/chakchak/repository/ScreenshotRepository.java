@@ -1,9 +1,11 @@
 package com.chakchak.repository;
 
+import com.chakchak.domain.ExpiryStatus;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.ScreenshotStatus;
 import com.chakchak.dto.FolderActivity;
 import jakarta.persistence.LockModeType;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -55,6 +57,26 @@ public interface ScreenshotRepository extends JpaRepository<Screenshot, Long> {
     long countByUserIdAndLaterTrue(Long userId);
 
     List<Screenshot> findAllByCategoryId(Long categoryId);
+
+    List<Screenshot> findAllByCategoryIdAndExpiryStatus(Long categoryId, ExpiryStatus expiryStatus);
+
+    /** 알림 탭: 알림이 켜진 폴더의 사용 완료가 아닌 항목. 최근에 올린 것부터. */
+    @Query("""
+            select s from Screenshot s join fetch s.category c
+            where s.user.id = :userId and c.alertEnabled = true and s.usedAt is null
+            order by s.uploadedAt desc, s.id desc""")
+    List<Screenshot> findAlertListed(@Param("userId") Long userId);
+
+    /** 09:00 발송의 후보. 사용자마다 다른 알림 일수는 보내기 전에 다시 확인한다. */
+    @Query("""
+            select s.id from Screenshot s join s.category c
+            where c.alertEnabled = true and s.usedAt is null
+              and s.expiryStatus = com.chakchak.domain.ExpiryStatus.CONFIRMED
+              and s.expiryDate between :from and :to
+              and not exists (select 1 from NotificationLog n
+                              where n.screenshot = s and n.targetExpiryDate = s.expiryDate)
+            order by s.expiryDate, s.id""")
+    List<Long> findAlertCandidateIds(@Param("from") LocalDate from, @Param("to") LocalDate to);
 
     boolean existsByUserIdAndFileHash(Long userId, String fileHash);
 

@@ -21,6 +21,7 @@ import com.chakchak.domain.AnalysisResult;
 import com.chakchak.domain.Category;
 import com.chakchak.domain.Draft;
 import com.chakchak.domain.DraftAction;
+import com.chakchak.domain.ExpirySelection;
 import com.chakchak.domain.ExpiryStatus;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.ScreenshotStatus;
@@ -113,7 +114,7 @@ class AiReviewTests extends IntegrationTest {
                 .andExpect(content().string(containsString("/screenshots/" + reviewing.getId() + "/image")))
                 .andExpect(content().string(containsString("유효기간 2026-12-31 까지")))
                 .andExpect(content().string(containsString("2026-12-31")))
-                .andExpect(content().string(containsString("만료일은 정리 적용 때 반영되지 않아요")))
+                .andExpect(content().string(containsString("AI가 읽은 만료일")))
                 .andExpect(content().string(containsString("AI는 메모를 제안하지 않아요")))
                 .andExpect(content().string(not(containsString("남의 제목"))));
         mockMvc.perform(get("/ai/review")).andExpect(status().is3xxRedirection());
@@ -318,9 +319,9 @@ class AiReviewTests extends IntegrationTest {
         long theirVersion = analysisResultRepository.findById(theirs.getId()).orElseThrow().versionToken();
 
         for (ReviewDecision foreign : List.of(
-                new ReviewDecision(theirs.getId(), theirVersion, DraftAction.DELETE, null, "", "", ""),
-                new ReviewDecision(-1L, 1, DraftAction.DELETE, null, "", "", ""),
-                new ReviewDecision(analyzing.getId(), 1, DraftAction.DELETE, null, "", "", ""))) {
+                new ReviewDecision(theirs.getId(), theirVersion, DraftAction.DELETE, null, "", "", "", null, null),
+                new ReviewDecision(-1L, 1, DraftAction.DELETE, null, "", "", "", null, null),
+                new ReviewDecision(analyzing.getId(), 1, DraftAction.DELETE, null, "", "", "", null, null))) {
             assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(
                     decision(item, DraftAction.ORGANIZE, item.categoryId(), "제목", "", ""), foreign)))
                     .isInstanceOf(ResultChangedException.class);
@@ -349,7 +350,7 @@ class AiReviewTests extends IntegrationTest {
         ReviewDecision one = decision(item, DraftAction.ORGANIZE, item.categoryId(), "제목", "", "");
         List<ReviewDecision> tooMany = new ArrayList<>();
         for (long i = 1; i <= 21; i++) {
-            tooMany.add(new ReviewDecision(i, 1, DraftAction.DELETE, null, "", "", ""));
+            tooMany.add(new ReviewDecision(i, 1, DraftAction.DELETE, null, "", "", "", null, null));
         }
 
         assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of())).isInstanceOf(ResultChangedException.class);
@@ -387,7 +388,7 @@ class AiReviewTests extends IntegrationTest {
     void 사용자_모드에서_적어_둔_값을_먼저_보여주고_적용하면_임시_저장을_지운다() {
         Screenshot screenshot = reviewable(me, "쿠폰", "AI 제목", "카페", null, null);
         Draft draft = Draft.of(screenshot);
-        draft.write(category(me, "공부"), "내 태그", "내 메모", DraftAction.DELETE, BASE);
+        draft.write(category(me, "공부"), "내 태그", "내 메모", DraftAction.DELETE, ExpirySelection.NOT_CHOSEN, BASE);
         draftRepository.saveAndFlush(draft);
 
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
@@ -413,7 +414,7 @@ class AiReviewTests extends IntegrationTest {
     void 사용자_모드에서_카테고리만_적어_둔_항목의_태그는_AI_제안으로_채운다() {
         Screenshot screenshot = reviewable(me, "쿠폰", "제목", "카페,할인", null, null);
         Draft draft = Draft.of(screenshot);
-        draft.write(category(me, "공부"), null, null, DraftAction.ORGANIZE, BASE);
+        draft.write(category(me, "공부"), null, null, DraftAction.ORGANIZE, ExpirySelection.NOT_CHOSEN, BASE);
         draftRepository.saveAndFlush(draft);
 
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
@@ -544,7 +545,7 @@ class AiReviewTests extends IntegrationTest {
 
     private ReviewDecision decision(ReviewItem item, DraftAction action, Long categoryId, String title, String tags,
                                     String memo) {
-        return new ReviewDecision(item.id(), item.version(), action, categoryId, title, tags, memo);
+        return new ReviewDecision(item.id(), item.version(), action, categoryId, title, tags, memo, null, null);
     }
 
     /** 분석을 마쳐 검토 대기가 된 항목 */

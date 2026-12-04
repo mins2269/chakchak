@@ -60,5 +60,41 @@
         </a>
     </div>
 </div>
+
+<!--/* '만료일 지정' 아래 창. .expiry-row 버튼이 열고 값을 채운다(expiry.js, sheet.js).
+       action이 있으면(상세) 바로 저장하고, 없으면 expiry.js가 선택을 그 줄에 돌려준다. */-->
+<div th:fragment="expirySheet(action)" id="expiry-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="expiry-sheet-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="expiry-sheet-heading" class="sheet-heading">만료일 지정</h2>
+        <form class="actions" method="post" th:attr="action=${action}">
+            <input type="hidden" th:if="${action != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <p class="expiry-name"></p>
+            <p class="box expiry-evidence"></p>
+            <th:block th:replace="~{fragments/layout :: expiryControls(null)}"></th:block>
+        </form>
+    </div>
+</div>
+
+<!--/* 만료일 지정의 날짜칸과 버튼 세 개. 아래 창과 확인 필요 화면이 함께 쓴다(expiry.js). value는 미리 채울 날짜 */-->
+<th:block th:fragment="expiryControls(value)">
+    <label class="field">만료일 (직접 변경 가능)
+        <input type="date" name="date" class="expiry-date" min="1000-01-01" max="9999-12-31" th:value="${value}"></label>
+    <p class="danger-text expiry-past" role="status" hidden>지난 날짜예요.</p>
+    <button type="submit" name="choice" value="REGISTER" class="expiry-register">이 날짜로 알림 등록</button>
+    <div class="two">
+        <button type="submit" name="choice" value="CHECK_LATER" class="btn-quiet" formnovalidate>나중에 확인</button>
+        <button type="submit" name="choice" value="NONE" class="btn-quiet" formnovalidate>만료일 없음</button>
+    </div>
+</th:block>
+
+<!--/* '만료일 지정' 한 줄. field는 ExpiryField, name은 창에 보여줄 스크린샷 이름 */-->
+<button th:fragment="expiryRow(field, name, shown)" type="button" class="row expiry-row" data-sheet-open="expiry-sheet"
+        aria-haspopup="dialog" th:hidden="${!shown}"
+        th:attr="data-name=${name},data-evidence=${field.evidence},data-saved=${field.savedStatus},data-saved-date=${field.savedDate},data-ai-date=${field.aiDate},data-choice=${field.choice},data-date=${field.date}">
+    <span>만료일 지정</span>
+    <span class="expiry-value" th:text="${field.label()}"></span>
+</button>
 </body>
 </html>

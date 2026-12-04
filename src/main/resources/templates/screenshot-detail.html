@@ -10,15 +10,26 @@
     <a class="back topbar" th:if="${screenshot.later}" th:href="@{/archive/later}">‹ 폴더로</a>
     <a class="back topbar" th:if="${screenshot.categoryId == null and !screenshot.later}" th:href="@{/archive}">‹ 보관함</a>
     <h1 class="title" th:text="|촬영일 ${screenshot.takenOn}|"></h1>
+    <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
     <img class="photo" th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷">
+    <p class="box" th:if="${screenshot.used}">사용 완료한 항목이에요. 알림은 보내지 않아요.</p>
     <div class="box" th:if="${screenshot.categoryName != null or screenshot.later or !#lists.isEmpty(screenshot.tags) or screenshot.memo != null}">
         <p th:if="${screenshot.categoryName}" th:text="|폴더: ${screenshot.categoryName}|"></p>
         <p th:if="${screenshot.later}">'나중에' 폴더</p>
         <p th:if="${!#lists.isEmpty(screenshot.tags)}" th:text="|태그: ${#strings.listJoin(screenshot.tags, ', ')}|"></p>
         <p class="pre" th:if="${screenshot.memo}" th:text="|메모: ${screenshot.memo}|"></p>
     </div>
+    <th:block th:if="${screenshot.expiry != null}">
+        <button th:replace="~{fragments/layout :: expiryRow(${screenshot.expiry}, ${screenshot.name}, true)}"></button>
+    </th:block>
     <a class="btn btn-danger" th:href="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}">삭제</a>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
+<th:block th:if="${screenshot.expiry != null}">
+    <div th:replace="~{fragments/layout :: expirySheet(@{/archive/screenshots/{id}/expiry(id=${screenshot.id})})}"></div>
+    <script th:src="@{/js/sheet.js}"></script>
+    <script th:src="@{/js/expiry.js}"></script>
+</th:block>
 </body>
 </html>

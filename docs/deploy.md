@@ -183,7 +183,7 @@ git push                 # commit한 뒤
 sh deploy/compare-schema.sh
 ```
 - `<`(엔티티에만 있음)가 있으면 `schema.sql`이 부족하거나 다르다.
-- `>`(`schema.sql`에만 있음)는 아직 엔티티가 없는 테이블이면 정상이다. 2026-12-03 기준으로 `link`, `notification_log`다.
+- `>`(`schema.sql`에만 있음)는 아직 엔티티가 없는 테이블이면 정상이다. 2026-12-04 기준으로 `link`다.
 - `push_subscription` 엔티티는 `schema.sql`과 같다(2026-12-03 대조). 이 테이블 때문에 **서버 DB에 할 일은 없다.**
 
 ### 서버 DB에 적용

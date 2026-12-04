@@ -6,7 +6,10 @@ import java.util.List;
 /**
  * @param categoryId 정리 완료가 아니면 null
  * @param later      '나중에' 폴더의 항목인지
+ * @param name       제목. 없으면 "촬영일 …"
+ * @param expiry     알림이 켜진 폴더가 아니거나 사용 완료면 null
+ * @param used       사용 완료인지
  */
 public record ScreenshotDetail(Long id, LocalDate takenOn, Long categoryId, String categoryName, boolean later,
-                               List<String> tags, String memo) {
+                               List<String> tags, String memo, String name, ExpiryField expiry, boolean used) {
 }

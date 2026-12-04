@@ -1,18 +1,24 @@
 package com.chakchak.service;
 
+import com.chakchak.domain.AnalysisResult;
 import com.chakchak.domain.Category;
 import com.chakchak.domain.Draft;
 import com.chakchak.domain.DraftAction;
+import com.chakchak.domain.ExpiryChoice;
+import com.chakchak.domain.ExpirySelection;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.Tag;
 import com.chakchak.dto.DraftRequest;
+import com.chakchak.dto.ExpiryField;
 import com.chakchak.dto.ResultItem;
+import com.chakchak.dto.ScreenshotName;
 import com.chakchak.dto.SortItem;
 import com.chakchak.dto.SortResult;
 import com.chakchak.dto.SortSession;
 import com.chakchak.repository.DraftRepository;
 import com.chakchak.repository.ScreenshotRepository;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +40,7 @@ public class SortService {
     private final DraftRepository draftRepository;
     private final CategoryService categoryService;
     private final ScreenshotService screenshotService;
+    private final ExpirySuggestions expirySuggestions;
 
     /**
      * 임시 저장한 항목을 먼저 담고 오래된 것으로 50장까지 채운다. 보여주는 순서는 오래된 순이다.
@@ -49,12 +56,15 @@ public class SortService {
                 .stream()
                 .collect(Collectors.toMap(Draft::getScreenshotId, Function.identity()));
 
+        Map<Long, AnalysisResult> suggestions = expirySuggestions
+                .find(userId, targets.stream().map(Screenshot::getId).toList());
+
         // 정렬은 순서를 유지하므로 각 묶음 안에서는 오래된 순이다.
         List<SortItem> items = targets.stream()
                 .sorted(Comparator.comparing((Screenshot s) -> !drafts.containsKey(s.getId())))
                 .limit(MAX_ITEMS)
                 .sorted(Comparator.comparing(Screenshot::getUploadedAt).thenComparing(Screenshot::getId))
-                .map(screenshot -> toItem(screenshot, drafts.get(screenshot.getId())))
+                .map(screenshot -> toItem(screenshot, drafts.get(screenshot.getId()), suggestions.get(screenshot.getId())))
                 .toList();
 
         int startIndex = IntStream.range(0, items.size())
@@ -84,7 +94,22 @@ public class SortService {
                 draft.getCategory() == null ? null : draft.getCategory().getName(),
                 draft.getTags() == null ? "" : draft.getTags().replace(",", ", "),
                 draft.getMemo() == null ? "" : draft.getMemo(),
+                expiryNotice(draft),
                 draft.versionToken());
+    }
+
+    private static String expiryNotice(Draft draft) {
+        if (!ApplyService.appliesExpiry(draft.getAction(), draft.getCategory()) || draft.getExpiryChoice() == null) {
+            return null;
+        }
+        if (draft.getExpiryChoice() == ExpiryChoice.NONE) {
+            return "만료일 없음";
+        }
+        if (draft.getExpiryChoice() == ExpiryChoice.CHECK_LATER) {
+            return "만료일 나중에 확인";
+        }
+        boolean past = draft.getExpiryDate().isBefore(LocalDate.now(Screenshot.ZONE));
+        return "만료일 " + draft.getExpiryDate() + " 알림 등록" + (past ? " (지난 날짜예요.)" : "");
     }
 
     /** 입력값을 임시 저장한다. 남길 입력이 없으면 임시 저장을 지운다. */
@@ -100,7 +125,8 @@ public class SortService {
 
         Draft existing = draftRepository.findById(screenshotId).orElse(null);
         Draft draft = existing != null ? existing : Draft.of(screenshot);
-        draft.write(category, request.tags(), request.memo(), request.action(), Instant.now());
+        draft.write(category, request.tags(), request.memo(), request.action(),
+                new ExpirySelection(request.expiryChoice(), request.expiryDate()), Instant.now());
         if (!draft.isEmpty()) {
             draftRepository.save(draft);
         } else if (existing != null) {
@@ -108,17 +134,20 @@ public class SortService {
         }
     }
 
-    private SortItem toItem(Screenshot screenshot, Draft draft) {
+    private SortItem toItem(Screenshot screenshot, Draft draft, AnalysisResult suggestion) {
+        String name = ScreenshotName.of(screenshot);
         if (draft == null) {
             // 이미 적어 둔 태그와 메모를 채워, 다시 정리할 때 사라지지 않게 한다.
             return new SortItem(screenshot.getId(), screenshot.getTakenOn(), false, null,
                     screenshot.getTags().stream().map(Tag::getName).collect(Collectors.joining(", ")),
-                    screenshot.getMemo() == null ? "" : screenshot.getMemo(), DraftAction.ORGANIZE);
+                    screenshot.getMemo() == null ? "" : screenshot.getMemo(), DraftAction.ORGANIZE,
+                    name, ExpiryField.of(screenshot, suggestion, null, null));
         }
         return new SortItem(screenshot.getId(), screenshot.getTakenOn(), true,
                 draft.getCategory() == null ? null : draft.getCategory().getId(),
                 draft.getTags() == null ? "" : draft.getTags().replace(",", ", "),
                 draft.getMemo() == null ? "" : draft.getMemo(),
-                draft.getAction());
+                draft.getAction(),
+                name, ExpiryField.of(screenshot, suggestion, draft.getExpiryChoice(), draft.getExpiryDate()));
     }
 }

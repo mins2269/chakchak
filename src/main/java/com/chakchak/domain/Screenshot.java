@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Objects;
@@ -207,6 +208,67 @@ public class Screenshot {
         this.status = ScreenshotStatus.UNORGANIZED;
         this.later = true;
         clearAnalysisRequest();
+    }
+
+    /**
+     * 만료일 지정을 반영한다. '등록'은 확인한 날짜가 되고 '만료일 없음'은 없음이 된다.
+     * '나중에 확인'이나 누르지 않은 경우에는 상태를 그대로 둔다. (확인한 날짜와 '만료일 없음'은 유지)
+     */
+    public void applyExpiry(ExpirySelection selection) {
+        if (selection.choice() == ExpiryChoice.REGISTER) {
+            confirmExpiry(selection.date());
+        } else if (selection.choice() == ExpiryChoice.NONE) {
+            markNoExpiry();
+        }
+    }
+
+    /** 사용자가 확인한 만료일. 알림에는 이 날짜만 쓴다. */
+    public void confirmExpiry(LocalDate date) {
+        this.expiryDate = Objects.requireNonNull(date, "만료일이 필요합니다.");
+        this.expiryStatus = ExpiryStatus.CONFIRMED;
+    }
+
+    public void markNoExpiry() {
+        this.expiryDate = null;
+        this.expiryStatus = ExpiryStatus.NONE;
+    }
+
+    /** 알림 탭이 다루는 항목: 알림이 켜진 폴더에 있고 사용 완료가 아니다. */
+    public boolean isAlertListed() {
+        return category != null && category.isAlertEnabled() && usedAt == null;
+    }
+
+    /** 확인 필요: 만료일을 확인하지 않았다. */
+    public boolean needsExpiryCheck() {
+        return isAlertListed() && expiryStatus == ExpiryStatus.UNCONFIRMED;
+    }
+
+    /** 만료 알림을 보낼 대상(다가오는 알림): 확인한 만료일이 오늘 이후다. */
+    public boolean isAlertTarget(LocalDate today) {
+        return isAlertListed() && expiryStatus == ExpiryStatus.CONFIRMED && !expiryDate.isBefore(today);
+    }
+
+    /** 만료된 항목: 확인한 만료일이 지났다. */
+    public boolean isExpired(LocalDate today) {
+        return isAlertListed() && expiryStatus == ExpiryStatus.CONFIRMED && expiryDate.isBefore(today);
+    }
+
+    /** 사용 완료: 알림을 멈춘다. 되돌릴 수 없다. 다가오는 알림의 항목만 할 수 있다. */
+    public void markUsed(LocalDate today, Instant now) {
+        if (!isAlertTarget(today)) {
+            throw new IllegalStateException("사용 완료로 바꿀 수 없는 항목입니다.");
+        }
+        this.usedAt = now;
+    }
+
+    /** 09:00 발송: 만료까지 남은 날이 알림 일수 이하 */
+    public boolean isAlertDue(LocalDate today, int notifyDays) {
+        return isAlertTarget(today) && ChronoUnit.DAYS.between(today, expiryDate) <= notifyDays;
+    }
+
+    /** 등록 즉시 발송: 남은 날이 알림 일수보다 짧다. 그 외에는 09:00에 보낸다. */
+    public boolean isAlertImmediate(LocalDate today, int notifyDays) {
+        return isAlertTarget(today) && ChronoUnit.DAYS.between(today, expiryDate) < notifyDays;
     }
 
     /**

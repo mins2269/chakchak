@@ -25,6 +25,9 @@ button, .btn {
 .btn-secondary { background: var(--surface); color: var(--blue); }
 .btn-secondary:hover { color: var(--blue); }
 
+/* 테두리 없는 회색 버튼 (만료일 지정) */
+.btn-quiet { border-color: var(--off); background: var(--off); color: var(--text); }
+
 /* 삭제: 연한 빨강 배경, 빨강 테두리, 휴지통. 글자를 바꾸는 코드가 있어 아이콘은 CSS로 그린다. */
 .btn-danger { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
 .btn-danger:hover { color: var(--danger); }
@@ -75,7 +78,7 @@ a.pill { align-items: center; justify-content: center; font-weight: 700; text-de
 
 /* ---- 입력창 ---- */
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
-input[type="text"], input[type="email"], input[type="password"], input[type="date"], textarea {
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], textarea {
     width: 100%;
     min-height: var(--touch);
     padding: 0 12px;
@@ -199,3 +202,11 @@ textarea { padding: 9px 12px; line-height: 1.5; resize: vertical; }
 .result-list { max-height: 45vh; max-height: 45dvh; overflow-y: auto; margin-bottom: 14px; font-size: 13px; }
 .result-list li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .sheet-button { width: 100%; }
+
+/* ---- 만료일 지정: 한 줄과 아래 창 ---- */
+button.expiry-row { justify-content: space-between; min-height: var(--touch); padding: 0 14px; border: 1px solid var(--input-line); border-radius: 12px; font-size: 13px; font-weight: 700; }
+.expiry-value { display: flex; align-items: center; gap: 6px; color: var(--blue); }
+.expiry-value::after { content: '›'; color: var(--sub); }
+.expiry-name { font-weight: 700; }
+/* 아이폰은 빈 날짜칸의 높이가 줄어든다. */
+input[type="date"].expiry-date { display: block; -webkit-appearance: none; appearance: none; height: var(--touch); text-align: left; }

@@ -20,6 +20,7 @@
 
     enable.addEventListener('click', async () => {
         enable.disabled = true;
+        document.getElementById('push-guide').hidden = false;
         try {
             // 아이폰은 버튼을 누른 직후에 요청해야 한다.
             const permission = await Notification.requestPermission();

@@ -11,6 +11,7 @@ import com.chakchak.analysis.AiSuggestion;
 import com.chakchak.analysis.InvalidAiResponseException;
 import com.chakchak.analysis.OcrService;
 import com.chakchak.analysis.SensitiveTextMasker;
+import com.chakchak.analysis.UserAiQuota;
 import com.chakchak.domain.AnalysisFailureReason;
 import com.chakchak.domain.Category;
 import com.chakchak.domain.Screenshot;
@@ -46,12 +47,14 @@ public class AnalysisProcessService {
     private final FileStorage fileStorage;
     private final OcrService ocrService;
     private final AiGateway aiGateway;
+    private final UserAiQuota userAiQuota;
     private final TransactionTemplate transactionTemplate;
     private final int minTextLength;
 
     public AnalysisProcessService(ScreenshotRepository screenshotRepository, CategoryRepository categoryRepository,
                                   AnalysisRecorder recorder, FileStorage fileStorage, OcrService ocrService,
-                                  AiGateway aiGateway, TransactionTemplate transactionTemplate,
+                                  AiGateway aiGateway, UserAiQuota userAiQuota,
+                                  TransactionTemplate transactionTemplate,
                                   @Value("${app.analysis.min-text-length:10}") int minTextLength) {
         this.screenshotRepository = screenshotRepository;
         this.categoryRepository = categoryRepository;
@@ -59,11 +62,12 @@ public class AnalysisProcessService {
         this.fileStorage = fileStorage;
         this.ocrService = ocrService;
         this.aiGateway = aiGateway;
+        this.userAiQuota = userAiQuota;
         this.transactionTemplate = transactionTemplate;
         this.minTextLength = minTextLength;
     }
 
-    private record Prepared(Path imagePath, List<String> categoryNames) {
+    private record Prepared(Long userId, Path imagePath, List<String> categoryNames) {
     }
 
     private enum Next {
@@ -104,7 +108,8 @@ public class AnalysisProcessService {
         String raw;
         try {
             raw = aiGateway.call(new AiRequest(sent, prepared.categoryNames(), LocalDate.now(Screenshot.ZONE)),
-                    () -> maySend(screenshotId, requestId));
+                    () -> maySend(screenshotId, requestId),
+                    () -> userAiQuota.recordSent(prepared.userId(), screenshotId));
         } catch (AiSendCancelledException e) {
             inTransaction(() -> cancel(screenshotId, requestId));
             return;
@@ -140,7 +145,7 @@ public class AnalysisProcessService {
         }
         List<String> categoryNames = categoryRepository.findAllByUserIdOrderById(screenshot.getUser().getId())
                 .stream().map(Category::getName).toList();
-        return new Prepared(fileStorage.pathOf(screenshot.getFilePath()), categoryNames);
+        return new Prepared(screenshot.getUser().getId(), fileStorage.pathOf(screenshot.getFilePath()), categoryNames);
     }
 
     private Next acceptText(Long screenshotId, String requestId, String text) {

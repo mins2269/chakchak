@@ -1,6 +1,7 @@
 package com.chakchak.service;
 
 import com.chakchak.analysis.AiCallBudget;
+import com.chakchak.analysis.UserAiQuota;
 import com.chakchak.domain.AnalysisResult;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.ScreenshotStatus;
@@ -16,8 +17,10 @@ import com.chakchak.repository.UserRepository;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -34,6 +37,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class AnalysisRequestService {
 
     public static final int MAX_ITEMS = 20;
+    public static final String USER_LIMIT_MESSAGE =
+            "오늘 AI 분석 한도를 다 썼어요. 사용자 모드로 직접 정리하거나 내일 다시 이용해 주세요.";
     private static final List<ScreenshotStatus> LISTED = List.of(
             ScreenshotStatus.UNORGANIZED, ScreenshotStatus.ANALYSIS_FAILED, ScreenshotStatus.REVIEW_PENDING);
 
@@ -42,6 +47,7 @@ public class AnalysisRequestService {
     private final AnalysisResultRepository analysisResultRepository;
     private final AnalysisDispatcher analysisDispatcher;
     private final AiCallBudget aiCallBudget;
+    private final UserAiQuota userAiQuota;
     private final TransactionTemplate transactionTemplate;
 
     /**
@@ -54,13 +60,19 @@ public class AnalysisRequestService {
         List<Screenshot> targets = screenshotRepository
                 .findAllByUserIdAndLaterAndStatusInOrderByUploadedAtAscIdAsc(userId, later, LISTED);
         Map<Long, AnalysisResult> results = resultsOf(targets);
+        Set<Long> sentToday = userAiQuota.sentToday(userId);
         List<AnalysisItem> items = targets.stream()
-                .map(screenshot -> new AnalysisItem(screenshot.getId(), screenshot.getTakenOn(),
-                        stateOf(screenshot, results.get(screenshot.getId()))))
+                .map(screenshot -> {
+                    AnalysisItemState state = stateOf(screenshot, results.get(screenshot.getId()));
+                    boolean counted = state.isSelectable()
+                            && usesQuota(screenshot, results.get(screenshot.getId()), sentToday);
+                    return new AnalysisItem(screenshot.getId(), screenshot.getTakenOn(), state, counted);
+                })
                 .toList();
         boolean agreed = userRepository.findById(userId).orElseThrow().hasAgreedToAi();
         int analyzing = (int) screenshotRepository.countByUserIdAndStatus(userId, ScreenshotStatus.ANALYZING);
-        return new AnalysisSelect(items, analyzing, agreed, MAX_ITEMS);
+        return new AnalysisSelect(items, analyzing, agreed, MAX_ITEMS, remainingToday(userId, sentToday),
+                USER_LIMIT_MESSAGE);
     }
 
     /**
@@ -69,7 +81,7 @@ public class AnalysisRequestService {
      *
      * @param agreed 이번 요청에서 AI 분석에 동의했는지. 이미 동의했으면 쓰지 않는다.
      * @throws AiConsentRequiredException 동의하지 않았고 이번에도 동의하지 않았다.
-     * @throws AnalysisRequestException   선택이 없거나 많고, 항목의 상태가 바뀌었거나 다른 사용자의 항목이다.
+     * @throws AnalysisRequestException   선택이 없거나 많고, 오늘 남은 장수를 넘고, 항목의 상태가 바뀌었거나 다른 사용자의 항목이다.
      */
     public AnalysisRequestResult request(Long userId, List<Long> screenshotIds, boolean agreed) {
         if (screenshotIds == null || screenshotIds.isEmpty()) {
@@ -108,6 +120,12 @@ public class AnalysisRequestService {
             if (screenshots.stream().anyMatch(s -> !s.canRequestAnalysis(results.get(s.getId())))) {
                 throw AnalysisRequestException.changed();
             }
+            // 1인당 하루 한도. 사용자 행을 잠갔으므로 같은 사용자의 요청이 겹쳐도 넘지 않는다.
+            Set<Long> sentToday = userAiQuota.sentToday(userId);
+            long newPhotos = screenshots.stream().filter(s -> usesQuota(s, results.get(s.getId()), sentToday)).count();
+            if (newPhotos > remainingToday(userId, sentToday)) {
+                throw new AnalysisRequestException(USER_LIMIT_MESSAGE);
+            }
             // 오늘 남은 호출이 새로 분석할 장수보다 적으면 시작하지 않는다. (재호출은 처리하면서 따로 센다.)
             long needAi = screenshots.stream()
                     .filter(s -> results.get(s.getId()) == null || !results.get(s.getId()).isReusable())
@@ -133,6 +151,18 @@ public class AnalysisRequestService {
             dispatchAfterCommit(tasks);
             return new AnalysisRequestResult(tasks, reviewReady);
         });
+    }
+
+    /** 오늘 보낸 사진과 보내기를 기다리는(분석 중) 사진을 뺀 장수. 보내지 않고 끝나면 다시 늘어난다. */
+    private int remainingToday(Long userId, Set<Long> sentToday) {
+        Set<Long> taken = new HashSet<>(sentToday);
+        taken.addAll(screenshotRepository.findIdsByUserIdAndStatus(userId, ScreenshotStatus.ANALYZING));
+        return Math.max(0, userAiQuota.dailyLimit() - taken.size());
+    }
+
+    /** 보내면 오늘 장수가 늘어나는 사진. 기존 제안을 쓰거나 오늘 이미 센 사진은 늘지 않는다. */
+    private static boolean usesQuota(Screenshot screenshot, AnalysisResult result, Set<Long> sentToday) {
+        return (result == null || !result.isReusable()) && !sentToday.contains(screenshot.getId());
     }
 
     /** 커밋된 뒤에 처리를 시작한다. 커밋하지 않고 끝나면(롤백) 처리하지 않는다. */

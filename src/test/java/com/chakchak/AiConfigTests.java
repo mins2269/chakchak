@@ -34,6 +34,7 @@ class AiConfigTests {
         assertThat(main.getProperty("app.ai.model")).isEqualTo(TESTED_MODEL);
         assertThat(main.getProperty("app.ai.daily-call-limit")).isEqualTo("300");
         assertThat(main.getProperty("app.ai.per-minute-limit")).isEqualTo("10");
+        assertThat(main.getProperty("app.ai.user-daily-limit")).isEqualTo("20");
         assertThat(main.getProperty("app.ai.provider")).isEqualTo("fake");
         assertThat(main.getProperty("app.ai.quota-zone")).isEqualTo("America/Los_Angeles");
         // 키는 설정 파일에 값으로 두지 않고 .env의 GEMINI_API_KEY를 가리킨다.

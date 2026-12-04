@@ -38,14 +38,16 @@ public class AiGateway {
      * @throws AiException               모든 호출이 실패했다.
      */
     public String call(AiRequest request) {
-        return call(request, () -> true);
+        return call(request, () -> true, () -> {
+        });
     }
 
     /**
      * @param stillAllowed 보내도 되는지. 분당 간격을 기다린 뒤와 다시 호출할 때마다 확인한다.
+     * @param onSend       실제로 보내기 바로 전에 부른다. 다시 호출할 때도 부른다.
      * @throws AiSendCancelledException 보내기 직전에 더는 보낼 수 없게 됐다. 호출 수에 세지 않는다.
      */
-    public String call(AiRequest request, BooleanSupplier stillAllowed) {
+    public String call(AiRequest request, BooleanSupplier stillAllowed, Runnable onSend) {
         AiTransientException last = null;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             // 한도가 이미 끝났으면 기다리지 않고 멈춘다. 기다린 뒤에 다시 확인하고 한 번을 쓴다.
@@ -59,6 +61,7 @@ public class AiGateway {
             if (!budget.tryAcquire()) {
                 throw new AiBudgetExceededException();
             }
+            onSend.run();
             try {
                 return classifier.classify(request);
             } catch (AiTransientException e) {

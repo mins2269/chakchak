@@ -89,6 +89,9 @@ public interface ScreenshotRepository extends JpaRepository<Screenshot, Long> {
 
     long countByUserIdAndStatus(Long userId, ScreenshotStatus status);
 
+    @Query("select s.id from Screenshot s where s.user.id = :userId and s.status = :status")
+    List<Long> findIdsByUserIdAndStatus(@Param("userId") Long userId, @Param("status") ScreenshotStatus status);
+
     List<Screenshot> findAllByStatus(ScreenshotStatus status);
 
     /** 오래 전에 올린 것부터 */

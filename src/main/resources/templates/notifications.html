@@ -5,7 +5,7 @@
 </head>
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page has-tabbar inbox">
+<main class="page has-tabbar inbox" th:attr="inert=${guide != null} ? 'inert' : null">
     <div class="title-row topbar">
         <h1 class="title">알림</h1>
         <a class="pill" th:href="@{/settings/notifications}">알림 설정</a>
@@ -43,6 +43,7 @@
     <th:block th:replace="~{:: more(${inbox.expired}, 'expired', '최근 3개만 보기')}"></th:block>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('notifications')}"></nav>
+<div th:replace="~{fragments/layout :: tabGuide(${guide})}"></div>
 
 <!--/* 구역의 '전체 보기'와 접기. 누른 뒤에도 그 구역이 보이도록 제목 위치로 연다. */-->
 <th:block th:if="${section != null}" th:fragment="more(section, key, foldText)">

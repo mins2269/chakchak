@@ -19,6 +19,13 @@ public class UserService {
     private final CategoryRepository categoryRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Transactional(readOnly = true)
+    public boolean isNewAccount(Long userId) {
+        return userRepository.findById(userId)
+                .map(user -> user.isNewAccount(Instant.now()))
+                .orElse(false);
+    }
+
     /** 사용자와 기본 카테고리를 함께 만든다. */
     @Transactional
     public void signUp(String email, String rawPassword) {

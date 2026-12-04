@@ -74,7 +74,7 @@ class AttemptLimitFlowTests extends IntegrationTest {
         mockMvc.perform(signup("new@example.com")).andExpect(redirectedUrl("/signup?blocked"));
         org.assertj.core.api.Assertions.assertThat(userRepository.existsByEmail("new@example.com")).isFalse();
 
-        mockMvc.perform(signup("new@example.com").with(from("203.0.113.9"))).andExpect(redirectedUrl("/"));
+        mockMvc.perform(signup("new@example.com").with(from("203.0.113.9"))).andExpect(redirectedUrl("/welcome"));
     }
 
     private static MockHttpServletRequestBuilder login(String email, String password) {

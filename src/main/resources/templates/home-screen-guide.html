@@ -6,7 +6,7 @@
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page">
-    <a class="back topbar" th:href="@{/settings}">‹ 설정</a>
+    <a class="back topbar" th:unless="${welcome}" th:href="@{/settings}">‹ 설정</a>
     <p class="guide-brand">착착</p>
     <h1 class="title">홈 화면에 아이콘<br>추가를 추천해요</h1>
     <p class="sub">아이콘을 누르면 바로 접속할 수 있어요.</p>
@@ -22,7 +22,7 @@
     </div>
     <p class="sub">이 안내는 설정에서 다시 볼 수 있어요.</p>
     <div class="spacer"></div>
-    <a class="btn" th:href="@{/settings}">안내를 확인했어요</a>
+    <a class="btn" th:href="${welcome} ? @{/} : @{/settings}">안내를 확인했어요</a>
 </main>
 </body>
 </html>

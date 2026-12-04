@@ -58,7 +58,7 @@ class AuthFlowTests extends IntegrationTest {
     @Test
     void 가입하면_바로_로그인하고_30일_자동_로그인한다() throws Exception {
         MvcResult result = mockMvc.perform(signup("  Tester@Example.COM ", PASSWORD).param(COOKIE, "on"))
-                .andExpect(redirectedUrl("/"))
+                .andExpect(redirectedUrl("/welcome"))
                 .andExpect(authenticated().withUsername(EMAIL))
                 .andReturn();
 

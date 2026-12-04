@@ -5,7 +5,7 @@
 </head>
 <body class="page-gray">
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page has-tabbar home">
+<main class="page has-tabbar home" th:attr="inert=${guide != null} ? 'inert' : null">
     <header class="brand">
         <div class="brand-name">착착</div>
         <h1>찍어만 두세요,<br>착착 정리해 드려요</h1>
@@ -66,6 +66,7 @@
     <noscript><p class="alert">업로드하려면 JavaScript를 켜 주세요.</p></noscript>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>
+<div th:replace="~{fragments/layout :: tabGuide(${guide})}"></div>
 <div th:if="${message}" class="toast" role="status" data-timeout="4000" th:text="${message}"></div>
 
 <!--/* 업로드 결과는 한 줄로 알리고, 파일별 안내는 선택 창에서 보여준다. */-->

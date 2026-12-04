@@ -2,6 +2,8 @@ package com.chakchak.controller;
 
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.AiConsentService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -18,11 +20,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class TabController {
 
+    private final TabGuide tabGuide;
     private final AiConsentService aiConsentService;
 
     @GetMapping
-    public String settings(@AuthenticationPrincipal LoginUser loginUser, Model model) {
+    public String settings(@AuthenticationPrincipal LoginUser loginUser,
+                           HttpServletRequest request, HttpServletResponse response, Model model) {
         model.addAttribute("aiAgreed", aiConsentService.hasAgreed(loginUser.getId()));
+        tabGuide.show(GuideTab.SETTINGS, loginUser.getId(), request, response, model);
         return "settings";
     }
 

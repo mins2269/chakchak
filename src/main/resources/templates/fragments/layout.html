@@ -42,6 +42,35 @@
         <span>설정</span></a>
 </nav>
 
+<!--/* 첫 방문 탭 안내: 탭바 위의 말풍선. 본문만 어둡게 하고 탭바는 그대로 둔다.
+       tab은 GuideTab. 이 안내가 있는 화면은 본문(main)에 inert를 둔다. */-->
+<div th:fragment="tabGuide(tab)" th:if="${tab != null}" class="guide">
+    <div class="guide-dim" aria-hidden="true"></div>
+    <div th:class="|guide-bubble guide-at-${tab.number}|" role="dialog" aria-labelledby="guide-title" aria-describedby="guide-text">
+        <p class="guide-count" th:text="|${tab.number} / 4|"></p>
+        <h2 id="guide-title" class="guide-title" th:text="${tab.title}"></h2>
+        <p id="guide-text" class="guide-text"><span th:text="${tab.firstLine}"></span> <span th:text="${tab.secondLine}"></span></p>
+        <div class="guide-foot">
+            <div class="guide-dots" aria-hidden="true">
+                <span th:each="n : ${#numbers.sequence(1, 4)}" th:classappend="${n == tab.number} ? 'on'"></span>
+            </div>
+            <th:block th:unless="${tab.last}">
+                <form th:action="@{/guide/skip}" method="post">
+                    <input type="hidden" name="tab" th:value="${tab.name()}">
+                    <button type="submit" class="guide-skip">건너뛰기</button>
+                </form>
+                <form th:action="@{/guide/next}" method="post">
+                    <input type="hidden" name="tab" th:value="${tab.name()}">
+                    <button type="submit" class="guide-next">다음</button>
+                </form>
+            </th:block>
+            <form th:if="${tab.last}" th:action="@{/guide/finish}" method="post">
+                <button type="submit" class="guide-next">시작하기</button>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!--/* '정리하기' 시트. data-sheet-open="sort-sheet"인 버튼이 연다(sheet.js). later는 '나중에' 항목을 정리할 때 true */-->
 <div th:fragment="sortSheet(later)" id="sort-sheet" class="sheet-layer" hidden>
     <div class="sheet-dim" data-sheet-close></div>

@@ -51,12 +51,19 @@ public class AuthController {
         return "signup";
     }
 
+    /** 가입 직후에 한 번 보여주는 홈 화면 추가 안내 */
+    @GetMapping("/welcome")
+    public String welcome(Model model) {
+        model.addAttribute("welcome", true);
+        return "home-screen-guide";
+    }
+
     /** 가입은 이미 저장됐으므로, 로그인에 실패하면 다시 가입하지 않고 로그인하도록 안내한다. */
     private String signInAfterSignup(SignupRequest signupRequest,
                                      HttpServletRequest request, HttpServletResponse response) {
         try {
             signInProcessor.signIn(signupRequest.getEmail(), signupRequest.getPassword(), request, response);
-            return "redirect:/";
+            return "redirect:/welcome";
         } catch (RuntimeException e) {
             log.error("가입 후 로그인에 실패했습니다.", e);
             signInProcessor.discard(request, response);

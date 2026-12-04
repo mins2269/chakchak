@@ -2,6 +2,8 @@ package com.chakchak.controller;
 
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.ScreenshotService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -13,17 +15,20 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequiredArgsConstructor
 public class HomeController {
 
+    private final TabGuide tabGuide;
     private final ScreenshotService screenshotService;
 
     @GetMapping("/")
     public String home(@AuthenticationPrincipal LoginUser loginUser,
-                       @RequestParam(defaultValue = "false") boolean stopped, Model model) {
+                       @RequestParam(defaultValue = "false") boolean stopped,
+                       HttpServletRequest request, HttpServletResponse response, Model model) {
         // 사용자 모드에서 '중단'을 누르고 온 경우
         if (stopped) {
             model.addAttribute("message", "임시 저장했어요. 이어서 정리할 수 있어요.");
         }
         model.addAttribute("summary", screenshotService.summarize(loginUser.getId()));
         model.addAttribute("folders", screenshotService.recentFolders(loginUser.getId()));
+        tabGuide.show(GuideTab.HOME, loginUser.getId(), request, response, model);
         return "home";
     }
 }

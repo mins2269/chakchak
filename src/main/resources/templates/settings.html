@@ -5,7 +5,7 @@
 </head>
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page has-tabbar">
+<main class="page has-tabbar" th:attr="inert=${guide != null} ? 'inert' : null">
     <h1 class="title">설정</h1>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <div class="stack">
@@ -16,6 +16,9 @@
         </a>
         <p class="sub">끄면 추출한 글자와 적용 전 AI 제안을 삭제해요.</p>
         <a class="row row-chevron" th:href="@{/settings/home-screen}">홈 화면 추가 안내</a>
+        <form th:action="@{/guide/replay}" method="post">
+            <button type="submit" class="row row-chevron">안내 다시 보기</button>
+        </form>
         <a class="row row-chevron" th:href="@{/privacy}">개인정보처리방침</a>
         <a class="row row-chevron" th:href="@{/terms}">이용약관</a>
         <form id="logout-form" th:action="@{/logout}" method="post">
@@ -26,6 +29,7 @@
     </div>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('settings')}"></nav>
+<div th:replace="~{fragments/layout :: tabGuide(${guide})}"></div>
 <script th:src="@{/js/logout-push.js}"></script>
 </body>
 </html>

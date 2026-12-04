@@ -10,6 +10,8 @@ import com.chakchak.service.DeleteService;
 import com.chakchak.service.ExpiryNotAvailableException;
 import com.chakchak.service.ExpiryService;
 import com.chakchak.service.ScreenshotService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -31,15 +33,18 @@ public class ArchiveController {
     /** 삭제 확인을 알림 탭에서 열었다는 표시 */
     private static final String FROM_INBOX = "notifications";
 
+    private final TabGuide tabGuide;
     private final ArchiveService archiveService;
     private final ScreenshotService screenshotService;
     private final DeleteService deleteService;
     private final ExpiryService expiryService;
 
     @GetMapping
-    public String folders(@AuthenticationPrincipal LoginUser loginUser, Model model) {
+    public String folders(@AuthenticationPrincipal LoginUser loginUser,
+                          HttpServletRequest request, HttpServletResponse response, Model model) {
         model.addAttribute("archive", archiveService.folders(loginUser.getId()));
         model.addAttribute("summary", screenshotService.summarize(loginUser.getId()));
+        tabGuide.show(GuideTab.ARCHIVE, loginUser.getId(), request, response, model);
         return "archive";
     }
 

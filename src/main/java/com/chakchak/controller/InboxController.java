@@ -11,6 +11,8 @@ import com.chakchak.service.ExpiryNotAvailableException;
 import com.chakchak.service.ExpiryService;
 import com.chakchak.service.InboxService;
 import com.chakchak.service.NotUsableException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -34,14 +36,17 @@ public class InboxController {
     private static final String REDIRECT = "redirect:/notifications";
     private static final String NOT_AVAILABLE = "알림이 켜진 폴더의 스크린샷만 만료일을 지정할 수 있어요.";
 
+    private final TabGuide tabGuide;
     private final InboxService inboxService;
     private final ArchiveService archiveService;
     private final ExpiryService expiryService;
 
     @GetMapping
     public String inbox(@AuthenticationPrincipal LoginUser loginUser,
-                        @RequestParam(defaultValue = "") Set<String> all, Model model) {
+                        @RequestParam(defaultValue = "") Set<String> all,
+                        HttpServletRequest request, HttpServletResponse response, Model model) {
         model.addAttribute("inbox", inboxService.open(loginUser.getId(), all, today()));
+        tabGuide.show(GuideTab.NOTIFICATIONS, loginUser.getId(), request, response, model);
         return "notifications";
     }
 

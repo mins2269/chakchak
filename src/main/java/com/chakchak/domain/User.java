@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import lombok.AccessLevel;
@@ -21,6 +22,7 @@ public class User {
 
     public static final int EMAIL_MAX_LENGTH = 254;
     private static final int DEFAULT_NOTIFY_DAYS = 3;
+    private static final Duration NEW_ACCOUNT_PERIOD = Duration.ofDays(7);
     public static final int MIN_NOTIFY_DAYS = 1;
     public static final int MAX_NOTIFY_DAYS = 30;
 
@@ -80,6 +82,11 @@ public class User {
 
     public boolean hasAgreedToAi() {
         return aiAgreedAt != null;
+    }
+
+    /** 가입 7일 이내. 첫 방문 탭 안내의 대상이다. */
+    public boolean isNewAccount(Instant now) {
+        return now.isBefore(createdAt.plus(NEW_ACCOUNT_PERIOD));
     }
 
     public static String normalizeEmail(String email) {

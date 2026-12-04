@@ -5,6 +5,9 @@
     --blue: #2563eb;
     --blue-dark: #1d4ed8;
     --blue-soft: #dbeafe;
+    /* 첫 화면의 그림에 쓰는 옅은 파랑 */
+    --blue-mid: #93b4f7;
+    --blue-pale: #bcd0fa;
     --bg: #f5f5f7;
     --surface: #ffffff;
     --outside: #e8e8ee;

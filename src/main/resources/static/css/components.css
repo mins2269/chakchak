@@ -46,6 +46,11 @@ button, .btn {
 .btn-text { min-height: var(--touch); border-color: transparent; background: transparent; color: var(--blue); font-weight: 500; }
 .btn-text:hover { color: var(--blue); }
 
+/* 파랑 바탕 위의 주 동작(흰 채움)과 보조 동작(흰 테두리). 첫 화면의 가입 구역 */
+.btn-invert { border-color: var(--surface); background: var(--surface); color: var(--blue-dark); }
+.btn-invert:hover { color: var(--blue-dark); }
+.btn-invert-line { border-color: var(--surface); background: transparent; color: var(--surface); font-weight: 500; }
+
 .btn-mid { min-height: var(--button-mid); font-size: 15px; }
 /* 보이는 높이는 작게 두고 누르는 영역은 위아래로 넓힌다. */
 .btn-small { position: relative; height: var(--button-small); min-height: var(--button-small); padding: 0 14px; gap: 6px; font-size: 13px; white-space: nowrap; }

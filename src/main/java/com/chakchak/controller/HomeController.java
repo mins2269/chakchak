@@ -22,6 +22,10 @@ public class HomeController {
     public String home(@AuthenticationPrincipal LoginUser loginUser,
                        @RequestParam(defaultValue = "false") boolean stopped,
                        HttpServletRequest request, HttpServletResponse response, Model model) {
+        // 로그인하지 않은 사람에게는 첫 화면(랜딩)을 보여준다. 홈 화면 앱은 그 화면에서 로그인으로 바꾼다. (standalone.js)
+        if (loginUser == null) {
+            return "landing";
+        }
         // 사용자 모드에서 '중단'을 누르고 온 경우
         if (stopped) {
             model.addAttribute("message", "임시 저장했어요. 이어서 정리할 수 있어요.");

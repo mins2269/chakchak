@@ -20,6 +20,7 @@ import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -65,7 +66,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/signup", "/login", "/error", "/privacy", "/terms").permitAll()
                         // 홈 화면 추가에 필요한 파일. 브라우저가 로그인 정보 없이 읽기도 한다.
-                        .requestMatchers("/manifest.json", "/sw.js", "/icons/**", "/css/**").permitAll()
+                        .requestMatchers("/manifest.json", "/sw.js", "/icons/**", "/css/**", "/js/**").permitAll()
+                        // 로그인하지 않으면 첫 화면(랜딩)이다. 읽기만 연다.
+                        .requestMatchers(HttpMethod.GET, "/").permitAll()
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokenRepository))
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))

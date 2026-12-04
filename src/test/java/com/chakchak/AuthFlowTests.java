@@ -40,7 +40,7 @@ class AuthFlowTests extends IntegrationTest {
 
     @Test
     void 로그인하지_않으면_로그인_화면으로_보낸다() throws Exception {
-        mockMvc.perform(get("/"))
+        mockMvc.perform(get("/archive"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
     }
@@ -78,7 +78,7 @@ class AuthFlowTests extends IntegrationTest {
                 .containsExactly("쿠폰", "일정·신청", "공부", "맛집·장소");
 
         // 가입 때 만든 세션으로 홈에 접근한다.
-        mockMvc.perform(get("/").session((MockHttpSession) result.getRequest().getSession()))
+        mockMvc.perform(get("/archive").session((MockHttpSession) result.getRequest().getSession()))
                 .andExpect(status().isOk());
     }
 
@@ -159,7 +159,7 @@ class AuthFlowTests extends IntegrationTest {
         mockMvc.perform(signup(EMAIL, PASSWORD));
         Cookie cookie = loginCookie();
 
-        mockMvc.perform(get("/").cookie(cookie))
+        mockMvc.perform(get("/archive").cookie(cookie))
                 .andExpect(status().isOk())
                 .andExpect(authenticated().withUsername(EMAIL));
     }
@@ -180,7 +180,7 @@ class AuthFlowTests extends IntegrationTest {
 
         assertThat(tokenCount(EMAIL)).isZero();
         assertThat(tokenCount("other@example.com")).isEqualTo(1);
-        mockMvc.perform(get("/").cookie(otherDevice))
+        mockMvc.perform(get("/archive").cookie(otherDevice))
                 .andExpect(redirectedUrl("/login"))
                 .andExpect(unauthenticated());
     }

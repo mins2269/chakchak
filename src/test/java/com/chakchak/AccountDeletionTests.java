@@ -108,7 +108,7 @@ class AccountDeletionTests extends IntegrationTest {
                 .andReturn().getResponse().getCookie("remember-me");
         withdraw("password1");
 
-        mockMvc.perform(get("/").cookie(remember)).andExpect(redirectedUrl("/login"));
+        mockMvc.perform(get("/archive").cookie(remember)).andExpect(redirectedUrl("/login"));
         mockMvc.perform(post("/login").with(csrf()).param("email", "leaver@example.com").param("password", "password1"))
                 .andExpect(redirectedUrl("/login?error"));
         userService.signUp("leaver@example.com", "password1");

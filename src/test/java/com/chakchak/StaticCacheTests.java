@@ -69,15 +69,15 @@ class StaticCacheTests extends IntegrationTest {
     }
 
     @Test
-    void 로그인하지_않은_스크립트_요청의_이동은_보관하지_않는다() throws Exception {
+    void 로그인하지_않아도_스크립트를_받고_해시_주소는_보관한다() throws Exception {
         UserDetails me = signUp();
         String script = staticUrls(fetch(get("/").with(user(me))).getContentAsString()).stream()
                 .filter(url -> url.startsWith("/js/")).findFirst().orElseThrow();
 
         MockHttpServletResponse response = fetch(get(script));
 
-        assertThat(response.getStatus()).isEqualTo(302);
-        assertNoStore(response);
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(response.getHeader("Cache-Control")).contains("immutable");
     }
 
     private static void assertNoStore(MockHttpServletResponse response) {

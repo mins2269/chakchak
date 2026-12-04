@@ -32,7 +32,10 @@ class TopFillTests {
         assertThat(Arrays.stream(pages)).allSatisfy(page -> {
             String html = page.getContentAsString(StandardCharsets.UTF_8);
             String expected = html.contains("<body class=\"page-gray\">") ? "#f5f5f7" : "#ffffff";
-            assertThat(html).containsPattern("head\\([^)]*, '" + expected + "'\\)");
+            // 첫 화면은 CSRF 값이 없는 자기 head를 쓴다.
+            assertThat(html).containsPattern("landing.html".equals(page.getFilename())
+                    ? "name=\"theme-color\" content=\"" + expected + "\""
+                    : "head\\([^)]*, '" + expected + "'\\)");
         });
     }
 }

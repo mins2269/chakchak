@@ -6,7 +6,8 @@
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page policy">
-    <a class="back topbar" th:href="${signedIn} ? @{/settings} : @{/signup}" th:text="${signedIn} ? '‹ 설정' : '‹ 회원가입'">‹ 돌아가기</a>
+    <a class="back topbar" th:href="${signedIn} ? @{/settings} : (${fromLanding} ? @{/} : @{/signup})"
+       th:text="${signedIn} ? '‹ 설정' : (${fromLanding} ? '‹ 처음으로' : '‹ 회원가입')">‹ 돌아가기</a>
     <h1 class="title">이용약관</h1>
     <p class="box">시연용 초안이에요. 법률 검토를 받지 않았어요. (2026년 12월 4일 기준)</p>
     <h2 class="section">1. 서비스</h2>

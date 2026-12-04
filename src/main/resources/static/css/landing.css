@@ -1,0 +1,151 @@
+/* 첫 화면(랜딩). 값은 docs/design/prototype/landing/landing.dc.html. 한 화면에 맞추지 않는 스크롤 화면이다. */
+
+/* 앱의 좁은 열 대신 화면 폭을 모두 쓰고, 내용은 각 구역이 가운데에 둔다. */
+html:has(body.landing) { background: var(--surface); }
+body.landing { max-width: none; box-shadow: none; line-height: normal; word-break: keep-all; }
+.landing .top-fill { left: 0; right: 0; }
+/* 홈 화면 앱은 로그인 화면으로 바꾸는 동안 첫 화면을 보이지 않는다. */
+html.standalone body { visibility: hidden; }
+.landing-root { overflow-x: clip; padding-top: var(--top-fill); }
+.wrap { width: 100%; max-width: 960px; margin: 0 auto; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+
+.landing-header { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; padding-bottom: 16px; }
+.landing-logo { font-size: 24px; font-weight: 900; color: var(--blue); }
+.landing-header .btn-text { padding: 0 4px; font-size: 15px; }
+
+.hero { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; justify-content: center; padding-top: 24px; padding-bottom: 72px; }
+.hero-text { flex: 1 1 320px; min-width: 0; }
+.hero h1 { font-size: 46px; line-height: 1.2; font-weight: 900; }
+/* 좁은 화면에서도 제목은 두 줄이다. */
+@media (max-width: 429px) { .hero h1 { font-size: min(46px, 10.4vw); } }
+.accent { color: var(--blue); }
+/* 줄이 바뀔 때 함께 넘어가는 어구 */
+.keep { display: inline-block; }
+.hero-lead { margin-top: 18px; font-size: 18px; line-height: 1.7; color: var(--sub); }
+.landing-actions { display: flex; flex-direction: column; gap: 12px; max-width: 360px; }
+.hero .landing-actions { margin-top: 32px; }
+.landing-actions .btn { font-size: 17px; }
+.landing-actions .btn-secondary, .landing-actions .btn-invert-line { font-size: 16px; }
+.scroll-hint { display: inline-flex; align-items: center; gap: 8px; min-height: var(--touch); margin-top: 28px; font-size: 15px; font-weight: 500; color: var(--blue-dark); text-decoration: none; }
+.scroll-hint svg { flex-shrink: 0; }
+
+/* 휴대폰 그림 */
+.mock { position: relative; flex: 0 0 auto; width: 290px; height: 470px; }
+.phone { position: absolute; inset: 0; overflow: hidden; border: 1.5px solid var(--input-line); border-radius: 40px; background: var(--bg); box-shadow: 0 20px 48px rgba(17, 17, 20, .14); }
+.phone > span { position: absolute; display: block; }
+.phone .phone-brand { left: 0; right: 0; top: 38px; text-align: center; font-size: 38px; font-weight: 900; line-height: 1; color: var(--blue); }
+.phone .phone-message { left: 0; right: 0; top: 86px; text-align: center; font-size: 12px; font-weight: 700; }
+.phone .phone-search { left: 18px; right: 18px; top: 112px; height: 30px; border: 1px solid var(--input-line); border-radius: 15px; background: var(--surface); }
+.phone .phone-card { width: 124px; height: 156px; border-radius: 20px; }
+.phone .phone-card-left { left: 10px; top: 178px; background: var(--blue-mid); transform: rotate(-8deg); }
+.phone .phone-card-right { left: 156px; top: 178px; background: var(--blue-pale); transform: rotate(8deg); }
+.phone .phone-card-front { left: 83px; top: 164px; background: var(--blue); }
+.phone .phone-card-name { left: 97px; top: 282px; font-size: 14px; font-weight: 700; color: var(--surface); }
+.phone .phone-button { display: flex; align-items: center; justify-content: center; left: 18px; right: 18px; height: 38px; border: 1px solid var(--blue); border-radius: 19px; background: var(--blue); color: var(--surface); font-size: 13px; font-weight: 700; }
+.phone .phone-sort { top: 360px; }
+.phone .phone-upload { top: 408px; border-color: var(--input-line); background: var(--surface); color: var(--sub); font-weight: 500; }
+.mock-push { position: absolute; right: -24px; top: 300px; width: 220px; padding: 12px 14px; border: 1px solid var(--input-line); border-radius: 18px; background: var(--surface); box-shadow: 0 10px 28px rgba(17, 17, 20, .14); }
+.mock-push span { display: block; font-size: 12px; font-weight: 700; color: var(--blue-dark); }
+.mock-push b { display: block; margin-top: 2px; font-size: 13px; }
+
+/* 구역 제목 */
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--blue); }
+.landing-title { margin-top: 8px; font-size: 32px; line-height: 1.3; font-weight: 900; }
+.intro-head { padding-top: 72px; padding-bottom: 24px; }
+.features { padding-bottom: 48px; }
+.feature { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; padding: 40px 0; border-top: 1px solid var(--input-line); }
+.feature-reverse { flex-wrap: wrap-reverse; flex-direction: row-reverse; }
+.feature > div { flex: 1 1 280px; min-width: 0; }
+.before-label { font-size: 13px; font-weight: 700; color: var(--sub); }
+.before { margin-top: 4px; font-size: 19px; line-height: 1.5; color: var(--sub); text-decoration: line-through; }
+.after-label { margin-top: 20px; font-size: 13px; font-weight: 700; color: var(--blue); }
+.after { margin-top: 4px; font-size: 25px; line-height: 1.4; font-weight: 900; }
+.feature > .figure { display: flex; justify-content: center; }
+.demo { width: 100%; max-width: 300px; padding: 18px; border-radius: 22px; background: var(--info); }
+.demo-label { display: block; font-size: 13px; font-weight: 700; }
+.demo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.demo-chips span { padding: 9px 16px; border: 1px solid var(--input-line); border-radius: 20px; background: var(--surface); color: var(--sub); font-size: 14px; }
+.demo-chips span.on { border-color: var(--blue); background: var(--blue); color: var(--surface); font-weight: 700; }
+.demo-push { padding: 14px; border: 1px solid var(--input-line); border-radius: 16px; background: var(--surface); }
+.demo-push-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.demo-push-icon { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--blue); color: var(--surface); font-size: 12px; }
+.demo-push-time { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--sub); }
+.demo-push b { display: block; margin-top: 8px; font-size: 14px; }
+.demo-search { display: flex; align-items: center; height: 40px; padding: 0 14px; border: 1.5px solid var(--input-line); border-radius: 20px; background: var(--surface); font-size: 14px; }
+.demo-filters { display: flex; gap: 6px; margin-top: 10px; overflow: hidden; }
+.demo-filters span { flex: 0 0 auto; padding: 6px 12px; border: 1px solid var(--input-line); border-radius: 16px; background: var(--surface); color: var(--sub); font-size: 12px; }
+.demo-filters span.on { border-color: var(--blue); background: var(--blue); color: var(--surface); font-weight: 700; }
+.demo-result { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px; border: 1px solid var(--input-line); border-radius: 14px; background: var(--surface); }
+.demo-photo { flex: 0 0 auto; width: 40px; height: 64px; border-radius: 9px; background: var(--blue-pale); }
+.demo-result-text { flex: 1; min-width: 0; }
+.demo-result-head { display: flex; justify-content: space-between; }
+.demo-result-head b { font-size: 14px; }
+.demo-result-head span { font-size: 12px; color: var(--sub); }
+.demo-result-tags { display: block; margin-top: 3px; font-size: 12px; color: var(--blue); }
+.demo-suggest { display: block; font-size: 13px; color: var(--sub); }
+.demo-actions { display: flex; gap: 8px; margin-top: 12px; }
+.demo-actions span { display: flex; flex: 1; align-items: center; justify-content: center; height: 38px; border: 1.5px solid var(--input-line); border-radius: 19px; background: var(--surface); color: var(--sub); font-size: 13px; }
+.demo-actions span.on { border-color: var(--blue); background: var(--blue); color: var(--surface); font-weight: 700; }
+.demo-actions span.remove { border-color: var(--danger-bg); background: var(--danger-bg); color: var(--danger); }
+
+/* 사용법 */
+.block { padding-top: 72px; padding-bottom: 72px; }
+.steps { position: relative; max-width: 520px; margin: 36px 0 0; padding: 0; list-style: none; }
+.steps::before { content: ''; position: absolute; left: 19px; top: 20px; bottom: 20px; width: 2px; background: var(--blue-pale); }
+.steps li { position: relative; display: flex; align-items: flex-start; gap: 20px; }
+.steps li + li { margin-top: 40px; }
+.step-number { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 20px; background: var(--blue); color: var(--surface); font-size: 18px; font-weight: 700; }
+.steps h3 { margin: 0; font-size: 20px; font-weight: 700; }
+.steps p { margin-top: 4px; font-size: 15px; line-height: 1.6; color: var(--sub); }
+
+/* 개인정보 */
+.promises { display: flex; flex-direction: column; gap: 22px; max-width: 520px; margin-top: 32px; }
+.promises li { display: flex; align-items: flex-start; gap: 14px; }
+.check-mark { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 14px; background: var(--blue-soft); color: var(--blue-dark); }
+.promises p { font-size: 17px; line-height: 1.6; }
+
+/* 홈 화면 추가. 홈 화면 앱에서는 숨긴다. */
+.install-box { max-width: 560px; padding: 32px 28px; border-radius: 28px; background: var(--blue-soft); }
+.install-box h2 { font-size: 24px; line-height: 1.4; font-weight: 900; color: var(--blue-dark); }
+.install-box p { margin-top: 12px; font-size: 16px; line-height: 1.7; }
+.install-hint { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 10px 16px; border-radius: 20px; background: var(--surface); color: var(--blue-dark); font-size: 14px; font-weight: 700; }
+.install-hint svg { flex-shrink: 0; }
+@media (display-mode: standalone) { .install { display: none; } }
+html.standalone .install { display: none; }
+
+/* 가입 구역 */
+.cta { background: var(--blue); color: var(--surface); text-align: center; }
+.cta h2 { margin: 0; font-size: 32px; line-height: 1.3; font-weight: 900; }
+.cta-lead { margin-top: 12px; font-size: 17px; line-height: 1.7; }
+.cta .landing-actions { margin: 32px auto 0; }
+.cta :focus-visible { outline-color: var(--surface); }
+
+.landing-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; padding-top: 28px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--sub); }
+.landing-footer a { display: flex; align-items: center; min-height: var(--touch); color: var(--sub); text-decoration: none; }
+
+/* ---- 효과. 지원하지 않거나 동작 줄이기를 켜면 처음부터 그대로 보인다. ---- */
+@media (prefers-reduced-motion: no-preference) {
+    html:has(body.landing) { scroll-behavior: smooth; }
+    @keyframes up { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+    @keyframes inl { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
+    @keyframes inr { from { opacity: 0; transform: translateX(56px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: none; } }
+    @keyframes hero { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .h1 { animation: hero .8s ease-out both; }
+    .h2 { animation: hero .8s .15s ease-out both; }
+    .h3 { animation: hero .8s .3s ease-out both; }
+    .bob { animation: bob 4s ease-in-out infinite; }
+    @supports (animation-timeline: view()) {
+        .up { animation: up linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+        .inl { animation: inl linear both; animation-timeline: view(); animation-range: entry 0% entry 65%; }
+        .inr { animation: inr linear both; animation-timeline: view(); animation-range: entry 0% entry 65%; }
+        .pop { animation: pop linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    }
+    /* view()가 없는 브라우저: landing.js가 붙인다. */
+    .reveal-wait { opacity: 0; }
+    .up.reveal-in { animation: up .6s ease-out both; }
+    .inl.reveal-in { animation: inl .6s ease-out both; }
+    .inr.reveal-in { animation: inr .6s ease-out both; }
+    .pop.reveal-in { animation: pop .6s ease-out both; }
+}

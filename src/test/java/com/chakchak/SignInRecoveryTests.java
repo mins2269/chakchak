@@ -109,7 +109,7 @@ class SignInRecoveryTests extends IntegrationTest {
 
         MvcResult result = mockMvc.perform(login(B).param(COOKIE, "on").cookie(aCookie)).andReturn();
 
-        mockMvc.perform(get("/").cookie(browserCookie(result, aCookie)))
+        mockMvc.perform(get("/archive").cookie(browserCookie(result, aCookie)))
                 .andExpect(authenticated().withUsername(B));
         assertThat(tokenCount(A)).isZero();
         assertThat(tokenCount(B)).isEqualTo(1);
@@ -138,16 +138,16 @@ class SignInRecoveryTests extends IntegrationTest {
         assertThat(remaining).isNull();
 
         // 세션 없이 다시 접속하면 로그인 화면이다. 이전 쿠키를 다시 보내도 같다.
-        mockMvc.perform(get("/"))
+        mockMvc.perform(get("/archive"))
                 .andExpect(redirectedUrl("/login"));
-        mockMvc.perform(get("/").cookie(thisDevice))
+        mockMvc.perform(get("/archive").cookie(thisDevice))
                 .andExpect(redirectedUrl("/login"))
                 .andExpect(unauthenticated());
 
         // A의 다른 기기는 그대로 자동 로그인한다.
         assertThat(tokenCount(A)).isEqualTo(1);
         assertThat(tokenCount(B)).isZero();
-        mockMvc.perform(get("/").cookie(otherDevice))
+        mockMvc.perform(get("/archive").cookie(otherDevice))
                 .andExpect(authenticated().withUsername(A));
     }
 

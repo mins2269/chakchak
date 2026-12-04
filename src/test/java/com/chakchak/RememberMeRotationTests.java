@@ -117,7 +117,7 @@ class RememberMeRotationTests extends IntegrationTest {
     @Test
     void 같은_쿠키만_보낸_두_번째_요청도_로그인한다() throws Exception {
         for (int i = 0; i < 2; i++) {
-            mockMvc.perform(get("/").cookie(original))
+            mockMvc.perform(get("/archive").cookie(original))
                     .andExpect(status().isOk())
                     .andExpect(authenticated().withUsername(EMAIL));
         }
@@ -127,8 +127,8 @@ class RememberMeRotationTests extends IntegrationTest {
     @Test
     void 토큰이_맞지_않으면_로그인_화면으로_보내_안내하고_모두_지운다() throws Exception {
         // 두 번 바꿔 처음 쿠키를 확실히 옛것으로 만든다.
-        Cookie second = mockMvc.perform(get("/").cookie(original)).andReturn().getResponse().getCookie(COOKIE);
-        mockMvc.perform(get("/").cookie(second)).andExpect(status().isOk());
+        Cookie second = mockMvc.perform(get("/archive").cookie(original)).andReturn().getResponse().getCookie(COOKIE);
+        mockMvc.perform(get("/archive").cookie(second)).andExpect(status().isOk());
 
         MockHttpServletResponse response = mockMvc.perform(get("/archive").cookie(original))
                 .andExpect(redirectedUrl("/login?relogin"))
@@ -147,7 +147,7 @@ class RememberMeRotationTests extends IntegrationTest {
     void 다른_오류는_로그인_화면으로_숨기지_않는다() {
         doThrow(new IllegalStateException("조회 실패")).when(userDetailsService).loadUserByUsername(EMAIL);
 
-        assertThatThrownBy(() -> mockMvc.perform(get("/").cookie(original)))
+        assertThatThrownBy(() -> mockMvc.perform(get("/archive").cookie(original)))
                 .hasStackTraceContaining("조회 실패");
     }
 
@@ -155,7 +155,7 @@ class RememberMeRotationTests extends IntegrationTest {
     void 마지막_사용에서_30일이_지나면_자동_로그인하지_않는다() throws Exception {
         lastUsed(Duration.ofDays(31));
 
-        mockMvc.perform(get("/").cookie(original))
+        mockMvc.perform(get("/archive").cookie(original))
                 .andExpect(redirectedUrl("/login"))
                 .andExpect(unauthenticated());
     }
@@ -164,7 +164,7 @@ class RememberMeRotationTests extends IntegrationTest {
     void 삼십_일_안에_쓰면_로그인하고_그때부터_다시_30일이다() throws Exception {
         lastUsed(Duration.ofDays(29));
 
-        Cookie renewed = mockMvc.perform(get("/").cookie(original))
+        Cookie renewed = mockMvc.perform(get("/archive").cookie(original))
                 .andExpect(authenticated().withUsername(EMAIL))
                 .andReturn().getResponse().getCookie(COOKIE);
 
@@ -190,12 +190,12 @@ class RememberMeRotationTests extends IntegrationTest {
     @Test
     void 토큰_값을_로그에_남기지_않는다(CapturedOutput output) throws Exception {
         List<String> secrets = new ArrayList<>(secretsOf(original));
-        Cookie second = mockMvc.perform(get("/").cookie(original)).andReturn().getResponse().getCookie(COOKIE);
+        Cookie second = mockMvc.perform(get("/archive").cookie(original)).andReturn().getResponse().getCookie(COOKIE);
         secrets.addAll(secretsOf(second));
-        Cookie third = mockMvc.perform(get("/").cookie(second)).andReturn().getResponse().getCookie(COOKIE);
+        Cookie third = mockMvc.perform(get("/archive").cookie(second)).andReturn().getResponse().getCookie(COOKIE);
         secrets.addAll(secretsOf(third));
 
-        mockMvc.perform(get("/").cookie(original)).andExpect(redirectedUrl("/login?relogin"));
+        mockMvc.perform(get("/archive").cookie(original)).andExpect(redirectedUrl("/login?relogin"));
 
         assertThat(output.getAll()).contains("자동 로그인을 모두 해제했습니다.")
                 .doesNotContain(secrets);

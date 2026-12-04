@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>착착 첫 화면</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:#111114;background:#fff}
+a{text-decoration:none}
+h1,h2,h3,p{margin:0}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes inl{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
+@keyframes inr{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes hero{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.h1{animation:hero .8s ease-out both}.h2{animation:hero .8s .15s ease-out both}.h3{animation:hero .8s .3s ease-out both}.bob{animation:bob 4s ease-in-out infinite}
+@supports (animation-timeline:view()){.up{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 60%}.inl{animation:inl linear both;animation-timeline:view();animation-range:entry 0% entry 65%}.inr{animation:inr linear both;animation-timeline:view();animation-range:entry 0% entry 65%}.pop{animation:pop linear both;animation-timeline:view();animation-range:entry 0% entry 70%}}
+@media (prefers-reduced-motion:reduce){.h1,.h2,.h3,.bob,.up,.inl,.inr,.pop{animation:none!important}}
+</style>
+</helmet>
+<div id="top" style="width:100%;overflow-x:clip;background:#fff;font-family:'Noto Sans KR',system-ui,sans-serif;color:#111114">
+
+<div style="max-width:960px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between">
+<span style="font-size:24px;font-weight:900;color:#2563eb">착착</span>
+<a href="/login" style="display:flex;align-items:center;min-height:44px;padding:0 4px;font-size:15px;font-weight:500;color:#1d4ed8">로그인</a>
+</div>
+
+<div style="max-width:960px;margin:0 auto;padding:24px 24px 72px;display:flex;flex-wrap:wrap;gap:48px;align-items:center;justify-content:center">
+<div style="flex:1 1 320px;min-width:0">
+<h1 class="h1" style="font-size:46px;line-height:1.2;font-weight:900">찍어만 두세요,<br><span style="color:#2563eb">착착</span> 정리해 드려요</h1>
+<p class="h2" style="margin-top:18px;font-size:18px;line-height:1.7;color:#55555e">스크린샷을 올리면 AI가 폴더로 나누고,<br>쿠폰·신청 만료일을 읽어 잊기 전에 알려드려요.</p>
+<div class="h3" style="margin-top:32px;display:flex;flex-direction:column;gap:12px;max-width:360px">
+<a href="#cta" style="display:flex;align-items:center;justify-content:center;height:54px;border-radius:27px;background:#2563eb;color:#fff;font-size:17px;font-weight:700">시작하기</a>
+<a href="/login" style="display:flex;align-items:center;justify-content:center;height:54px;border-radius:27px;background:#fff;border:1.5px solid #d5d8e2;color:#55555e;font-size:16px;font-weight:500;box-sizing:border-box">이미 계정이 있어요</a>
+</div>
+<a href="#intro" style="margin-top:28px;display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:500;color:#1d4ed8">
+<span>스크롤을 내리면 서비스 안내가 나와요</span>
+<span class="bob" aria-hidden="true" style="display:flex"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg></span>
+</a>
+</div>
+
+<div aria-hidden="true" class="h2" style="flex:0 0 auto;position:relative;width:290px;height:470px">
+<div class="bob" style="position:absolute;left:0;top:0;width:290px;height:470px;background:#f5f5f7;border:1.5px solid #d5d8e2;border-radius:40px;overflow:hidden;box-shadow:0 20px 48px rgba(17,17,20,0.14)">
+<div style="position:absolute;left:0;right:0;top:38px;text-align:center;font-size:38px;font-weight:900;color:#2563eb;line-height:1">착착</div>
+<div style="position:absolute;left:0;right:0;top:86px;text-align:center;font-size:12px;font-weight:700">찍어만 두세요, 착착 정리해 드려요</div>
+<div style="position:absolute;left:18px;right:18px;top:112px;height:30px;border-radius:15px;background:#fff;border:1px solid #d5d8e2"></div>
+<div style="position:absolute;left:10px;top:178px;width:124px;height:156px;border-radius:20px;background:#93b4f7;transform:rotate(-8deg)"></div>
+<div style="position:absolute;left:156px;top:178px;width:124px;height:156px;border-radius:20px;background:#bcd0fa;transform:rotate(8deg)"></div>
+<div style="position:absolute;left:83px;top:164px;width:124px;height:156px;border-radius:20px;background:#2563eb"></div>
+<div style="position:absolute;left:97px;top:282px;font-size:14px;font-weight:700;color:#fff">옷 · 4장</div>
+<div style="position:absolute;left:18px;right:18px;top:360px;height:38px;border-radius:19px;background:#2563eb;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">정리하기</div>
+<div style="position:absolute;left:18px;right:18px;top:408px;height:38px;border-radius:19px;background:#fff;border:1px solid #d5d8e2;color:#55555e;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;box-sizing:border-box">+ 스크린샷 올리기</div>
+</div>
+<div style="position:absolute;right:-24px;top:300px;width:220px;background:#fff;border-radius:18px;padding:12px 14px;border:1px solid #d5d8e2;box-shadow:0 10px 28px rgba(17,17,20,0.14);box-sizing:border-box">
+<div style="font-size:12px;font-weight:700;color:#1d4ed8">착착 · 지금</div>
+<div style="margin-top:2px;font-size:13px;font-weight:700">쿠폰 만료 3일 전이에요</div>
+</div>
+</div>
+</div>
+
+<div id="intro" style="background:#fff">
+<div style="max-width:960px;margin:0 auto;padding:72px 24px 24px">
+<p class="up" style="font-size:14px;font-weight:700;color:#2563eb">착착이 해결해요</p>
+<h2 class="up" style="margin-top:8px;font-size:32px;line-height:1.3;font-weight:900">스크린샷 때문에<br>겪던 불편들</h2>
+</div>
+<div style="max-width:960px;margin:0 auto;padding:0 24px 48px">
+
+<div style="border-top:1px solid #d5d8e2;padding:40px 0;display:flex;flex-wrap:wrap;gap:28px;align-items:center">
+<div class="inl" style="flex:1 1 280px;min-width:0">
+<p style="font-size:13px;font-weight:700;color:#55555e">이전에는</p>
+<p style="margin-top:4px;font-size:19px;line-height:1.5;color:#55555e;text-decoration:line-through">스크린샷이 갤러리에 쌓이기만 해요</p>
+<p style="margin-top:20px;font-size:13px;font-weight:700;color:#2563eb">착착은</p>
+<p style="margin-top:4px;font-size:25px;line-height:1.4;font-weight:900">AI가 폴더를 제안하고, 직접 고를 수도 있어요</p>
+</div>
+<div aria-hidden="true" class="inr" style="flex:1 1 280px;min-width:0;display:flex;justify-content:center">
+<div style="width:100%;max-width:300px;background:#f4f6fb;border-radius:22px;padding:18px;box-sizing:border-box">
+<div style="font-size:13px;font-weight:700">폴더 선택</div>
+<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">
+<span style="padding:9px 16px;border-radius:20px;background:#2563eb;color:#fff;font-size:14px;font-weight:700">쿠폰</span>
+<span style="padding:9px 16px;border-radius:20px;background:#fff;border:1px solid #d5d8e2;color:#55555e;font-size:14px">일정·신청</span>
+<span style="padding:9px 16px;border-radius:20px;background:#fff;border:1px solid #d5d8e2;color:#55555e;font-size:14px">공부</span>
+<span style="padding:9px 16px;border-radius:20px;background:#fff;border:1px solid #d5d8e2;color:#55555e;font-size:14px">맛집·장소</span>
+</div>
+</div>
+</div>
+</div>
+
+<div style="border-top:1px solid #d5d8e2;padding:40px 0;display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:28px;align-items:center">
+<div class="inr" style="flex:1 1 280px;min-width:0">
+<p style="font-size:13px;font-weight:700;color:#55555e">이전에는</p>
+<p style="margin-top:4px;font-size:19px;line-height:1.5;color:#55555e;text-decoration:line-through">쿠폰·신청 기한을 깜빡해요</p>
+<p style="margin-top:20px;font-size:13px;font-weight:700;color:#2563eb">착착은</p>
+<p style="margin-top:4px;font-size:25px;line-height:1.4;font-weight:900">사진 속 만료일을 읽어 기한 전에 알려드려요</p>
+</div>
+<div aria-hidden="true" class="inl" style="flex:1 1 280px;min-width:0;display:flex;justify-content:center">
+<div style="width:100%;max-width:300px;background:#f4f6fb;border-radius:22px;padding:18px;box-sizing:border-box">
+<div style="background:#fff;border-radius:16px;padding:14px;border:1px solid #d5d8e2">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:24px;height:24px;border-radius:7px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">착</span><span style="font-size:13px;font-weight:700">착착</span><span style="margin-left:auto;font-size:12px;color:#55555e">지금</span></div>
+<div style="margin-top:8px;font-size:14px;font-weight:700">쿠폰 만료 3일 전이에요</div>
+<div style="margin-top:2px;font-size:13px;color:#55555e">카페 쿠폰이 12/8에 만료돼요.</div>
+</div>
+</div>
+</div>
+</div>
+
+<div style="border-top:1px solid #d5d8e2;padding:40px 0;display:flex;flex-wrap:wrap;gap:28px;align-items:center">
+<div class="inl" style="flex:1 1 280px;min-width:0">
+<p style="font-size:13px;font-weight:700;color:#55555e">이전에는</p>
+<p style="margin-top:4px;font-size:19px;line-height:1.5;color:#55555e;text-decoration:line-through">필요한 사진을 찾느라 한참 넘겨요</p>
+<p style="margin-top:20px;font-size:13px;font-weight:700;color:#2563eb">착착은</p>
+<p style="margin-top:4px;font-size:25px;line-height:1.4;font-weight:900">제목, 사진 속 글자, 태그, 메모로 바로 찾아요</p>
+</div>
+<div aria-hidden="true" class="inr" style="flex:1 1 280px;min-width:0;display:flex;justify-content:center">
+<div style="width:100%;max-width:300px;background:#f4f6fb;border-radius:22px;padding:18px;box-sizing:border-box">
+<div style="height:40px;border-radius:20px;background:#fff;border:1.5px solid #d5d8e2;display:flex;align-items:center;padding:0 14px;font-size:14px;box-sizing:border-box">치킨 쿠폰</div>
+<div style="margin-top:12px;display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px;border:1px solid #d5d8e2">
+<span style="flex:0 0 auto;width:44px;height:44px;border-radius:10px;background:#bcd0fa"></span>
+<div><div style="font-size:14px;font-weight:700">치킨 쿠폰</div><div style="margin-top:2px;font-size:12px;color:#55555e">쿠폰 · 12/8 만료</div></div>
+</div>
+</div>
+</div>
+</div>
+
+<div style="border-top:1px solid #d5d8e2;padding:40px 0;display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:28px;align-items:center">
+<div class="inr" style="flex:1 1 280px;min-width:0">
+<p style="font-size:13px;font-weight:700;color:#55555e">이전에는</p>
+<p style="margin-top:4px;font-size:19px;line-height:1.5;color:#55555e;text-decoration:line-through">하나씩 정리하려니 너무 귀찮아요</p>
+<p style="margin-top:20px;font-size:13px;font-weight:700;color:#2563eb">착착은</p>
+<p style="margin-top:4px;font-size:25px;line-height:1.4;font-weight:900">AI에게 맡겨 한 번에 확인하거나, 스와이프로 가볍게 정리해요</p>
+</div>
+<div aria-hidden="true" class="inl" style="flex:1 1 280px;min-width:0;display:flex;justify-content:center">
+<div style="width:100%;max-width:300px;background:#f4f6fb;border-radius:22px;padding:18px;box-sizing:border-box">
+<div style="font-size:13px;color:#55555e">AI 제안 · 쿠폰 · 만료 12/8</div>
+<div style="margin-top:12px;display:flex;gap:8px">
+<span style="flex:1;height:38px;border-radius:19px;background:#2563eb;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">정리</span>
+<span style="flex:1;height:38px;border-radius:19px;background:#fff;border:1.5px solid #d5d8e2;color:#55555e;font-size:13px;display:flex;align-items:center;justify-content:center;box-sizing:border-box">나중에</span>
+<span style="flex:1;height:38px;border-radius:19px;background:#fff;border:1.5px solid #d5d8e2;color:#55555e;font-size:13px;display:flex;align-items:center;justify-content:center;box-sizing:border-box">수정</span>
+<span style="flex:1;height:38px;border-radius:19px;background:#fdeaea;color:#b42318;font-size:13px;display:flex;align-items:center;justify-content:center">삭제</span>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div style="max-width:960px;margin:0 auto;padding:72px 24px">
+<p class="up" style="font-size:14px;font-weight:700;color:#2563eb">사용법</p>
+<h2 class="up" style="margin-top:8px;font-size:32px;line-height:1.3;font-weight:900">세 단계면 끝나요</h2>
+<div style="position:relative;margin-top:36px;max-width:520px">
+<div style="position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:#bcd0fa"></div>
+<div class="inl" style="position:relative;display:flex;gap:20px;align-items:flex-start"><span style="flex:0 0 auto;width:40px;height:40px;border-radius:20px;background:#2563eb;color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><div><h3 style="font-size:20px;font-weight:700">올리기</h3><p style="margin-top:4px;font-size:15px;line-height:1.6;color:#55555e">스크린샷을 여러 장 한 번에 올려요.</p></div></div>
+<div class="inl" style="position:relative;margin-top:40px;display:flex;gap:20px;align-items:flex-start"><span style="flex:0 0 auto;width:40px;height:40px;border-radius:20px;background:#2563eb;color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><div><h3 style="font-size:20px;font-weight:700">정리하기</h3><p style="margin-top:4px;font-size:15px;line-height:1.6;color:#55555e">AI 모드로 맡기거나, 사용자 모드로 직접 넘기며 정리해요.</p></div></div>
+<div class="inl" style="position:relative;margin-top:40px;display:flex;gap:20px;align-items:flex-start"><span style="flex:0 0 auto;width:40px;height:40px;border-radius:20px;background:#2563eb;color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><div><h3 style="font-size:20px;font-weight:700">알림 받기</h3><p style="margin-top:4px;font-size:15px;line-height:1.6;color:#55555e">만료일을 확인하면 기한이 다가올 때 알려드려요.</p></div></div>
+</div>
+</div>
+
+<div style="background:#fff">
+<div style="max-width:960px;margin:0 auto;padding:72px 24px">
+<p class="up" style="font-size:14px;font-weight:700;color:#2563eb">개인정보</p>
+<h2 class="up" style="margin-top:8px;font-size:32px;line-height:1.3;font-weight:900">내 사진은<br>내가 정해요</h2>
+<div style="margin-top:32px;display:flex;flex-direction:column;gap:22px;max-width:520px">
+<div class="up" style="display:flex;gap:14px;align-items:flex-start"><span aria-hidden="true" style="flex:0 0 auto;width:28px;height:28px;border-radius:14px;background:#dbeafe;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span><p style="font-size:17px;line-height:1.6">AI 분석은 선택이에요. 동의하지 않아도 직접 정리는 모두 쓸 수 있어요.</p></div>
+<div class="up" style="display:flex;gap:14px;align-items:flex-start"><span aria-hidden="true" style="flex:0 0 auto;width:28px;height:28px;border-radius:14px;background:#dbeafe;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span><p style="font-size:17px;line-height:1.6">전화번호, 카드·계좌 번호 같은 민감한 숫자는 가려서 AI에 보내요.</p></div>
+<div class="up" style="display:flex;gap:14px;align-items:flex-start"><span aria-hidden="true" style="flex:0 0 auto;width:28px;height:28px;border-radius:14px;background:#dbeafe;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span><p style="font-size:17px;line-height:1.6">언제든 동의를 철회할 수 있고, 탈퇴하면 사진과 정보를 지워요.</p></div>
+</div>
+</div>
+</div>
+
+<div style="max-width:960px;margin:0 auto;padding:72px 24px">
+<div class="pop" style="background:#dbeafe;border-radius:28px;padding:32px 28px;max-width:560px">
+<h2 style="font-size:24px;line-height:1.4;font-weight:900;color:#1d4ed8">홈 화면에 추가하면<br>알림이 와요</h2>
+<p style="margin-top:12px;font-size:16px;line-height:1.7">아이폰은 홈 화면에 추가한 앱에서 만료 알림을 받을 수 있어요. 가입하면 추가하는 방법을 알려드려요.</p>
+<div style="margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:20px;padding:10px 16px;font-size:14px;font-weight:700;color:#1d4ed8">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V2.5M6 5l3-3 3 3M4 8.5H3.5v7h11v-7H14"/></svg>
+<span>공유 버튼 → 홈 화면에 추가</span>
+</div>
+</div>
+</div>
+
+<div id="cta" style="background:#2563eb">
+<div style="max-width:960px;margin:0 auto;padding:72px 24px;text-align:center">
+<h2 class="up" style="font-size:32px;line-height:1.3;font-weight:900;color:#fff">지금 시작해 보세요</h2>
+<p class="up" style="margin-top:12px;font-size:17px;line-height:1.7;color:#fff">이메일로 가입하고, 첫 스크린샷을 올려 보세요.</p>
+<div class="pop" style="margin:32px auto 0;max-width:360px;display:flex;flex-direction:column;gap:12px">
+<a href="/signup" style="display:flex;align-items:center;justify-content:center;height:54px;border-radius:27px;background:#fff;color:#1d4ed8;font-size:17px;font-weight:700">회원가입</a>
+<a href="/login" style="display:flex;align-items:center;justify-content:center;height:54px;border-radius:27px;border:1.5px solid #fff;color:#fff;font-size:16px;font-weight:500;box-sizing:border-box">로그인</a>
+</div>
+</div>
+</div>
+
+<div style="max-width:960px;margin:0 auto;padding:28px 24px 40px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center">
+<a href="/privacy" style="display:flex;align-items:center;min-height:44px;font-size:14px;color:#55555e">개인정보처리방침</a>
+<a href="/terms" style="display:flex;align-items:center;min-height:44px;font-size:14px;color:#55555e">이용약관</a>
+<span style="font-size:14px;color:#55555e">© 착착</span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":4700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

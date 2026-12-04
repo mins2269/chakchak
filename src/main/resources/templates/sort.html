@@ -81,8 +81,9 @@
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 th:id="|note-heading-${item.id}|" class="sheet-heading">태그·메모</h2>
         <div class="actions">
-            <label class="field">태그 (선택, 쉼표로 구분, 최대 7개, 각 15자)
-                <input type="text" class="tags" th:value="${item.tags}" autocomplete="off"></label>
+            <label class="field">태그 (선택)
+                <input type="text" class="tags" th:value="${item.tags}" autocomplete="off">
+                <span class="sub"># 없이 쉼표로 적어도 돼요. 최대 7개, 각 15자까지예요.</span></label>
             <label class="field">메모 (선택)
                 <textarea class="memo" rows="3" maxlength="1000" th:text="${item.memo}" autocomplete="off"></textarea></label>
             <p class="alert note-error" role="alert" hidden></p>
@@ -95,6 +96,7 @@
 </th:block>
 <script th:src="@{/js/sheet.js}"></script>
 <script th:src="@{/js/expiry.js}"></script>
+<script th:src="@{/js/tags.js}"></script>
 <script th:src="@{/js/sort.js}"></script>
 </body>
 </html>

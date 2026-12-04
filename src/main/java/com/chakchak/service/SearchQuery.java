@@ -7,7 +7,7 @@ import java.util.BitSet;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/** 검색어를 단어로 나누고, 결과에서 일치한 부분을 찾는다. 대소문자는 무시한다. */
+/** 검색어를 단어로 나누고, 결과에서 일치한 부분을 찾는다. 대소문자와 단어 앞의 #는 무시한다. */
 final class SearchQuery {
 
     static final int MIN_LENGTH = 2;
@@ -16,6 +16,8 @@ final class SearchQuery {
     /** 찾은 글자 앞뒤로 보여주는 글자 수 */
     private static final int CONTEXT = 20;
     private static final Pattern SPACES = Pattern.compile("[\\s\\p{Z}]+");
+
+    private static final Pattern LEADING_HASH = Pattern.compile("(^| )#+");
 
     private final List<String> terms;
 
@@ -26,6 +28,7 @@ final class SearchQuery {
     /** 앞뒤 공백을 뺀 검색어가 {@link #MIN_LENGTH}자보다 짧으면 단어가 없다. 너무 긴 입력은 앞부분만 쓴다. */
     static SearchQuery of(String input) {
         String text = input == null ? "" : SPACES.matcher(input).replaceAll(" ").strip();
+        text = SPACES.matcher(LEADING_HASH.matcher(text).replaceAll("$1")).replaceAll(" ").strip();
         if (length(text) < MIN_LENGTH) {
             return new SearchQuery(List.of());
         }
@@ -53,26 +56,14 @@ final class SearchQuery {
     }
 
     /**
-     * 후보 글자 중에서 보여줄 부분을 고른다. 제목에 없는 단어가 있는 후보를 먼저, 그다음 아무 단어나 있는 후보를 고른다.
-     *
-     * @return 처음 일치한 곳과 앞뒤 {@value #CONTEXT}자. 어느 후보에도 없으면 비어 있다.
+     * @return 후보 중 처음으로 단어가 있는 곳의 첫 일치와 앞뒤 {@value #CONTEXT}자. 어느 후보에도 없으면 비어 있다.
      */
-    List<TextPart> snippet(String title, List<String> candidates) {
-        List<String> flattened = candidates.stream()
-                .filter(candidate -> candidate != null)
-                .map(candidate -> SPACES.matcher(candidate).replaceAll(" ").strip())
-                .toList();
-        for (String term : terms) {
-            if (indexOf(title, term, 0) < 0) {
-                for (String text : flattened) {
-                    int at = indexOf(text, term, 0);
-                    if (at >= 0) {
-                        return around(text, at, at + term.length());
-                    }
-                }
+    List<TextPart> snippet(List<String> candidates) {
+        for (String candidate : candidates) {
+            if (candidate == null) {
+                continue;
             }
-        }
-        for (String text : flattened) {
+            String text = SPACES.matcher(candidate).replaceAll(" ").strip();
             BitSet found = matches(text);
             if (!found.isEmpty()) {
                 int start = found.nextSetBit(0);

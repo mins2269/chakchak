@@ -6,20 +6,32 @@
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar search">
-    <form id="search-form" class="search-bar topbar" role="search" th:action="@{/search}" method="post"
+    <form id="search-form" class="search-form" role="search" th:action="@{/search}" method="post" autocomplete="off"
           th:data-url="@{/search/results}">
-        <input type="search" id="search-input" name="q" th:value="${q}" maxlength="100" autofocus
-               placeholder="무엇을 찾으세요? 예: 치킨 쿠폰" aria-label="검색어" enterkeyhint="search"
-               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-        <button type="submit" class="sr-only">검색</button>
-        <a id="search-cancel" class="search-cancel" th:href="@{/}">취소</a>
+        <div class="search-bar">
+            <input type="search" id="search-input" name="q" th:value="${q}" maxlength="100" autofocus
+                   placeholder="무엇을 찾으세요? 예: 치킨 쿠폰" aria-label="검색어" enterkeyhint="search"
+                   autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            <button type="submit" class="sr-only">검색</button>
+            <a id="search-cancel" class="search-cancel" th:href="@{/}">취소</a>
+        </div>
+        <fieldset class="search-folders">
+            <legend class="sr-only">폴더</legend>
+            <div class="chips">
+                <label class="chip"><input type="radio" name="folder" value="" th:checked="${folder == null}"><span>전체</span></label>
+                <label class="chip" th:each="category : ${folders}">
+                    <input type="radio" name="folder" th:value="${category.id}" th:checked="${category.id == folder}">
+                    <span th:text="${category.name}"></span>
+                </label>
+            </div>
+        </fieldset>
     </form>
     <p id="search-error" class="alert" role="alert" hidden>검색하지 못했어요. 새로고침해 주세요.</p>
     <div id="search-results" aria-live="polite">
         <th:block th:replace="~{fragments/search :: results(${result})}"></th:block>
     </div>
     <!--/* 검색어를 지웠을 때 서버에 묻지 않고 되돌린다. */-->
-    <template id="search-guide"><p class="search-note">제목, 사진 속 글자, 태그, 메모에서 찾아요.</p></template>
+    <template id="search-guide"><p class="search-note">폴더, 태그, 메모로 찾아요.</p></template>
     <noscript><p class="sub">키보드의 검색 키를 눌러 검색해 주세요.</p></noscript>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>

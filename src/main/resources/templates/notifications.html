@@ -16,7 +16,10 @@
     <h2 id="confirm" class="section" th:text="|확인 필요 ${inbox.toConfirm.total}|">확인 필요</h2>
     <p class="sub" th:if="${inbox.toConfirm.total == 0}">확인할 항목이 없어요.</p>
     <a class="inbox-confirm" th:each="item : ${inbox.toConfirm.items}" th:href="@{/notifications/{id}/expiry(id=${item.id})}">
-        <b th:text="${item.name}"></b> · <span th:text="${item.aiDate != null} ? |AI 제안 ${item.aiDate}| : '날짜를 입력해 주세요'"></span> ›
+        <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+        <span class="inbox-text"><b th:text="${item.name}"></b>
+            <span th:text="${item.aiDate != null} ? |AI 제안 ${item.aiDate}| : '날짜를 입력해 주세요'"></span></span>
+        <span aria-hidden="true">›</span>
     </a>
     <th:block th:replace="~{:: more(${inbox.toConfirm}, 'confirm', '가까운 3개만 보기')}"></th:block>
 
@@ -24,8 +27,9 @@
     <p class="sub" th:if="${inbox.upcoming.total == 0}">다가오는 알림이 없어요.</p>
     <div class="box inbox-item" th:each="item : ${inbox.upcoming.items}">
         <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id})}">
-            <b th:text="|${item.dday} · ${item.name}|"></b>
-            <span th:text="|${item.date} 만료|"></span>
+            <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+            <span class="inbox-text"><b th:text="|${item.dday} · ${item.name}|"></b>
+                <span th:text="|${item.date} 만료|"></span></span>
         </a>
         <a class="pill" th:href="@{/notifications/{id}/used(id=${item.id})}">사용 완료</a>
     </div>
@@ -35,8 +39,9 @@
     <p class="sub" th:if="${inbox.expired.total == 0}">만료된 항목이 없어요.</p>
     <div class="box inbox-item" th:each="item : ${inbox.expired.items}">
         <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id})}">
-            <b th:text="${item.name}"></b>
-            <span th:text="|${item.date} 만료 · 삭제를 권해요|"></span>
+            <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+            <span class="inbox-text"><b th:text="${item.name}"></b>
+                <span th:text="|${item.date} 만료 · 삭제를 권해요|"></span></span>
         </a>
         <a class="pill" th:href="@{/archive/screenshots/{id}/delete(id=${item.id},from='notifications')}">삭제</a>
     </div>

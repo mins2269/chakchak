@@ -123,7 +123,10 @@ public class AiReviewService {
                     case ORGANIZE -> {
                         screenshot.organize(item.category());
                         applyExpiry(screenshot, item);
-                        screenshot.rename(item.title());
+                        // 제목은 화면에 없다. AI가 제안한 제목을 저장하고, 제안이 없으면 있던 것을 둔다.
+                        if (item.result().getTitle() != null) {
+                            screenshot.rename(item.result().getTitle());
+                        }
                         screenshot.describe(item.memo(), tagResolver.resolve(user, item.tagNames()));
                         item.result().markApplied(now);
                         deleteDraft(draft);
@@ -152,7 +155,7 @@ public class AiReviewService {
     }
 
     private record Prepared(ReviewDecision decision, Screenshot screenshot, AnalysisResult result, Category category,
-                            String title, List<String> tagNames, String memo, boolean tagsEdited,
+                            List<String> tagNames, String memo, boolean tagsEdited,
                             ExpirySelection expiry) {
     }
 
@@ -181,9 +184,7 @@ public class AiReviewService {
             category = categoryService.getOwned(userId, decision.categoryId());
         }
         ExpirySelection expiry = new ExpirySelection(decision.expiryChoice(), decision.expiryDate());
-        // 정리하지 않는 항목의 제목은 쓰지 않지만, 잘못된 입력은 항상 거절한다.
-        String title = Screenshot.normalizeTitle(decision.title());
-        return new Prepared(decision, screenshot, result, category, title, tagNames, memo,
+        return new Prepared(decision, screenshot, result, category, tagNames, memo,
                 !sameTags(tagNames, result.tagNames()), expiry);
     }
 
@@ -205,7 +206,7 @@ public class AiReviewService {
         String tags = fromDraft && draft.getTags() != null ? draft.getTags() : result.getTags();
         String memo = fromDraft && draft.getMemo() != null ? draft.getMemo() : screenshot.getMemo();
         return new ReviewItem(screenshot.getId(), screenshot.getTakenOn(), result.versionToken(), DraftAction.ORGANIZE,
-                category == null ? null : category.getId(), result.getTitle() == null ? "" : result.getTitle(),
+                category == null ? null : category.getId(),
                 tags == null ? "" : tags.replace(",", ", "), memo == null ? "" : memo,
                 result.getExpiryDate(), result.getEvidence(), fromDraft,
                 ExpiryField.of(screenshot, result, fromDraft ? draft.getExpiryChoice() : null,

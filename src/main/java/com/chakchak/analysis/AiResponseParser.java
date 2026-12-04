@@ -1,5 +1,6 @@
 package com.chakchak.analysis;
 
+import com.chakchak.domain.TagNames;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -109,16 +110,17 @@ public final class AiResponseParser {
         if (node != null && node.isArray()) {
             node.forEach(item -> {
                 if (item.isString()) {
-                    candidates.add(item.stringValue());
+                    // 한 항목 안의 쉼표는 나누지 않고 공백으로 바꾼다.
+                    candidates.addAll(TagNames.split(item.stringValue().replace(',', ' ')));
                 }
             });
         } else if (node != null && node.isString()) {
-            candidates.addAll(List.of(node.stringValue().split(",")));
+            candidates.addAll(TagNames.split(node.stringValue()));
         }
         List<String> result = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (String candidate : candidates) {
-            String tag = candidate.replace(',', ' ').strip();
+            String tag = candidate.strip();
             if (tag.isEmpty() || tag.codePointCount(0, tag.length()) > TAG_MAX_LENGTH
                     || !seen.add(tag.toLowerCase(Locale.ROOT))) {
                 continue;

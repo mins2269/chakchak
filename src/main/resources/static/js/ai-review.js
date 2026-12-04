@@ -7,15 +7,12 @@
             item.querySelector('.expiry-date-input').value = row.dataset.date;
         });
         item.addEventListener('input', () => {
-            const title = item.querySelector('.review-title').value.trim();
             const tags = item.querySelector('.review-tags').value.trim();
             const category = item.querySelector('.review-category:checked');
-            const heading = item.querySelector('.head-title');
-            heading.textContent = title || heading.dataset.empty;
             item.querySelector('.head-category').textContent =
                     category ? category.nextElementSibling.textContent : '해당 없음';
-            item.querySelector('.head-tags').textContent =
-                    tags.split(',').map(tag => tag.trim()).filter(Boolean).join(' · ') || '없음';
+            const chips = window.tagChips.chips(tags);
+            item.querySelector('.head-tags').replaceChildren(...(chips.length ? chips : ['없음']));
             // 만료일 줄은 알림이 켜진 폴더를 골랐을 때만 보인다.
             const alert = category !== null && category.dataset.alert === 'true';
             row.hidden = !alert;

@@ -143,7 +143,7 @@ public class AiController {
         List<ReviewItem> items = session.items().stream()
                 .map(item -> byId.containsKey(item.id())
                         ? item.withInput(byId.get(item.id()).action(), byId.get(item.id()).categoryId(),
-                        nullToEmpty(byId.get(item.id()).title()), nullToEmpty(byId.get(item.id()).tags()),
+                        nullToEmpty(byId.get(item.id()).tags()),
                         nullToEmpty(byId.get(item.id()).memo()), byId.get(item.id()).expiryChoice(),
                         byId.get(item.id()).expiryDate())
                         : item)
@@ -171,7 +171,7 @@ public class AiController {
                 }
                 return new ReviewDecision(id, Long.parseLong(parts[1]), DraftAction.valueOf(action),
                         category == null || category.isBlank() ? null : Long.parseLong(category),
-                        params.getFirst("title-" + id), params.getFirst("tags-" + id), params.getFirst("memo-" + id),
+                        params.getFirst("tags-" + id), params.getFirst("memo-" + id),
                         blankToNull(params.getFirst("expiry-choice-" + id), ExpiryChoice::valueOf),
                         blankToNull(params.getFirst("expiry-date-" + id), LocalDate::parse));
             }

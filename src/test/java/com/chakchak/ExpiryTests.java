@@ -211,7 +211,7 @@ class ExpiryTests extends IntegrationTest {
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
         reviewService.apply(me.getId(), List.of(new ReviewDecision(item.id(), item.version(), DraftAction.LATER,
-                category(me, "쿠폰").getId(), "", "", "", ExpiryChoice.REGISTER, MY_DATE)));
+                category(me, "쿠폰").getId(), "", "", ExpiryChoice.REGISTER, MY_DATE)));
 
         assertExpiry(screenshot, ExpiryStatus.CONFIRMED, MY_DATE);
     }

@@ -175,10 +175,16 @@
                 button.querySelector('.act-text').textContent = selected ? `${label} 취소` : label;
             });
             expiry.hidden = !radios.some(radio => radio.checked && radio.dataset.alert === 'true');
-            const summary = [tags.value.split(',').map(tag => tag.trim()).filter(Boolean).join(', '),
-                memo.value.trim().replace(/\s+/g, ' ')].filter(Boolean).join(' · ');
-            preview.textContent = summary || '태그·메모 추가';
-            preview.parentElement.classList.toggle('filled', summary !== '');
+            const parts = window.tagChips.chips(tags.value);
+            const written = memo.value.trim().replace(/\s+/g, ' ');
+            if (written) {
+                const text = document.createElement('span');
+                text.className = 'note-memo';
+                text.textContent = written;
+                parts.push(text);
+            }
+            preview.replaceChildren(...(parts.length ? parts : ['태그·메모 추가']));
+            preview.parentElement.classList.toggle('filled', parts.length > 0);
             const hasText = tags.value.trim() !== '' || memo.value.trim() !== '';
             if (action === 'LATER') {
                 notice.textContent = "'나중에'로 선택했어요.";

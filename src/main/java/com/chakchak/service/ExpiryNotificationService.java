@@ -5,7 +5,6 @@ import com.chakchak.domain.PushDevice;
 import com.chakchak.domain.PushSubscription;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.User;
-import com.chakchak.dto.ScreenshotName;
 import com.chakchak.push.PushOutcome;
 import com.chakchak.push.PushSender;
 import com.chakchak.repository.NotificationLogRepository;
@@ -13,6 +12,7 @@ import com.chakchak.repository.PushSubscriptionRepository;
 import com.chakchak.repository.ScreenshotRepository;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class ExpiryNotificationService {
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
+    private static final DateTimeFormatter MONTH_DAY = DateTimeFormatter.ofPattern("MM/dd");
 
     private final ScreenshotRepository screenshotRepository;
     private final NotificationLogRepository notificationLogRepository;
@@ -66,7 +67,7 @@ public class ExpiryNotificationService {
                 deliver(delivery, now);
             }
         } catch (RuntimeException e) {
-            // 예외 메시지에는 구독 주소나 제목이 담길 수 있어 종류만 남긴다.
+            // 예외 메시지에는 구독 주소나 폴더 이름이 담길 수 있어 종류만 남긴다.
             log.error("만료 알림을 처리하지 못했습니다. screenshot={} error={}", screenshotId, e.getClass().getSimpleName());
         }
     }
@@ -125,10 +126,11 @@ public class ExpiryNotificationService {
 
     private static String payload(Screenshot screenshot, LocalDate today) {
         long days = ChronoUnit.DAYS.between(today, screenshot.getExpiryDate());
-        String when = days == 0 ? "오늘 만료돼요" : "만료까지 " + days + "일 남았어요";
+        String when = days == 0 ? " 오늘 만료돼요" : " 만료 " + days + "일 전이에요";
         return MAPPER.writeValueAsString(Map.of(
                 "title", "착착",
-                "body", ScreenshotName.of(screenshot) + " · " + when + " (" + screenshot.getExpiryDate() + ")",
+                "body", screenshot.getCategory().getName() + when
+                        + " (" + screenshot.getExpiryDate().format(MONTH_DAY) + ")",
                 "url", "/archive/screenshots/" + screenshot.getId()));
     }
 

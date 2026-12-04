@@ -21,15 +21,14 @@
                 <input type="hidden" name="item" th:value="|${item.id}_${item.version}|">
                 <div class="review-head">
                     <img class="review-thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
-                    <b class="head-title row-main" th:data-empty="|촬영일 ${item.takenOn}|"
-                       th:text="${#strings.isEmpty(item.title)} ? |촬영일 ${item.takenOn}| : ${item.title}"></b>
+                    <b class="head-title row-main" th:text="|촬영일 ${item.takenOn}|"></b>
                 </div>
                 <div class="review-values">
                     <p><span class="label">폴더</span><span class="head-category"><th:block th:each="category : ${categories}"><th:block
                             th:if="${category.id == item.categoryId}" th:text="${category.name}"></th:block></th:block><th:block
                             th:if="${item.categoryId == null}">해당 없음</th:block></span></p>
-                    <p><span class="label">태그</span><span class="head-tags"
-                            th:text="${#strings.isEmpty(item.tags)} ? '없음' : ${#strings.replace(item.tags, ', ', ' · ')}"></span></p>
+                    <p><span class="label">태그</span><span class="head-tags tag-list"><span class="tag" th:each="tag : ${item.tagList()}"
+                            th:text="|#${tag}|"></span><th:block th:if="${#lists.isEmpty(item.tagList())}">없음</th:block></span></p>
                 </div>
                 <p class="review-meta">
                     <span th:text="|촬영일 ${item.takenOn}|"></span>
@@ -39,7 +38,7 @@
                 <p class="review-meta" th:if="${item.fromDraft}">사용자 모드에서 적어 둔 값을 먼저 보여줘요. 빈 곳만 AI 제안으로 채웠어요.</p>
                 <p class="danger-text" th:if="${item.categoryId == null}">AI가 맞는 폴더를 찾지 못했어요. (해당 없음) 직접 골라 주세요.</p>
 
-                <button th:replace="~{fragments/layout :: expiryRow(${item.expiry}, ${item.title}, ${alert})}"></button>
+                <button th:replace="~{fragments/layout :: expiryRow(${item.expiry}, |촬영일 ${item.takenOn}|, ${alert})}"></button>
                 <input type="hidden" class="expiry-choice-input" th:name="|expiry-choice-${item.id}|" th:value="${item.expiry.choice}">
                 <input type="hidden" class="expiry-date-input" th:name="|expiry-date-${item.id}|" th:value="${item.expiry.date}">
 
@@ -67,9 +66,9 @@
                             </label>
                         </div>
                     </fieldset>
-                    <label class="field">제목 <input type="text" class="review-title" th:name="|title-${item.id}|" th:value="${item.title}" maxlength="200"></label>
-                    <label class="field">태그 (쉼표로 구분, 최대 7개, 각 15자)
-                        <input type="text" class="review-tags" th:name="|tags-${item.id}|" th:value="${item.tags}"></label>
+                    <label class="field">태그
+                        <input type="text" class="review-tags" th:name="|tags-${item.id}|" th:value="${item.tags}" autocomplete="off">
+                        <span class="sub"># 없이 쉼표로 적어도 돼요. 최대 7개, 각 15자까지예요.</span></label>
                     <label class="field">메모 (직접 적어 주세요. AI는 메모를 제안하지 않아요)
                         <textarea th:name="|memo-${item.id}|" maxlength="1000" th:text="${item.memo}"></textarea></label>
                 </div>
@@ -85,6 +84,7 @@
 <script th:src="@{/js/reload-on-back.js}"></script>
 <script th:src="@{/js/sheet.js}"></script>
 <script th:src="@{/js/expiry.js}"></script>
+<script th:src="@{/js/tags.js}"></script>
 <script th:src="@{/js/ai-review.js}"></script>
 </body>
 </html>

@@ -56,19 +56,24 @@ public class InboxService {
         List<AlertItem> upcoming = listed.stream()
                 .filter(screenshot -> screenshot.isAlertTarget(today))
                 .sorted(byExpiry)
-                .map(screenshot -> new AlertItem(screenshot.getId(), ScreenshotName.of(screenshot),
+                .map(screenshot -> new AlertItem(screenshot.getId(), folderName(screenshot),
                         dday(screenshot.getExpiryDate(), today), screenshot.getExpiryDate().format(FULL)))
                 .toList();
         // 최근에 만료된 것부터
         List<AlertItem> expired = listed.stream()
                 .filter(screenshot -> screenshot.isExpired(today))
                 .sorted(byExpiry.reversed())
-                .map(screenshot -> new AlertItem(screenshot.getId(), ScreenshotName.of(screenshot), null,
+                .map(screenshot -> new AlertItem(screenshot.getId(), folderName(screenshot), null,
                         shortDate(screenshot.getExpiryDate(), today)))
                 .toList();
         return new Inbox(InboxSection.of(CONFIRM, toConfirm, expanded),
                 InboxSection.of(UPCOMING, upcoming, expanded),
                 InboxSection.of(EXPIRED, expired, expanded));
+    }
+
+    /** 알림 탭의 항목은 모두 알림이 켜진 폴더에 있다. */
+    private static String folderName(Screenshot screenshot) {
+        return screenshot.getCategory().getName();
     }
 
     private static LocalDate aiDate(AnalysisResult result) {
@@ -82,7 +87,7 @@ public class InboxService {
         if (!screenshot.isAlertTarget(today)) {
             throw new NotUsableException();
         }
-        return ScreenshotName.of(screenshot);
+        return folderName(screenshot) + " · " + screenshot.getExpiryDate().format(FULL) + " 만료";
     }
 
     @Transactional

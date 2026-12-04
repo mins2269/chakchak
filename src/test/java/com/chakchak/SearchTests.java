@@ -1,6 +1,7 @@
 package com.chakchak;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -21,6 +22,7 @@ import com.chakchak.dto.TextPart;
 import com.chakchak.repository.CategoryRepository;
 import com.chakchak.repository.UserRepository;
 import com.chakchak.security.LoginUser;
+import com.chakchak.service.CategoryNotFoundException;
 import com.chakchak.service.DeleteService;
 import com.chakchak.service.SearchService;
 import com.chakchak.service.UserService;
@@ -118,7 +120,7 @@ class SearchTests extends IntegrationTest {
         deleteService.delete(me.getId(), deleted.getId());
         entityManager.flush();
 
-        SearchResult result = searchService.search(me.getId(), "쿠폰");
+        SearchResult result = search(me, "쿠폰");
 
         assertThat(result.items()).extracting(SearchItem::id)
                 .containsExactly(organized.getId(), analyzing.getId(), later.getId(), unorganized.getId());
@@ -132,7 +134,7 @@ class SearchTests extends IntegrationTest {
         ReflectionTestUtils.setField(userRepository.findById(me.getId()).orElseThrow(), "aiAgreedAt", null);
         entityManager.flush();
 
-        SearchResult result = searchService.search(me.getId(), "문구");
+        SearchResult result = search(me, "문구");
 
         assertThat(result.textExcluded()).isTrue();
         assertThat(result.items()).extracting(SearchItem::id).containsExactly(memo.getId()).doesNotContain(text.getId());
@@ -148,28 +150,103 @@ class SearchTests extends IntegrationTest {
             screenshot(me, "memo", null, null, "반복 " + i);
         }
 
-        assertThat(searchService.search(me.getId(), "").searched()).isFalse();
-        assertThat(searchService.search(me.getId(), " 반 ").searched()).isFalse();
-        SearchResult result = searchService.search(me.getId(), "반복");
+        assertThat(search(me, "").searched()).isFalse();
+        assertThat(search(me, " 반 ").searched()).isFalse();
+        SearchResult result = search(me, "반복");
         assertThat(result.items()).hasSize(50);
         assertThat(result.tooMany()).isTrue();
-        assertThat(searchService.search(me.getId(), "반복 50").tooMany()).isFalse();
+        assertThat(search(me, "반복 50").tooMany()).isFalse();
     }
 
     @Test
-    void 일치한_글자를_굵게_하고_앞뒤_20자를_보여준다() throws Exception {
+    void 일치한_글자를_굵게_하고_앞뒤_20자를_보여주며_제목은_보여주지_않는다() throws Exception {
         String text = "가".repeat(30) + "치킨" + "나".repeat(30);
-        screenshot(me, "extractedText", "<b>오늘</b> 점심", text, null);
+        Screenshot screenshot = screenshot(me, "extractedText", "숨은 제목", text, "<b>메모</b>");
 
-        SearchItem item = searchService.search(me.getId(), "치킨 오늘").items().getFirst();
+        SearchItem item = search(me, "치킨").items().getFirst();
 
         assertThat(item.snippet()).containsExactly(new TextPart("…", false), new TextPart("가".repeat(20), false),
                 new TextPart("치킨", true), new TextPart("나".repeat(20), false), new TextPart("…", false));
-        assertThat(item.title()).contains(new TextPart("오늘", true));
-        mockMvc.perform(post("/search/results").with(user(me)).with(csrf()).param("q", "치킨 오늘"))
+        assertThat(item.tags()).isEmpty();
+        results(me, "치킨", null)
                 .andExpect(content().string(containsString("<b>치킨</b>")))
-                .andExpect(content().string(containsString("&lt;b&gt;<b>오늘</b>&lt;/b&gt; 점심")))
-                .andExpect(content().string(containsString("?from=search")));
+                .andExpect(content().string(containsString("<strong>미정리</strong>")))
+                .andExpect(content().string(containsString(">11/02</span>")))
+                .andExpect(content().string(containsString("?from=search")))
+                .andExpect(content().string(not(containsString("숨은 제목"))));
+        // 제목은 계속 찾는다.
+        assertThat(ids(me, "숨은")).containsExactly(screenshot.getId());
+        results(me, "메모", null).andExpect(content().string(containsString("&lt;b&gt;<b>메모</b>&lt;/b&gt;")));
+    }
+
+    @Test
+    void 메모나_글자에_없으면_태그를_샵을_붙여_보여주고_검색어의_샵은_무시한다() {
+        Screenshot screenshot = screenshot(me, "tag", "쿠폰 제목", null, null);
+        tag(screenshot, "#할인");
+        tag(screenshot, "여행");
+
+        SearchItem item = search(me, "#여행").items().getFirst();
+
+        assertThat(item.snippet()).isEmpty();
+        assertThat(item.tags()).containsExactly(new TextPart("#할인 #", false), new TextPart("여행", true));
+        assertThat(ids(me, "#할인")).containsExactly(screenshot.getId());
+        assertThat(search(me, "#할").searched()).isFalse();
+        assertThat(search(me, "# #").searched()).isFalse();
+    }
+
+    @Test
+    void 폴더_이름으로_찾고_폴더_칩은_그_안에서만_찾는다() {
+        Category coupon = coupon(me);
+        Category study = categoryRepository.findAllByUserIdOrderById(me.getId()).get(2);
+        Screenshot first = screenshot(me, "none", null, null, null);
+        first.organize(coupon);
+        Screenshot second = screenshot(me, "memo", null, null, "시험 범위");
+        second.organize(coupon);
+        Screenshot studied = screenshot(me, "memo", null, null, "시험 일정");
+        studied.organize(study);
+        Screenshot loose = screenshot(me, "memo", null, null, "시험");
+        Screenshot theirs = screenshot(other, "none", null, null, null);
+        theirs.organize(coupon(other));
+        entityManager.flush();
+
+        assertThat(ids(me, "쿠폰")).containsExactly(second.getId(), first.getId());
+        assertThat(ids(me, "쿠폰 시험")).containsExactly(second.getId());
+        assertThat(ids(me, "시험")).containsExactly(loose.getId(), studied.getId(), second.getId());
+        assertThat(searchService.search(me.getId(), "시험", study.getId()).items())
+                .extracting(SearchItem::id).containsExactly(studied.getId());
+        // 검색어가 없거나 짧아도 폴더만 고르면 그 폴더를 보여준다.
+        for (String query : new String[] {"", "시"}) {
+            SearchResult browsed = searchService.search(me.getId(), query, coupon.getId());
+            assertThat(browsed.searched()).isTrue();
+            assertThat(browsed.items()).extracting(SearchItem::id).containsExactly(second.getId(), first.getId());
+        }
+        assertThatThrownBy(() -> searchService.search(me.getId(), "", coupon(other).getId()))
+                .isInstanceOf(CategoryNotFoundException.class);
+        assertThatThrownBy(() -> searchService.search(me.getId(), "시험", -1L))
+                .isInstanceOf(CategoryNotFoundException.class);
+    }
+
+    @Test
+    void 폴더_안에서도_50개까지이고_미동의면_추출_글자를_뺀다() throws Exception {
+        Category coupon = coupon(me);
+        for (int i = 0; i < 51; i++) {
+            screenshot(me, "many", null, "숨은 글자", null).organize(coupon);
+        }
+        ReflectionTestUtils.setField(userRepository.findById(me.getId()).orElseThrow(), "aiAgreedAt", null);
+        entityManager.flush();
+
+        SearchResult browsed = searchService.search(me.getId(), "", coupon.getId());
+        assertThat(browsed.items()).hasSize(50);
+        assertThat(browsed.tooMany()).isTrue();
+        assertThat(browsed.textExcluded()).isFalse();
+        SearchResult searched = searchService.search(me.getId(), "숨은", coupon.getId());
+        assertThat(searched.items()).isEmpty();
+        assertThat(searched.textExcluded()).isTrue();
+        results(me, "숨은", coupon.getId())
+                .andExpect(content().string(containsString("찾는 스크린샷이 없어요.")))
+                .andExpect(content().string(containsString("AI 모드로 정리한 사진은 사진 속 글자도 찾아져요.")));
+        results(me, "", coupon.getId())
+                .andExpect(content().string(not(containsString("AI 모드로 정리한 사진"))));
     }
 
     @Test
@@ -178,10 +255,13 @@ class SearchTests extends IntegrationTest {
         mockMvc.perform(get("/search")).andExpect(redirectedUrl("/login"));
         mockMvc.perform(post("/search/results").with(user(me)).param("q", "쿠폰")).andExpect(status().isForbidden());
         mockMvc.perform(get("/search").with(user(me))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("제목, 사진 속 글자, 태그, 메모에서 찾아요.")))
+                .andExpect(content().string(containsString("폴더, 태그, 메모로 찾아요.")))
                 .andExpect(content().string(containsString("무엇을 찾으세요? 예: 치킨 쿠폰")))
                 .andExpect(content().string(containsString("class=\"top-fill\"")))
-                .andExpect(content().string(containsString("class=\"tabbar\"")));
+                .andExpect(content().string(containsString("class=\"tabbar\"")))
+                .andExpect(content().string(containsString(">전체</span>")))
+                .andExpect(content().string(containsString(">맛집·장소</span>")))
+                .andExpect(content().string(not(containsString("AI 모드로 정리한 사진"))));
         mockMvc.perform(get("/").with(user(me)))
                 .andExpect(content().string(containsString("class=\"search-entry\" href=\"/search\"")));
 
@@ -205,9 +285,23 @@ class SearchTests extends IntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    private org.springframework.test.web.servlet.ResultActions results(LoginUser owner, String query, Long folder)
+            throws Exception {
+        entityManager.flush();
+        var request = post("/search/results").with(user(owner)).with(csrf()).param("q", query);
+        if (folder != null) {
+            request.param("folder", folder.toString());
+        }
+        return mockMvc.perform(request);
+    }
+
+    private SearchResult search(LoginUser owner, String query) {
+        return searchService.search(owner.getId(), query, null);
+    }
+
     private List<Long> ids(LoginUser owner, String query) {
         entityManager.flush();
-        return searchService.search(owner.getId(), query).items().stream().map(SearchItem::id).toList();
+        return searchService.search(owner.getId(), query, null).items().stream().map(SearchItem::id).toList();
     }
 
     /** 올린 순서대로 촬영일이 하루씩 늦다. */

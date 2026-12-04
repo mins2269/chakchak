@@ -92,9 +92,12 @@ class ExpiryNotificationTests extends IntegrationTest {
             assertThat(record.getSentAt()).isEqualTo(NOW);
         });
         verify(pushSender, times(2)).send(any(), anyString());
-        verify(pushSender).send(any(), argThat(payload -> payload.contains("만료까지 3일 남았어요")
+        // 제목 대신 폴더 이름과 만료일(월/일)
+        verify(pushSender).send(any(), argThat(payload -> payload.contains(
+                "\"body\":\"쿠폰 만료 3일 전이에요 (" + monthDay(TODAY.plusDays(3)) + ")\"")
                 && payload.contains("/archive/screenshots/" + onDay.getId())));
-        verify(pushSender).send(any(), argThat(payload -> payload.contains("오늘 만료돼요")));
+        verify(pushSender).send(any(), argThat(payload -> payload.contains(
+                "쿠폰 오늘 만료돼요 (" + monthDay(TODAY) + ")")));
     }
 
     @Test
@@ -226,5 +229,9 @@ class ExpiryNotificationTests extends IntegrationTest {
     private Category category(String name) {
         return categoryRepository.findAllByUserIdOrderById(me.getId()).stream()
                 .filter(category -> category.getName().equals(name)).findFirst().orElseThrow();
+    }
+
+    private static String monthDay(java.time.LocalDate date) {
+        return date.format(java.time.format.DateTimeFormatter.ofPattern("MM/dd"));
     }
 }

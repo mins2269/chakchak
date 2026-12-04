@@ -115,6 +115,32 @@ class InboxTests extends IntegrationTest {
     }
 
     @Test
+    void 제목_대신_폴더_이름과_작은_사진을_보여준다() throws Exception {
+        Screenshot unconfirmed = organized(me, "쿠폰");
+        unconfirmed.rename("숨은 제목 하나");
+        Screenshot upcoming = confirmed(today.plusDays(3));
+        upcoming.rename("숨은 제목 둘");
+        Screenshot expired = confirmed(today.minusDays(3));
+
+        Inbox inbox = inboxService.open(me.getId(), Set.of(), today);
+
+        assertThat(inbox.toConfirm().items()).extracting(ConfirmItem::name)
+                .containsExactly("쿠폰 · 촬영일 " + unconfirmed.getTakenOn());
+        assertThat(inbox.upcoming().items()).extracting(AlertItem::name).containsExactly("쿠폰");
+        assertThat(inbox.expired().items()).extracting(AlertItem::name).containsExactly("쿠폰");
+        String full = today.plusDays(3).format(java.time.format.DateTimeFormatter.ofPattern("yyyy.MM.dd"));
+        assertThat(inboxService.usableName(me.getId(), upcoming.getId(), today)).isEqualTo("쿠폰 · " + full + " 만료");
+        String html = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .get("/notifications").with(org.springframework.security.test.web.servlet.request
+                                .SecurityMockMvcRequestPostProcessors.user(me)))
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(html).doesNotContain("숨은 제목");
+        for (Screenshot screenshot : List.of(unconfirmed, upcoming, expired)) {
+            assertThat(html).contains("class=\"thumb\" src=\"/screenshots/" + screenshot.getId() + "/image\"");
+        }
+    }
+
+    @Test
     void 구역에_3개_이하면_전체_보기가_없다() throws Exception {
         for (int days = 1; days <= 3; days++) {
             confirmed(today.plusDays(days));

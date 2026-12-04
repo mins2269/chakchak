@@ -5,28 +5,28 @@
 </head>
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page has-tabbar">
+<main class="page has-tabbar detail">
     <a id="search-back" class="back topbar" th:if="${fromSearch}" th:href="@{/search} + '#return'">‹ 검색</a>
     <th:block th:unless="${fromSearch}">
         <a class="back topbar" th:if="${screenshot.categoryId}" th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}">‹ 폴더로</a>
         <a class="back topbar" th:if="${screenshot.later}" th:href="@{/archive/later}">‹ 폴더로</a>
         <a class="back topbar" th:if="${screenshot.categoryId == null and !screenshot.later}" th:href="@{/archive}">‹ 보관함</a>
     </th:block>
-    <h1 class="title" th:text="|촬영일 ${screenshot.takenOn}|"></h1>
+    <h1 class="sr-only">스크린샷</h1>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
-    <img class="photo" th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷">
+    <img class="detail-photo" th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷">
+    <p class="detail-date" th:text="|촬영일 ${screenshot.takenOn}|"></p>
     <p class="box" th:if="${screenshot.used}">사용 완료한 항목이에요. 알림은 보내지 않아요.</p>
-    <div class="box" th:if="${screenshot.categoryName != null or screenshot.later or !#lists.isEmpty(screenshot.tags) or screenshot.memo != null}">
-        <p th:if="${screenshot.categoryName}" th:text="|폴더: ${screenshot.categoryName}|"></p>
-        <p th:if="${screenshot.later}">'나중에' 폴더</p>
-        <p th:if="${!#lists.isEmpty(screenshot.tags)}" th:text="|태그: ${#strings.listJoin(screenshot.tags, ', ')}|"></p>
+    <div class="box detail-info">
+        <p th:text="|폴더: ${screenshot.categoryName ?: (screenshot.later ? '나중에' : '미정리')}|"></p>
+        <p class="tag-list">태그: <span class="tag" th:each="tag : ${screenshot.tags}" th:text="|#${tag}|"></span><th:block th:if="${#lists.isEmpty(screenshot.tags)}">없음</th:block></p>
         <p class="pre" th:if="${screenshot.memo}" th:text="|메모: ${screenshot.memo}|"></p>
+        <th:block th:if="${screenshot.expiry != null}">
+            <button th:replace="~{fragments/layout :: expiryRow(${screenshot.expiry}, ${screenshot.name}, true)}"></button>
+        </th:block>
     </div>
-    <th:block th:if="${screenshot.expiry != null}">
-        <button th:replace="~{fragments/layout :: expiryRow(${screenshot.expiry}, ${screenshot.name}, true)}"></button>
-    </th:block>
-    <a class="btn btn-danger" th:href="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}">삭제</a>
+    <a class="detail-delete" th:href="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}">삭제</a>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
 <th:block th:if="${screenshot.expiry != null}">

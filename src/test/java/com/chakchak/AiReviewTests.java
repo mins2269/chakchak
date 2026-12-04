@@ -101,7 +101,6 @@ class AiReviewTests extends IntegrationTest {
         assertThat(session.pendingCount()).isEqualTo(1);
         ReviewItem item = session.items().getFirst();
         assertThat(item.categoryId()).isEqualTo(category(me, "쿠폰").getId());
-        assertThat(item.title()).isEqualTo("카페 쿠폰");
         assertThat(item.tags()).isEqualTo("카페, 할인");
         assertThat(item.memo()).isEmpty();
         assertThat(item.expiryDate()).isEqualTo(LocalDate.of(2026, 12, 31));
@@ -110,7 +109,10 @@ class AiReviewTests extends IntegrationTest {
 
         mockMvc.perform(get("/ai/review").with(user(me)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("카페 쿠폰")))
+                // 제목은 화면에 없다.
+                .andExpect(content().string(not(containsString("카페 쿠폰"))))
+                .andExpect(content().string(not(containsString("name=\"title-"))))
+                .andExpect(content().string(containsString(">#카페</span>")))
                 .andExpect(content().string(containsString("/screenshots/" + reviewing.getId() + "/image")))
                 .andExpect(content().string(containsString("유효기간 2026-12-31 까지")))
                 .andExpect(content().string(containsString("2026-12-31")))
@@ -146,7 +148,7 @@ class AiReviewTests extends IntegrationTest {
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
         ApplySummary summary = reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE,
-                item.categoryId(), item.title(), item.tags(), "내가 쓴 메모")));
+                item.categoryId(), item.tags(), "내가 쓴 메모")));
 
         assertThat(summary).isEqualTo(new ApplySummary(1, 0, 0));
         assertThat(screenshot.getStatus()).isEqualTo(ScreenshotStatus.ORGANIZED);
@@ -170,10 +172,10 @@ class AiReviewTests extends IntegrationTest {
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
         reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE,
-                category(me, "공부").getId(), "  내가 고친 제목  ", "공부, 시험 ,공부", " 메모 ")));
+                category(me, "공부").getId(), "공부, 시험 ,공부", " 메모 ")));
 
         assertThat(screenshot.getCategory().getName()).isEqualTo("공부");
-        assertThat(screenshot.getTitle()).isEqualTo("내가 고친 제목");
+        assertThat(screenshot.getTitle()).isEqualTo("AI 제목");
         assertThat(screenshot.getTags()).extracting(Tag::getName).containsExactlyInAnyOrder("공부", "시험");
         assertThat(screenshot.getMemo()).isEqualTo("메모");
     }
@@ -185,8 +187,8 @@ class AiReviewTests extends IntegrationTest {
         List<ReviewItem> items = reviewService.open(me.getId()).items();
 
         assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(
-                decision(items.get(0), DraftAction.ORGANIZE, null, "제목", "", ""),
-                decision(items.get(1), DraftAction.ORGANIZE, items.get(1).categoryId(), "제목", "", ""))))
+                decision(items.get(0), DraftAction.ORGANIZE, null, "", ""),
+                decision(items.get(1), DraftAction.ORGANIZE, items.get(1).categoryId(), "", ""))))
                 .isInstanceOf(CategoryRequiredException.class);
 
         assertThat(unknown.getStatus()).isEqualTo(ScreenshotStatus.REVIEW_PENDING);
@@ -203,7 +205,7 @@ class AiReviewTests extends IntegrationTest {
 
         // AI 태그는 고치지 않았고, 메모만 적었다.
         ApplySummary summary = reviewService.apply(me.getId(), List.of(
-                decision(item, DraftAction.LATER, null, "AI 제목", "카페, 할인", "나중에 볼 메모")));
+                decision(item, DraftAction.LATER, null, "카페, 할인", "나중에 볼 메모")));
 
         assertThat(summary).isEqualTo(new ApplySummary(0, 1, 0));
         assertThat(screenshot.getStatus()).isEqualTo(ScreenshotStatus.UNORGANIZED);
@@ -223,7 +225,6 @@ class AiReviewTests extends IntegrationTest {
         assertThat(screenshot.isLater()).isFalse();
         ReviewItem again = reviewService.open(me.getId()).items().getFirst();
         assertThat(again.memo()).isEqualTo("나중에 볼 메모");
-        assertThat(again.title()).isEqualTo("AI 제목");
     }
 
     @Test
@@ -231,7 +232,7 @@ class AiReviewTests extends IntegrationTest {
         Screenshot screenshot = reviewable(me, null, "제목", "카페", null, null);
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
-        reviewService.apply(me.getId(), List.of(decision(item, DraftAction.LATER, null, "제목", "카페, 내가 추가", "")));
+        reviewService.apply(me.getId(), List.of(decision(item, DraftAction.LATER, null, "카페, 내가 추가", "")));
 
         assertThat(screenshot.getTags()).extracting(Tag::getName).containsExactlyInAnyOrder("카페", "내가 추가");
         assertThat(screenshot.getMemo()).isNull();
@@ -244,7 +245,7 @@ class AiReviewTests extends IntegrationTest {
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
         ApplySummary summary = reviewService.apply(me.getId(),
-                List.of(decision(item, DraftAction.DELETE, null, "", "", "")));
+                List.of(decision(item, DraftAction.DELETE, null, "", "")));
         entityManager.flush();
         entityManager.clear();
 
@@ -261,7 +262,7 @@ class AiReviewTests extends IntegrationTest {
                 .when(screenshotRepository).delete(any(Screenshot.class));
 
         assertThatThrownBy(() -> reviewService.apply(me.getId(),
-                List.of(decision(item, DraftAction.DELETE, null, "", "", ""))))
+                List.of(decision(item, DraftAction.DELETE, null, "", ""))))
                 .isInstanceOf(DataAccessResourceFailureException.class);
 
         assertThat(screenshot.getStatus()).isEqualTo(ScreenshotStatus.REVIEW_PENDING);
@@ -275,9 +276,9 @@ class AiReviewTests extends IntegrationTest {
         List<ReviewItem> items = reviewService.open(me.getId()).items();
 
         ApplySummary summary = reviewService.apply(me.getId(), List.of(
-                decision(items.get(0), DraftAction.ORGANIZE, items.get(0).categoryId(), "정리할 것", "", ""),
-                decision(items.get(1), DraftAction.LATER, null, "", "", ""),
-                decision(items.get(2), DraftAction.DELETE, null, "", "", "")));
+                decision(items.get(0), DraftAction.ORGANIZE, items.get(0).categoryId(), "", ""),
+                decision(items.get(1), DraftAction.LATER, null, "", ""),
+                decision(items.get(2), DraftAction.DELETE, null, "", "")));
 
         assertThat(summary).isEqualTo(new ApplySummary(1, 1, 1));
         assertThat(reviewService.open(me.getId()).items()).isEmpty();
@@ -288,7 +289,7 @@ class AiReviewTests extends IntegrationTest {
         Screenshot screenshot = reviewable(me, "쿠폰", "제목", null, null, null);
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
         List<ReviewDecision> decisions = List.of(
-                decision(item, DraftAction.ORGANIZE, item.categoryId(), "제목", "", ""));
+                decision(item, DraftAction.ORGANIZE, item.categoryId(), "", ""));
         reviewService.apply(me.getId(), decisions);
 
         assertThatThrownBy(() -> reviewService.apply(me.getId(), decisions)).isInstanceOf(ResultChangedException.class);
@@ -304,7 +305,7 @@ class AiReviewTests extends IntegrationTest {
                 .suggest(null, "새 제목", null, null, null, BASE.plusSeconds(60));
 
         assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(
-                decision(item, DraftAction.ORGANIZE, item.categoryId(), "제목", "", ""))))
+                decision(item, DraftAction.ORGANIZE, item.categoryId(), "", ""))))
                 .isInstanceOf(ResultChangedException.class);
         assertThat(screenshot.getStatus()).isEqualTo(ScreenshotStatus.REVIEW_PENDING);
     }
@@ -319,11 +320,11 @@ class AiReviewTests extends IntegrationTest {
         long theirVersion = analysisResultRepository.findById(theirs.getId()).orElseThrow().versionToken();
 
         for (ReviewDecision foreign : List.of(
-                new ReviewDecision(theirs.getId(), theirVersion, DraftAction.DELETE, null, "", "", "", null, null),
-                new ReviewDecision(-1L, 1, DraftAction.DELETE, null, "", "", "", null, null),
-                new ReviewDecision(analyzing.getId(), 1, DraftAction.DELETE, null, "", "", "", null, null))) {
+                new ReviewDecision(theirs.getId(), theirVersion, DraftAction.DELETE, null, "", "", null, null),
+                new ReviewDecision(-1L, 1, DraftAction.DELETE, null, "", "", null, null),
+                new ReviewDecision(analyzing.getId(), 1, DraftAction.DELETE, null, "", "", null, null))) {
             assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(
-                    decision(item, DraftAction.ORGANIZE, item.categoryId(), "제목", "", ""), foreign)))
+                    decision(item, DraftAction.ORGANIZE, item.categoryId(), "", ""), foreign)))
                     .isInstanceOf(ResultChangedException.class);
         }
 
@@ -338,7 +339,7 @@ class AiReviewTests extends IntegrationTest {
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
         assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(
-                decision(item, DraftAction.ORGANIZE, category(other, "쿠폰").getId(), "제목", "", ""))))
+                decision(item, DraftAction.ORGANIZE, category(other, "쿠폰").getId(), "", ""))))
                 .isInstanceOf(com.chakchak.service.CategoryNotFoundException.class);
         assertThat(screenshot.getStatus()).isEqualTo(ScreenshotStatus.REVIEW_PENDING);
     }
@@ -347,10 +348,10 @@ class AiReviewTests extends IntegrationTest {
     void 빈_요청과_스무_장을_넘는_요청과_중복은_거절한다() {
         Screenshot screenshot = reviewable(me, "쿠폰", "제목", null, null, null);
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
-        ReviewDecision one = decision(item, DraftAction.ORGANIZE, item.categoryId(), "제목", "", "");
+        ReviewDecision one = decision(item, DraftAction.ORGANIZE, item.categoryId(), "", "");
         List<ReviewDecision> tooMany = new ArrayList<>();
         for (long i = 1; i <= 21; i++) {
-            tooMany.add(new ReviewDecision(i, 1, DraftAction.DELETE, null, "", "", "", null, null));
+            tooMany.add(new ReviewDecision(i, 1, DraftAction.DELETE, null, "", "", null, null));
         }
 
         assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of())).isInstanceOf(ResultChangedException.class);
@@ -361,23 +362,17 @@ class AiReviewTests extends IntegrationTest {
     }
 
     @Test
-    void 규칙에_어긋난_태그_메모_제목은_거절하고_아무것도_바꾸지_않는다() {
+    void 규칙에_어긋난_태그와_메모는_거절하고_아무것도_바꾸지_않는다() {
         Screenshot screenshot = reviewable(me, "쿠폰", "제목", null, null, null);
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
         Long category = item.categoryId();
 
-        assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, category,
-                "제목", "a,b,c,d,e,f,g,h", ""))))
+        assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, category, "a,b,c,d,e,f,g,h", ""))))
                 .isInstanceOf(InvalidDraftException.class).hasMessageContaining("7개");
-        assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, category,
-                "제목", "가".repeat(16), ""))))
+        assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, category, "가".repeat(16), ""))))
                 .isInstanceOf(InvalidDraftException.class).hasMessageContaining("15자");
-        assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, category,
-                "제목", "", "가".repeat(1001)))))
+        assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, category, "", "가".repeat(1001)))))
                 .isInstanceOf(InvalidDraftException.class).hasMessageContaining("1000자");
-        assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, category,
-                "가".repeat(201), "", ""))))
-                .isInstanceOf(InvalidDraftException.class).hasMessageContaining("200자");
 
         assertThat(screenshot.getStatus()).isEqualTo(ScreenshotStatus.REVIEW_PENDING);
         assertThat(screenshot.getTitle()).isNull();
@@ -399,11 +394,8 @@ class AiReviewTests extends IntegrationTest {
         assertThat(item.tags()).isEqualTo("내 태그");
         assertThat(item.memo()).isEqualTo("내 메모");
         assertThat(item.action()).isEqualTo(DraftAction.ORGANIZE);
-        // 직접 적지 않은 제목은 AI 제안으로 채운다.
-        assertThat(item.title()).isEqualTo("AI 제목");
 
-        reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, item.categoryId(),
-                item.title(), item.tags(), item.memo())));
+        reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, item.categoryId(), item.tags(), item.memo())));
         entityManager.flush();
         entityManager.clear();
 
@@ -428,13 +420,13 @@ class AiReviewTests extends IntegrationTest {
         Screenshot screenshot = reviewable(me, "쿠폰", "카페 쿠폰", "카페", null, null);
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
-        mockMvc.perform(apply(me, item, "ORGANIZE", item.categoryId(), "카페 쿠폰", "카페", "메모"))
+        mockMvc.perform(apply(me, item, "ORGANIZE", item.categoryId(), "카페", "메모"))
                 .andExpect(redirectedUrl("/"))
                 .andExpect(flash().attribute("message", "정리 1장, 나중에 0장, 삭제 0장을 적용했습니다."));
         assertThat(screenshot.getStatus()).isEqualTo(ScreenshotStatus.ORGANIZED);
 
         // 같은 화면을 다시 보내면 안내하고 확인 화면으로 돌아간다.
-        mockMvc.perform(apply(me, item, "ORGANIZE", item.categoryId(), "카페 쿠폰", "카페", "메모"))
+        mockMvc.perform(apply(me, item, "ORGANIZE", item.categoryId(), "카페", "메모"))
                 .andExpect(redirectedUrl("/ai/review"))
                 .andExpect(flash().attributeExists("error"));
     }
@@ -444,7 +436,7 @@ class AiReviewTests extends IntegrationTest {
         reviewable(me, "쿠폰", "제목", null, null, null);
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
-        mockMvc.perform(apply(me, item, "DELETE", null, "", "", ""))
+        mockMvc.perform(apply(me, item, "DELETE", null, "", ""))
                 .andExpect(flash().attribute("message",
                         "정리 0장, 나중에 0장, 삭제 1장을 적용했습니다. 사진의 원본은 남아 있어요."));
     }
@@ -454,10 +446,9 @@ class AiReviewTests extends IntegrationTest {
         reviewable(me, null, "AI 제목", null, null, null);
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
-        mockMvc.perform(apply(me, item, "ORGANIZE", null, "내가 고친 제목", "내 태그", "내 메모"))
+        mockMvc.perform(apply(me, item, "ORGANIZE", null, "내 태그", "내 메모"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("폴더를 골라 주세요")))
-                .andExpect(content().string(containsString("value=\"내가 고친 제목\"")))
                 .andExpect(content().string(containsString("value=\"내 태그\"")))
                 .andExpect(content().string(containsString("내 메모")));
     }
@@ -467,7 +458,7 @@ class AiReviewTests extends IntegrationTest {
         reviewable(me, "쿠폰", "제목", null, null, null);
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
-        mockMvc.perform(apply(me, item, "ORGANIZE", item.categoryId(), "제목", "a,b,c,d,e,f,g,h", "메모"))
+        mockMvc.perform(apply(me, item, "ORGANIZE", item.categoryId(), "a,b,c,d,e,f,g,h", "메모"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("태그는 7개까지 입력할 수 있습니다.")))
                 .andExpect(content().string(containsString("value=\"a,b,c,d,e,f,g,h\"")));
@@ -507,8 +498,7 @@ class AiReviewTests extends IntegrationTest {
         List<AnalysisTask> tasks = analysisRequestService.request(me.getId(), List.of(screenshot.getId()), false).tasks();
         processService.process(tasks.getFirst().screenshotId(), tasks.getFirst().requestId());
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
-        reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, item.categoryId(),
-                item.title(), item.tags(), "")));
+        reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, item.categoryId(), item.tags(), "")));
 
         assertThat(screenshot.getStatus()).isEqualTo(ScreenshotStatus.ORGANIZED);
         assertThat(screenshot.getTitle()).isEqualTo("카페 할인 쿠폰");
@@ -529,11 +519,10 @@ class AiReviewTests extends IntegrationTest {
     }
 
     private MockHttpServletRequestBuilder apply(LoginUser loginUser, ReviewItem item, String action, Long categoryId,
-                                                String title, String tags, String memo) {
+                                                String tags, String memo) {
         MockHttpServletRequestBuilder builder = post("/ai/review/apply")
                 .param("item", item.id() + "_" + item.version())
                 .param("action-" + item.id(), action)
-                .param("title-" + item.id(), title)
                 .param("tags-" + item.id(), tags)
                 .param("memo-" + item.id(), memo)
                 .with(user(loginUser)).with(csrf());
@@ -543,9 +532,30 @@ class AiReviewTests extends IntegrationTest {
         return builder;
     }
 
-    private ReviewDecision decision(ReviewItem item, DraftAction action, Long categoryId, String title, String tags,
-                                    String memo) {
-        return new ReviewDecision(item.id(), item.version(), action, categoryId, title, tags, memo, null, null);
+    @Test
+    void 제목은_AI_제안을_서버가_저장하고_보낸_값은_무시한다() throws Exception {
+        Screenshot screenshot = reviewable(me, "쿠폰", "AI 제목", null, null, null);
+        ReviewItem item = reviewService.open(me.getId()).items().getFirst();
+
+        mockMvc.perform(apply(me, item, "ORGANIZE", item.categoryId(), "", "").param("title-" + item.id(), "보낸 제목"))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(screenshot.getTitle()).isEqualTo("AI 제목");
+    }
+
+    @Test
+    void AI가_제목을_제안하지_않으면_있던_제목을_둔다() {
+        Screenshot screenshot = reviewable(me, "쿠폰", null, null, null, null);
+        screenshot.rename("예전 제목");
+        ReviewItem item = reviewService.open(me.getId()).items().getFirst();
+
+        reviewService.apply(me.getId(), List.of(decision(item, DraftAction.ORGANIZE, item.categoryId(), "", "")));
+
+        assertThat(screenshot.getTitle()).isEqualTo("예전 제목");
+    }
+
+    private ReviewDecision decision(ReviewItem item, DraftAction action, Long categoryId, String tags, String memo) {
+        return new ReviewDecision(item.id(), item.version(), action, categoryId, tags, memo, null, null);
     }
 
     /** 분석을 마쳐 검토 대기가 된 항목 */

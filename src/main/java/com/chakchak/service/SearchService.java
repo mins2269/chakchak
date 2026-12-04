@@ -1,8 +1,7 @@
 package com.chakchak.service;
 
 import com.chakchak.domain.Screenshot;
-import com.chakchak.domain.Tag;
-import com.chakchak.dto.ScreenshotName;
+import com.chakchak.domain.TagNames;
 import com.chakchak.dto.SearchItem;
 import com.chakchak.dto.SearchResult;
 import com.chakchak.dto.TextPart;
@@ -11,6 +10,7 @@ import com.chakchak.repository.ScreenshotSearch;
 import com.chakchak.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -28,37 +28,45 @@ public class SearchService {
 
     private final ScreenshotRepository screenshotRepository;
     private final UserRepository userRepository;
+    private final CategoryService categoryService;
 
-    public SearchResult search(Long userId, String input) {
+    /**
+     * @param input    검색어. 짧으면 쓰지 않는다.
+     * @param folderId 고른 폴더. null이면 전체. 검색어 없이 폴더만 고르면 그 폴더의 것을 보여준다.
+     * @throws CategoryNotFoundException 없는 폴더거나 다른 사용자의 폴더다.
+     */
+    public SearchResult search(Long userId, String input, Long folderId) {
         SearchQuery query = SearchQuery.of(input);
-        if (query.isEmpty()) {
+        if (folderId != null) {
+            categoryService.getOwned(userId, folderId);
+        } else if (query.isEmpty()) {
             return SearchResult.notSearched();
         }
         boolean agreed = userRepository.findById(userId).orElseThrow().hasAgreedToAi();
         // 더 있는지 알기 위해 한 건을 더 읽는다.
         List<Screenshot> found = screenshotRepository.findBy(
-                ScreenshotSearch.matching(userId, query.terms(), agreed),
+                ScreenshotSearch.matching(userId, folderId, query.terms(), agreed),
                 fluent -> fluent.sortBy(NEWEST).limit(MAX_RESULTS + 1).all());
         List<SearchItem> items = found.stream()
                 .limit(MAX_RESULTS)
                 .map(screenshot -> toItem(screenshot, query, agreed))
                 .toList();
-        return new SearchResult(true, items, found.size() > MAX_RESULTS, !agreed);
+        return new SearchResult(true, items, found.size() > MAX_RESULTS, !agreed && !query.isEmpty());
     }
 
     private SearchItem toItem(Screenshot screenshot, SearchQuery query, boolean agreed) {
-        String name = ScreenshotName.of(screenshot);
-        String title = screenshot.getTitle() == null ? "" : screenshot.getTitle();
-        List<String> candidates = new ArrayList<>();
+        List<String> texts = new ArrayList<>();
         if (agreed) {
-            candidates.add(screenshot.getExtractedText());
+            texts.add(screenshot.getExtractedText());
         }
-        candidates.add(screenshot.getMemo());
-        screenshot.getTags().stream().map(Tag::getName).forEach(candidates::add);
-        return new SearchItem(screenshot.getId(),
-                // 제목이 없어 대신 보여주는 촬영일은 찾은 대상이 아니다.
-                title.isEmpty() ? List.of(new TextPart(name, false)) : query.highlight(title),
-                folderName(screenshot), query.snippet(title, candidates), screenshot.getTakenOn());
+        texts.add(screenshot.getMemo());
+        List<TextPart> snippet = query.snippet(texts);
+        String tags = screenshot.getTags().stream()
+                .flatMap(tag -> TagNames.split(tag.getName()).stream())
+                .map(name -> "#" + name)
+                .collect(Collectors.joining(" "));
+        return new SearchItem(screenshot.getId(), folderName(screenshot), screenshot.getTakenOn(), snippet,
+                snippet.isEmpty() ? query.highlight(tags) : List.of());
     }
 
     private static String folderName(Screenshot screenshot) {

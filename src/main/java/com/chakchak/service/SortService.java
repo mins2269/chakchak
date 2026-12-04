@@ -135,7 +135,8 @@ public class SortService {
     }
 
     private SortItem toItem(Screenshot screenshot, Draft draft, AnalysisResult suggestion) {
-        String name = ScreenshotName.of(screenshot);
+        // 폴더는 화면에서 고르는 중이라 창을 열 때 붙인다. (expiry.js)
+        String name = ScreenshotName.takenOn(screenshot);
         if (draft == null) {
             // 이미 적어 둔 태그와 메모를 채워, 다시 정리할 때 사라지지 않게 한다.
             return new SortItem(screenshot.getId(), screenshot.getTakenOn(), false, null,

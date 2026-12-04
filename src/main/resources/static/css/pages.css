@@ -162,6 +162,9 @@ button.note-row.filled { color: var(--text); }
 .note-preview { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .note-preview::before { content: '+ '; }
 .filled .note-preview::before { content: none; }
+.filled .note-preview { display: flex; align-items: center; gap: 6px; }
+.note-preview .tag { flex-shrink: 0; }
+.note-memo { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .item .notice { color: var(--danger); font-weight: 700; font-size: 13px; }
 .item .notice:empty { display: none; }
 /* 임시 저장 알림: 하단 안전 영역 위에 알림 자리를 늘 비워 두고 그 안에 잠깐 띄운다.
@@ -212,7 +215,7 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .review-values p { display: flex; gap: 6px; }
 .review-values .label { width: 28px; flex-shrink: 0; color: var(--sub); }
 .head-category { font-weight: 700; color: var(--blue); }
-.head-tags { font-weight: 500; min-width: 0; }
+.head-tags { flex: 1; font-weight: 500; }
 .review-meta { font-size: 12px; line-height: 1.5; color: var(--sub); }
 /* 정리, 나중에, 수정, 삭제. 고른 것은 채운다. */
 .review-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -260,10 +263,13 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .toggle[aria-pressed="true"] .toggle-state { color: var(--blue); }
 
 /* ---- 알림 탭 ---- */
-.inbox-confirm { display: block; min-height: var(--touch); padding: 12px 16px; border-radius: 16px; background: var(--blue-soft); color: var(--blue-dark); text-decoration: none; }
+.inbox-confirm { display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 12px 16px; border-radius: 16px; background: var(--blue-soft); color: var(--blue-dark); text-decoration: none; }
 .inbox-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.inbox-item > .row-main { display: flex; flex-direction: column; color: var(--text); text-decoration: none; }
-.inbox-item > .row-main span { font-size: 12px; color: var(--sub); }
+.inbox-item > .row-main { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.inbox .thumb { object-position: center top; border: 1px solid var(--line); }
+.inbox-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.inbox-text span { font-size: 12px; }
+.inbox-item .inbox-text span { color: var(--sub); }
 .inbox-item > .pill { flex-shrink: 0; }
 .inbox-more { justify-content: center; flex-shrink: 0; }
 .inbox .section { scroll-margin-top: var(--top-fill); }
@@ -272,6 +278,8 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .expiry-original img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 
 /* ---- 검색 ---- */
+.search-form { display: flex; flex-direction: column; gap: 10px; }
+.search-folders { min-width: 0; margin: 0; padding: 0; border: 0; }
 .search-bar { display: flex; align-items: center; gap: 4px; }
 .search-bar input {
     flex: 1; min-width: 0; height: var(--touch); padding: 0 16px; -webkit-appearance: none; appearance: none;
@@ -286,7 +294,23 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .search-item:hover { color: var(--text); }
 .search-item .thumb { object-position: center top; border: 1px solid var(--line); }
 .search-item .row-main { display: flex; flex-direction: column; gap: 2px; }
-.search-title { font-size: 15px; font-weight: 500; line-height: 1.4; }
+.search-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.search-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.search-date { flex-shrink: 0; font-size: 12px; color: var(--sub); }
 .search-snippet { font-size: 13px; line-height: 1.5; color: var(--sub); }
-.search-meta { font-size: 12px; color: var(--sub); }
-.search-title b, .search-snippet b { font-weight: 900; color: var(--text); }
+.search-tags { font-size: 12px; line-height: 1.6; color: var(--blue); }
+.search-snippet b { font-weight: 900; color: var(--text); }
+.search-tags b { font-weight: 900; }
+
+/* ---- 상세 ---- */
+/* 사진은 원래 비율로, 화면 폭 안에서 화면 높이의 60%까지. 긴 사진은 폭이 줄어든다. */
+.detail-photo { display: block; align-self: center; width: auto; height: auto; max-width: 100%; max-height: 60vh; max-height: 60dvh; border-radius: 20px; }
+.detail-date { margin-top: -4px; font-size: 12px; text-align: center; color: var(--sub); }
+.detail-info { display: flex; flex-direction: column; gap: 8px; }
+/* 보이는 높이 36px, 누르는 영역 44px */
+.detail-delete {
+    position: relative; display: inline-flex; align-items: center; align-self: flex-end; height: 36px; padding: 0 20px;
+    border-radius: 18px; background: var(--danger-bg); color: var(--danger); font-size: 14px; font-weight: 500; text-decoration: none;
+}
+.detail-delete::after { content: ''; position: absolute; inset: -4px 0; }
+.detail-delete:hover { color: var(--danger); }

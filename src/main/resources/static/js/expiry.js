@@ -32,9 +32,10 @@
         row = button;
         const data = row.dataset;
         const review = row.closest('.review-item');
-        // 최종 확인은 고치고 있는 제목을 보여준다.
-        layer.querySelector('.expiry-name').textContent = review
-            ? review.querySelector('.head-title').textContent : data.name;
+        // 최종 확인과 사용자 모드는 지금 고른 폴더를 촬영일 앞에 붙인다.
+        const folder = row.closest('.review-item, .item')?.querySelector('.review-category:checked, .category:checked');
+        layer.querySelector('.expiry-name').textContent = folder
+            ? `${folder.nextElementSibling.textContent} · ${data.name}` : data.name;
         const evidence = layer.querySelector('.expiry-evidence');
         evidence.hidden = !data.evidence;
         evidence.textContent = data.evidence ? `AI가 읽은 문장: “${data.evidence}”` : '';

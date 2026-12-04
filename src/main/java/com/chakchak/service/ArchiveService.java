@@ -3,7 +3,7 @@ package com.chakchak.service;
 import com.chakchak.domain.AnalysisResult;
 import com.chakchak.domain.Category;
 import com.chakchak.domain.Screenshot;
-import com.chakchak.domain.Tag;
+import com.chakchak.domain.TagNames;
 import com.chakchak.dto.Archive;
 import com.chakchak.dto.ExpiryField;
 import com.chakchak.dto.Folder;
@@ -59,7 +59,7 @@ public class ArchiveService {
                 category == null ? null : category.getId(),
                 category == null ? null : category.getName(),
                 screenshot.isLater(),
-                screenshot.getTags().stream().map(Tag::getName).toList(),
+                screenshot.getTags().stream().flatMap(tag -> TagNames.split(tag.getName()).stream()).toList(),
                 screenshot.getMemo(), ScreenshotName.of(screenshot), expiry,
                 screenshot.getUsedAt() != null);
     }

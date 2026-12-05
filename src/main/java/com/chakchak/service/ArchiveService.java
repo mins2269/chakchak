@@ -12,6 +12,7 @@ import com.chakchak.dto.ScreenshotDetail;
 import com.chakchak.dto.ScreenshotItem;
 import com.chakchak.dto.ScreenshotName;
 import com.chakchak.repository.ScreenshotRepository;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -55,18 +56,23 @@ public class ArchiveService {
             AnalysisResult suggestion = expirySuggestions.find(userId, List.of(screenshotId)).get(screenshotId);
             expiry = ExpiryField.of(screenshot, suggestion, null, null);
         }
+        LocalDate today = LocalDate.now(Screenshot.ZONE);
         return new ScreenshotDetail(screenshot.getId(), screenshot.getTakenOn(),
                 category == null ? null : category.getId(),
                 category == null ? null : category.getName(),
                 screenshot.isLater(),
                 screenshot.getTags().stream().flatMap(tag -> TagNames.split(tag.getName()).stream()).toList(),
                 screenshot.getMemo(), ScreenshotName.of(screenshot), expiry,
-                screenshot.getUsedAt() != null);
+                screenshot.getUsedAt() != null,
+                screenshot.isAlertTarget(today) ? ExpiryWarning.removing(1) : null,
+                screenshot.hasPendingExpiry(today) ? ExpiryWarning.deleting(1) : null);
     }
 
     private List<ScreenshotItem> toItems(List<Screenshot> screenshots) {
+        LocalDate today = LocalDate.now(Screenshot.ZONE);
         return screenshots.stream()
-                .map(screenshot -> new ScreenshotItem(screenshot.getId(), screenshot.getTakenOn()))
+                .map(screenshot -> new ScreenshotItem(screenshot.getId(), screenshot.getTakenOn(),
+                        screenshot.isAlertTarget(today), screenshot.hasPendingExpiry(today)))
                 .toList();
     }
 }

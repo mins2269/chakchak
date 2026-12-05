@@ -15,10 +15,14 @@
         <span id="later-count" th:text="${summary.later}">0</span>장</p>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <a class="row row-chevron row-banner" th:href="@{/archive/later}" th:text="|나중에 (${archive.laterCount}장)|"></a>
-    <h2 class="section">스크린샷</h2>
-    <ul class="stack">
+    <h2 class="section">폴더</h2>
+    <ul class="folder-grid">
         <li th:each="folder : ${archive.folders}">
-            <a class="row row-chevron" th:href="@{/archive/categories/{id}(id=${folder.categoryId})}" th:text="|${folder.name} (${folder.count}장)|"></a>
+            <a class="folder-tile" th:href="@{/archive/categories/{id}(id=${folder.categoryId})}">
+                <span class="folder-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+                <strong class="folder-name" th:text="${folder.name}"></strong>
+                <span class="folder-count" th:text="|${folder.count}장|"></span>
+            </a>
         </li>
     </ul>
 </main>

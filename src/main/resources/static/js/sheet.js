@@ -30,6 +30,8 @@
             .forEach(button => button.addEventListener('click', () => open(button)));
         layer.querySelectorAll('[data-sheet-close]').forEach(element => element.addEventListener('click', () => close(true)));
         layer.addEventListener('sheet-close', () => close(true));
+        // 조건에 따라 스크립트가 여는 창. detail은 닫을 때 포커스를 돌려줄 버튼
+        layer.addEventListener('sheet-open', event => open(event.detail));
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && !layer.hidden) {
                 event.preventDefault();

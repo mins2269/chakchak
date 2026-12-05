@@ -10,7 +10,10 @@ import java.util.List;
  * @param name       "폴더 · 촬영일 …"
  * @param expiry     알림이 켜진 폴더가 아니거나 사용 완료면 null
  * @param used       사용 완료인지
+ * @param removeWarning 폴더에서 빼기 전에 보여줄 경고. 없으면 null
+ * @param deleteWarning 삭제 전에 보여줄 경고. 없으면 null
  */
 public record ScreenshotDetail(Long id, LocalDate takenOn, Long categoryId, String categoryName, boolean later,
-                               List<String> tags, String memo, String name, ExpiryField expiry, boolean used) {
+                               List<String> tags, String memo, String name, ExpiryField expiry, boolean used,
+                               String removeWarning, String deleteWarning) {
 }

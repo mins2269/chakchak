@@ -243,9 +243,14 @@ public class Screenshot {
         return isAlertListed() && expiryStatus == ExpiryStatus.UNCONFIRMED;
     }
 
+    /** 확인한 만료일이 아직 지나지 않았고 사용 완료가 아니다. 폴더의 알림 설정은 보지 않는다. */
+    public boolean hasPendingExpiry(LocalDate today) {
+        return usedAt == null && expiryStatus == ExpiryStatus.CONFIRMED && !expiryDate.isBefore(today);
+    }
+
     /** 만료 알림을 보낼 대상(다가오는 알림): 확인한 만료일이 오늘 이후다. */
     public boolean isAlertTarget(LocalDate today) {
-        return isAlertListed() && expiryStatus == ExpiryStatus.CONFIRMED && !expiryDate.isBefore(today);
+        return isAlertListed() && hasPendingExpiry(today);
     }
 
     /** 만료된 항목: 확인한 만료일이 지났다. */

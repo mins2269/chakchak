@@ -3,6 +3,7 @@ package com.chakchak;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
@@ -271,7 +272,11 @@ class ApplyAndArchiveTests extends IntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get("/archive").with(user(me)))
-                .andExpect(content().string(containsString(category.getName() + " (1장)")))
+                .andExpect(content().string(containsString("<h2 class=\"section\">폴더</h2>")))
+                .andExpect(content().string(containsString("<strong class=\"folder-name\">" + category.getName() + "</strong>")))
+                .andExpect(content().string(containsString("<span class=\"folder-count\">1장</span>")))
+                .andExpect(content().string(containsString("class=\"folder-icon\"")))
+                .andExpect(content().string(not(containsString("/screenshots/" + screenshot.getId() + "/image"))))
                 .andExpect(content().string(containsString("나중에 (0장)")));
         mockMvc.perform(get("/archive/categories/{id}", category.getId()).with(user(me)))
                 .andExpect(content().string(containsString("/screenshots/" + screenshot.getId() + "/image")));
@@ -280,7 +285,7 @@ class ApplyAndArchiveTests extends IntegrationTest {
                 .andExpect(content().string(containsString("<span class=\"tag\">#태그1</span>")))
                 .andExpect(content().string(containsString("class=\"detail-photo\"")))
                 .andExpect(content().string(containsString("class=\"detail-date\"")))
-                .andExpect(content().string(containsString("class=\"btn btn-danger btn-small detail-delete\"")))
+                .andExpect(content().string(containsString("class=\"btn btn-danger detail-delete\"")))
                 .andExpect(content().string(containsString("&lt;i&gt;메모&lt;/i&gt;")));
         mockMvc.perform(get("/archive/screenshots/{id}/delete", screenshot.getId()).with(user(me)))
                 .andExpect(content().string(containsString("사진의 원본은 남아 있어요")));

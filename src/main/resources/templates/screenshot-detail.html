@@ -28,11 +28,37 @@
             <button th:replace="~{fragments/layout :: expiryRow(${screenshot.expiry}, ${screenshot.name}, true)}"></button>
         </th:block>
     </div>
-    <a class="btn btn-danger btn-small detail-delete"
-       th:href="${from == null} ? @{/archive/screenshots/{id}/delete(id=${screenshot.id})}
-                : @{/archive/screenshots/{id}/delete(id=${screenshot.id},from=${from},back='detail')}">삭제</a>
+    <!--/* 폴더에 있는 사진만 뺄 수 있다. '나중에'와 폴더가 없는 사진은 삭제만 둔다. */-->
+    <div class="photo-actions detail-actions">
+        <form th:if="${screenshot.categoryId != null}" th:action="@{/archive/screenshots/{id}/remove(id=${screenshot.id})}" method="post">
+            <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
+            <button type="submit" class="btn-secondary" th:if="${screenshot.removeWarning == null}">폴더에서 빼기</button>
+            <button type="button" class="btn-secondary" th:if="${screenshot.removeWarning != null}"
+                    data-sheet-open="remove-sheet" aria-haspopup="dialog">폴더에서 빼기</button>
+        </form>
+        <a class="btn btn-danger detail-delete"
+           th:href="${from == null} ? @{/archive/screenshots/{id}/delete(id=${screenshot.id})}
+                    : @{/archive/screenshots/{id}/delete(id=${screenshot.id},from=${from},back='detail')}">삭제</a>
+    </div>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar(${from == 'search' ? 'home' : (from == 'notifications' ? 'notifications' : 'archive')})}"></nav>
+<!--/* 알림이 켜진 폴더에서 지나지 않은 만료일이 있는 사진을 뺄 때. 이 경고가 있으면 expiry도 있어 sheet.js를 읽는다. */-->
+<div id="remove-sheet" class="sheet-layer" th:if="${screenshot.removeWarning != null}" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="remove-sheet-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="remove-sheet-heading" class="sheet-heading">폴더에서 뺄까요?</h2>
+        <form class="actions" th:action="@{/archive/screenshots/{id}/remove(id=${screenshot.id})}" method="post">
+            <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
+            <input type="hidden" name="removeAck" value="1">
+            <p class="box box-danger" th:text="${screenshot.removeWarning}"></p>
+            <div class="two">
+                <button type="button" class="btn-secondary btn-mid" data-sheet-close>취소</button>
+                <button type="submit" class="btn-mid">빼기</button>
+            </div>
+        </form>
+    </div>
+</div>
 <th:block th:if="${screenshot.expiry != null}">
     <div th:replace="~{fragments/layout :: expirySheet(${from == null} ? @{/archive/screenshots/{id}/expiry(id=${screenshot.id})} : @{/archive/screenshots/{id}/expiry(id=${screenshot.id},from=${from})})}"></div>
     <script th:src="@{/js/sheet.js}"></script>

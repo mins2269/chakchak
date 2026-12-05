@@ -11,12 +11,14 @@
     <div class="box box-danger">
         <p>착착에 저장한 이미지와 정보를 삭제할까요?</p>
         <p>사진의 원본은 남아 있어요.</p>
+        <p class="expiry-warning" th:if="${screenshot.deleteWarning != null}" th:text="${screenshot.deleteWarning}"></p>
     </div>
-    <form class="actions" th:action="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}" method="post">
+    <form class="two" th:action="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}" method="post">
         <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
+        <input type="hidden" name="deleteAck" th:value="${screenshot.deleteWarning != null ? 1 : 0}">
+        <a class="btn btn-secondary btn-mid" th:href="${cancelUrl}">취소</a>
         <button type="submit" class="btn-danger btn-mid">삭제</button>
     </form>
-    <a class="btn btn-text btn-mid" th:href="${cancelUrl}">취소</a>
 </main>
 </body>
 </html>

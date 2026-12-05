@@ -9,11 +9,14 @@ import com.chakchak.service.ArchiveService;
 import com.chakchak.service.DeleteService;
 import com.chakchak.service.ExpiryNotAvailableException;
 import com.chakchak.service.ExpiryService;
+import com.chakchak.service.ExpiryWarningRequiredException;
+import com.chakchak.service.FolderSelectionService;
 import com.chakchak.service.ScreenshotService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -43,6 +46,7 @@ public class ArchiveController {
     private final ScreenshotService screenshotService;
     private final DeleteService deleteService;
     private final ExpiryService expiryService;
+    private final FolderSelectionService folderSelectionService;
 
     @GetMapping
     public String folders(@AuthenticationPrincipal LoginUser loginUser,
@@ -57,6 +61,7 @@ public class ArchiveController {
     public String category(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id, Model model) {
         model.addAttribute("folder", archiveService.category(loginUser.getId(), id));
         model.addAttribute("later", false);
+        model.addAttribute("folderUrl", "/archive/categories/" + id);
         return "archive-folder";
     }
 
@@ -64,7 +69,68 @@ public class ArchiveController {
     public String later(@AuthenticationPrincipal LoginUser loginUser, Model model) {
         model.addAttribute("folder", archiveService.later(loginUser.getId()));
         model.addAttribute("later", true);
+        model.addAttribute("folderUrl", "/archive/later");
         return "archive-folder";
+    }
+
+    @PostMapping("/categories/{id}/remove")
+    public String removeSelected(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
+                                 @RequestParam(name = "item", defaultValue = "") List<Long> items,
+                                 @RequestParam(name = "removeAck", defaultValue = "0") int seen,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            int moved = folderSelectionService.removeFromFolder(loginUser.getId(), id, items, seen);
+            redirectAttributes.addFlashAttribute("message", moved + "장을 '나중에'로 옮겼어요.");
+        } catch (ExpiryWarningRequiredException e) {
+            askAgain(redirectAttributes, e);
+        }
+        return "redirect:/archive/categories/" + id;
+    }
+
+    @PostMapping("/categories/{id}/delete-selected")
+    public String deleteSelected(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
+                                 @RequestParam(name = "item", defaultValue = "") List<Long> items,
+                                 @RequestParam(name = "deleteAck", defaultValue = "0") int seen,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            redirectAttributes.addFlashAttribute("message",
+                    deletedMessage(folderSelectionService.delete(loginUser.getId(), id, items, seen)));
+        } catch (ExpiryWarningRequiredException e) {
+            askAgain(redirectAttributes, e);
+        }
+        return "redirect:/archive/categories/" + id;
+    }
+
+    @PostMapping("/later/delete-selected")
+    public String deleteSelectedLater(@AuthenticationPrincipal LoginUser loginUser,
+                                      @RequestParam(name = "item", defaultValue = "") List<Long> items,
+                                      @RequestParam(name = "deleteAck", defaultValue = "0") int seen,
+                                      RedirectAttributes redirectAttributes) {
+        try {
+            redirectAttributes.addFlashAttribute("message",
+                    deletedMessage(folderSelectionService.delete(loginUser.getId(), null, items, seen)));
+        } catch (ExpiryWarningRequiredException e) {
+            askAgain(redirectAttributes, e);
+        }
+        return "redirect:/archive/later";
+    }
+
+    @PostMapping("/screenshots/{id}/remove")
+    public String remove(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
+                         @RequestParam(required = false) String from,
+                         @RequestParam(name = "removeAck", defaultValue = "0") int seen, HttpSession session,
+                         RedirectAttributes redirectAttributes) {
+        // 옮긴 뒤에 돌아갈 폴더를 먼저 확인한다.
+        ScreenshotDetail screenshot = archiveService.detail(loginUser.getId(), id);
+        try {
+            if (folderSelectionService.removeFromFolder(loginUser.getId(), id, seen)) {
+                redirectAttributes.addFlashAttribute("message", "'나중에'로 옮겼어요.");
+            }
+        } catch (ExpiryWarningRequiredException e) {
+            askAgain(redirectAttributes, e);
+            return "redirect:" + detailUrl(id, origin(from));
+        }
+        return "redirect:" + returnUrl(from, screenshot, session);
     }
 
     @GetMapping("/screenshots/{id}")
@@ -107,22 +173,42 @@ public class ArchiveController {
 
     @PostMapping("/screenshots/{id}/delete")
     public String delete(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
-                         @RequestParam(required = false) String from, HttpSession session,
+                         @RequestParam(required = false) String from,
+                         @RequestParam(name = "deleteAck", defaultValue = "0") int seen, HttpSession session,
                          RedirectAttributes redirectAttributes) {
         // 지운 뒤에 돌아갈 폴더를 먼저 확인한다.
         ScreenshotDetail screenshot = archiveService.detail(loginUser.getId(), id);
-        deleteService.delete(loginUser.getId(), id);
+        try {
+            deleteService.delete(loginUser.getId(), id, seen);
+        } catch (ExpiryWarningRequiredException e) {
+            // 확인 화면이 지금의 경고를 보여준다.
+            return "redirect:/archive/screenshots/" + id + "/delete"
+                    + (origin(from) == null ? "" : "?from=" + origin(from));
+        }
         redirectAttributes.addFlashAttribute("message", "삭제했습니다. 사진의 원본은 남아 있어요.");
+        return "redirect:" + returnUrl(from, screenshot, session);
+    }
+
+    /** 상세를 열어 온 곳. 보관함에서 열었으면 바꾸기 전에 있던 폴더다. */
+    private static String returnUrl(String from, ScreenshotDetail before, HttpSession session) {
         if (FROM_INBOX.equals(from)) {
-            return "redirect:" + InboxReturn.url(session);
+            return InboxReturn.url(session);
         }
         if (FROM_SEARCH.equals(from)) {
-            return "redirect:/search#return";
+            return "/search#return";
         }
-        if (screenshot.categoryId() != null) {
-            return "redirect:/archive/categories/" + screenshot.categoryId();
+        if (before.categoryId() != null) {
+            return "/archive/categories/" + before.categoryId();
         }
-        return screenshot.later() ? "redirect:/archive/later" : "redirect:/archive";
+        return before.later() ? "/archive/later" : "/archive";
+    }
+
+    private static void askAgain(RedirectAttributes redirectAttributes, ExpiryWarningRequiredException e) {
+        redirectAttributes.addFlashAttribute("error", e.getMessage() + " 다시 확인해 주세요.");
+    }
+
+    private static String deletedMessage(int count) {
+        return count + "장을 삭제했습니다. 사진의 원본은 남아 있어요.";
     }
 
     /** 알려진 값만 받는다. 그 외에는 보관함에서 연 것으로 본다. */

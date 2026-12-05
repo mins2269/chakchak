@@ -247,6 +247,36 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .photo-grid a { display: block; aspect-ratio: 3 / 4; overflow: hidden; }
 .photo-grid img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .photo-grid a:focus-visible { outline-offset: -3px; }
+.photo-grid li { position: relative; }
+
+/* 보관함의 폴더 카드 */
+.folder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.folder-grid li { display: grid; min-width: 0; }
+.folder-tile { display: flex; flex-direction: column; min-width: 0; padding: 14px; border: 1.5px solid var(--input-line); border-radius: 16px; background: var(--surface); color: var(--text); text-decoration: none; }
+.folder-tile:hover { color: var(--text); }
+.folder-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 10px; border-radius: 14px; background: var(--blue-soft); color: var(--blue-dark); }
+.folder-name { overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.folder-count { font-size: 12px; color: var(--sub); }
+
+/* 폴더 안의 선택 모드: 사진 전체가 누르는 영역이고, 오른쪽 위에 선택 원을 둔다. */
+.folder-bar[hidden], .select-bar-top[hidden] { display: none; }
+.select-bar-top { min-height: var(--touch); }
+.select-bar-top p { font-size: 16px; font-weight: 700; }
+.pick { display: none; }
+.selecting .pick { display: block; position: absolute; inset: 0; cursor: pointer; }
+.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pick span { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border: 2px solid var(--surface); border-radius: 50%; background: var(--dim); box-shadow: 0 0 0 1px var(--input-line); }
+.pick input:checked + span { background: var(--blue); }
+.pick input:checked + span::after { content: ''; position: absolute; left: 7px; top: 3px; width: 5px; height: 10px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.pick input:focus-visible + span { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
+.selecting .folder-sort, .selecting > .tabbar { display: none; }
+.select-actions {
+    position: fixed; z-index: 10; bottom: 0;
+    left: max(0px, (100% - var(--column)) / 2); right: max(0px, (100% - var(--column)) / 2);
+    padding: 18px 16px calc(var(--tabbar-bottom) + 10px);
+    background: var(--surface);
+}
+.select-actions[hidden] { display: none; }
 .row-banner { min-height: 56px; border-color: var(--blue-soft); border-radius: 16px; background: var(--blue-soft); color: var(--blue-dark); font-weight: 700; }
 .row-banner:hover { color: var(--blue-dark); }
 .pre { white-space: pre-wrap; }
@@ -312,4 +342,9 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 /* 강조는 폴더와 태그에 둔다. */
 .detail-info { display: flex; flex-direction: column; gap: 8px; }
 .detail-folder { font-size: 17px; font-weight: 700; }
-.detail-delete { align-self: flex-end; padding: 0 20px; font-size: 14px; }
+/* 두 버튼은 사진 길이와 상관없이 탭바 8px 위에 둔다. 버튼 위의 흰 여백 18px은 본문 간격 12px과 합한 값이다.
+   버튼 아래는 화면 끝까지 흰색으로 채워 내용이 비치지 않게 하고, 끝까지 내리면 모든 내용이 버튼 위에 보인다. */
+body:has(> .tabbar) > main.page.detail { padding-bottom: calc(var(--tabbar-space) + 8px); scroll-padding-bottom: calc(var(--tabbar-space) + 70px); }
+.detail-actions { position: sticky; bottom: 0; z-index: 1; margin: auto calc(-1 * var(--side)) 0; padding: 6px var(--side) 0; background: var(--surface); }
+.detail-actions::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: calc(var(--tabbar-space) + 8px); background: var(--surface); }
+.expiry-warning { margin-top: 8px; font-weight: 700; }

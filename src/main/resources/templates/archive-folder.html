@@ -6,26 +6,86 @@
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar">
-    <a class="back topbar" th:href="@{/archive}">‹ 보관함</a>
+    <div class="title-row topbar folder-bar">
+        <a class="back" th:href="@{/archive}">‹ 보관함</a>
+        <button type="button" id="select-start" class="btn-secondary btn-small" th:unless="${#lists.isEmpty(folder.items)}" hidden>선택</button>
+    </div>
+    <div class="title-row topbar select-bar-top" id="select-header" hidden>
+        <button type="button" id="select-cancel" class="btn-text btn-small">취소</button>
+        <p role="status"><span id="select-count">0</span>장 선택</p>
+        <button type="button" id="select-all" class="btn-text btn-small">전체 선택</button>
+    </div>
     <h1 class="title" th:text="${folder.name}"></h1>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
     <p class="sub" th:text="|${#lists.size(folder.items)}장|"></p>
-    <button type="button" data-sheet-open="sort-sheet" aria-haspopup="dialog"
+    <button type="button" class="folder-sort" data-sheet-open="sort-sheet" aria-haspopup="dialog"
             th:if="${later and !#lists.isEmpty(folder.items)}">정리하기</button>
     <p class="box" th:if="${#lists.isEmpty(folder.items)}">스크린샷이 없습니다.</p>
-    <ul class="photo-grid">
-        <li th:each="item : ${folder.items}">
-            <a th:href="@{/archive/screenshots/{id}(id=${item.id})}">
-                <img th:src="@{/screenshots/{id}/image(id=${item.id})}" th:alt="|촬영일 ${item.takenOn} 스크린샷|" loading="lazy">
-            </a>
-        </li>
-    </ul>
+    <form id="select-form" method="post" th:action="@{${folderUrl} + '/delete-selected'}">
+        <!--/* 확인창에서 경고한 장수. 서버의 지금 장수가 더 많으면 아무것도 바꾸지 않는다. */-->
+        <input type="hidden" name="removeAck" value="0">
+        <input type="hidden" name="deleteAck" value="0">
+        <ul class="photo-grid">
+            <li th:each="item : ${folder.items}">
+                <a th:href="@{/archive/screenshots/{id}(id=${item.id})}">
+                    <img th:src="@{/screenshots/{id}/image(id=${item.id})}" th:alt="|촬영일 ${item.takenOn} 스크린샷|" loading="lazy">
+                </a>
+                <label class="pick">
+                    <input type="checkbox" name="item" th:value="${item.id}" th:attr="aria-label=|촬영일 ${item.takenOn} 스크린샷 선택|,data-alert=${item.alertPending},data-expiry=${item.expiryPending}">
+                    <span aria-hidden="true"></span>
+                </label>
+            </li>
+        </ul>
+    </form>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
+<th:block th:unless="${#lists.isEmpty(folder.items)}">
+    <!--/* 선택 모드에서 탭바 자리에 둔다. '나중에'의 사진은 뺄 폴더가 없어 삭제만 있다. */-->
+    <div id="select-actions" class="select-actions" hidden>
+        <div class="photo-actions">
+            <button type="submit" id="remove-selected" class="btn-secondary pick-action" th:unless="${later}" form="select-form"
+                    th:formaction="@{${folderUrl} + '/remove'}" disabled>폴더에서 빼기</button>
+            <button type="button" class="btn-danger pick-action" data-sheet-open="delete-sheet" aria-haspopup="dialog" disabled>삭제</button>
+        </div>
+    </div>
+    <div id="delete-sheet" class="sheet-layer" hidden>
+        <div class="sheet-dim" data-sheet-close></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-sheet-heading" tabindex="-1">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <h2 id="delete-sheet-heading" class="sheet-heading"><span id="delete-count">0</span>장을 삭제할까요?</h2>
+            <div class="actions">
+                <div class="box box-danger">
+                    <p>착착에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+                    <p id="delete-warning" class="expiry-warning" hidden></p>
+                </div>
+                <div class="two">
+                    <button type="button" class="btn-secondary btn-mid" data-sheet-close>취소</button>
+                    <button type="submit" class="btn-danger btn-mid" form="select-form">삭제</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="remove-sheet" class="sheet-layer" th:unless="${later}" hidden>
+        <div class="sheet-dim" data-sheet-close></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="remove-sheet-heading" tabindex="-1">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <h2 id="remove-sheet-heading" class="sheet-heading"><span id="remove-count">0</span>장을 폴더에서 뺄까요?</h2>
+            <div class="actions">
+                <p id="remove-warning" class="box box-danger"></p>
+                <div class="two">
+                    <button type="button" class="btn-secondary btn-mid" data-sheet-close>취소</button>
+                    <button type="submit" class="btn-mid" form="select-form" th:formaction="@{${folderUrl} + '/remove'}">빼기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
 <th:block th:if="${later and !#lists.isEmpty(folder.items)}">
     <div th:replace="~{fragments/layout :: sortSheet(true)}"></div>
-    <script th:src="@{/js/sheet.js}"></script>
 </th:block>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/folder-select.js}"></script>
 <script th:src="@{/js/keep-scroll.js}"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@ package com.chakchak.controller;
 import com.chakchak.dto.SignupRequest;
 import com.chakchak.security.SignInProcessor;
 import com.chakchak.service.DuplicateEmailException;
+import com.chakchak.service.SignupFullException;
 import com.chakchak.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -31,6 +32,7 @@ public class AuthController {
 
     @GetMapping("/signup")
     public String signupForm(Model model) {
+        model.addAttribute("full", userService.isSignupFull());
         model.addAttribute("signupRequest", new SignupRequest());
         model.addAttribute("rememberMeChecked", true);
         return "signup";
@@ -45,8 +47,12 @@ public class AuthController {
                 return signInAfterSignup(signupRequest, request, response);
             } catch (DuplicateEmailException e) {
                 bindingResult.rejectValue("email", "duplicate", "이미 가입한 이메일입니다.");
+            } catch (SignupFullException e) {
+                model.addAttribute("full", true);
+                return "signup";
             }
         }
+        model.addAttribute("full", userService.isSignupFull());
         model.addAttribute("rememberMeChecked", request.getParameter("remember-me") != null);
         return "signup";
     }

@@ -9,7 +9,12 @@
     <a class="back topbar" th:href="@{/login}">‹ 로그인</a>
     <h1 class="title">회원가입</h1>
     <p th:if="${param.blocked}" class="alert" role="alert">가입 시도가 많아 잠시 막았습니다. 1시간 안에 다시 시도해 주세요.</p>
-    <form class="actions signup" th:action="@{/signup}" th:object="${signupRequest}" method="post">
+    <!--/* 가입 인원이 가득 차면 입력칸 대신 안내만 둔다. */-->
+    <th:block th:if="${full}">
+        <p class="box" role="status">지금은 테스트 기간이라 가입 인원이 가득 찼어요.</p>
+        <a class="btn btn-mid" th:href="@{/login}">로그인</a>
+    </th:block>
+    <form class="actions signup" th:unless="${full}" th:action="@{/signup}" th:object="${signupRequest}" method="post">
         <ul th:if="${#fields.hasErrors('*')}" class="alert" role="alert">
             <li th:each="error : ${#fields.errors('*')}" th:text="${error}"></li>
         </ul>

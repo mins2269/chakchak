@@ -339,6 +339,26 @@ class ExpiryNotificationTests extends IntegrationTest {
         verifySends(PHONE, 1);
     }
 
+    @Test
+    void 다른_계정이_쓰게_된_기기에는_만료_알림을_보내지_않고_다시_허용하면_보낸다() {
+        userService.signUp("next@example.com", "password1");
+        Long next = ((LoginUser) userDetailsService.loadUserByUsername("next@example.com")).getId();
+        subscribe(PHONE);
+        Screenshot screenshot = registered("쿠폰", TODAY.plusDays(1));
+
+        pushService.releaseFromOthers(next, PHONE);
+        notificationService.sendDue(NOW);
+
+        verify(pushSender, never()).send(any(), anyString());
+        // 보낼 기기가 없으면 기록도 없어, 원래 계정이 다시 허용하면 보낼 수 있다.
+        assertThat(logRepository.findAll()).isEmpty();
+        subscribe(PHONE);
+        pushService.releaseFromOthers(me.getId(), PHONE);
+        notificationService.sendDue(NOW);
+        verify(pushSender).send(any(), argThat(payload ->
+                payload.contains("\"url\":\"/archive/screenshots/" + screenshot.getId() + "\"")));
+    }
+
     private void sendTo(String endpoint, PushOutcome first, PushOutcome... next) {
         doReturn(first, (Object[]) next).when(pushSender)
                 .send(argThat(device -> device != null && device.endpoint().equals(endpoint)), anyString());

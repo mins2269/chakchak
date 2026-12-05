@@ -177,6 +177,65 @@ class PushFlowTests extends IntegrationTest {
         assertThat(count(other)).isEqualTo(1);
     }
 
+    @Test
+    void 로그아웃_없이_계정을_바꾼_기기의_이전_구독은_지우고_옮기지_않는다() throws Exception {
+        subscribe(me, PHONE);
+        subscribe(me, LAPTOP);
+
+        // 같은 기기(PHONE)에서 다른 계정이 로그인해 홈을 연다.
+        checkDevice(other, PHONE).andExpect(status().isNoContent());
+
+        assertThat(subscriptionRepository.findByEndpointHash(PushDevice.hashOf(PHONE))).isEmpty();
+        assertThat(count(other)).isZero();
+        // 이전 계정의 다른 기기는 그대로이고, 시험 알림도 그 기기에만 간다.
+        assertThat(count(me)).isEqualTo(1);
+        mockMvc.perform(post("/push/test").with(user(me)).with(csrf())).andExpect(jsonPath("$.sent").value(1));
+        verify(pushSender, never()).send(eq(new PushDevice(PHONE, P256DH, AUTH)), anyString());
+    }
+
+    @Test
+    void 본인의_구독과_모르는_주소는_확인해도_바뀌지_않는다() throws Exception {
+        subscribe(me, PHONE);
+        subscribe(other, LAPTOP);
+
+        checkDevice(me, PHONE).andExpect(status().isNoContent());
+        checkDevice(me, "https://web.push.apple.com/unknown").andExpect(status().isNoContent());
+
+        assertThat(count(me)).isEqualTo(1);
+        assertThat(count(other)).isEqualTo(1);
+    }
+
+    @Test
+    void 기기_확인은_로그인과_CSRF와_주소가_필요하다() throws Exception {
+        subscribe(me, PHONE);
+
+        mockMvc.perform(post("/push/device-check").with(user(other))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"endpoint\":\"" + PHONE + "\"}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/push/device-check").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"endpoint\":\"" + PHONE + "\"}"))
+                .andExpect(redirectedUrl("/login"));
+        checkDevice(other, "").andExpect(status().isBadRequest());
+        checkDevice(other, "https://web.push.apple.com/" + "a".repeat(2048)).andExpect(status().isBadRequest());
+
+        assertThat(count(me)).isEqualTo(1);
+    }
+
+    @Test
+    void 홈과_가입_직후_화면이_기기를_확인한다() throws Exception {
+        for (String page : new String[] {"/", "/welcome"}) {
+            mockMvc.perform(get(page).with(user(me)))
+                    .andExpect(content().string(containsString("/js/device-check")));
+        }
+        mockMvc.perform(get("/")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("/js/device-check"))));
+        mockMvc.perform(get("/login")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("/js/device-check"))));
+    }
+
+    private ResultActions checkDevice(LoginUser loginUser, String endpoint) throws Exception {
+        return mockMvc.perform(post("/push/device-check").with(user(loginUser)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"endpoint\":\"" + endpoint + "\"}"));
+    }
+
     private ResultActions subscribe(LoginUser loginUser, String endpoint) throws Exception {
         return mockMvc.perform(post("/push/subscriptions").with(user(loginUser)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(json(endpoint)));

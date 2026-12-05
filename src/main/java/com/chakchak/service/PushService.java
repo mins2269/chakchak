@@ -47,6 +47,14 @@ public class PushService {
     }
 
     /**
+     * 로그인한 사용자가 쓰고 있는 기기에 다른 계정의 구독이 남아 있으면 지운다. 옮겨 오지는 않으며,
+     * 이 계정이 알림을 받으려면 '알림 허용'을 눌러야 한다.
+     */
+    public void releaseFromOthers(Long userId, String endpoint) {
+        subscriptionRepository.deleteOthers(userId, PushDevice.hashOf(endpoint));
+    }
+
+    /**
      * 본인 계정에 등록한 기기에만 시험 알림을 보낸다.
      * 전송이 느릴 수 있어 트랜잭션 밖에서 보낸다.
      */

@@ -359,3 +359,10 @@ commit·push·배포는 하지 않는다.
 ## 21. 폴더 카드의 알림 표시 (2026-12-05)
 - 한 것: 알림이 켜진 폴더 카드의 오른쪽 위에 종 아이콘(`aria-label="알림 켜짐"`). 폴더의 기존 알림 설정을 사용. DB 변경 없음
 - 남은 것: 아이폰 확인
+
+## 22. 앱 아이콘 "밑줄" (2026-12-05)
+- 한 것: 원본 `docs/design/app-icon/app-icon.svg`, `static/icons/`의 `-v2` PNG 5개(apple-touch 180, 192, 512, maskable 512, favicon 32). manifest, head(favicon 링크 추가), `sw.js`의 알림 icon 경로. DB·알림 처리·인증은 바꾸지 않음
+- 글자: Noto Sans KR Black(Google Fonts)의 "착"을 경로로 바꿈. Mac에는 설치하지 않음
+- 값(1000 기준): 글자 폭 550, 위아래 여백 121, 줄 두께 40(#93b4f5), 글자-줄 48, 줄 사이 36. maskable은 0.846배, favicon은 줄 없이 글자 폭 80%
+- 옛 PNG 3개는 지우지 않음
+- 남은 것: 아이폰 홈 화면 아이콘과 알림 확인

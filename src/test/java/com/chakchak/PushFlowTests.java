@@ -63,7 +63,7 @@ class PushFlowTests extends IntegrationTest {
         mockMvc.perform(get("/manifest.json")).andExpect(status().isOk())
                 .andExpect(content().contentType("application/json"));
         mockMvc.perform(get("/sw.js")).andExpect(status().isOk());
-        for (String icon : new String[] {"icon-192", "icon-512", "apple-touch-icon"}) {
+        for (String icon : new String[] {"icon-192-v2", "icon-512-v2", "icon-maskable-512-v2", "apple-touch-icon-v2", "favicon-32-v2"}) {
             mockMvc.perform(get("/icons/" + icon + ".png")).andExpect(status().isOk());
         }
         mockMvc.perform(get("/settings/notifications")).andExpect(redirectedUrl("/login"));

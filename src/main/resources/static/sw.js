@@ -8,7 +8,7 @@ self.addEventListener('push', event => {
     }
     event.waitUntil(self.registration.showNotification(message.title || '착착', {
         body: message.body || '',
-        icon: '/icons/icon-192.png',
+        icon: '/icons/icon-192-v2.png',
         data: {url: message.url || '/'}
     }));
 });

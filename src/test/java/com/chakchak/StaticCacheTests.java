@@ -56,7 +56,7 @@ class StaticCacheTests extends IntegrationTest {
         for (String url : new String[] {"/", "/search", "/settings", "/archive", "/notifications"}) {
             assertNoStore(fetch(get(url).with(user(me))));
         }
-        for (String url : new String[] {"/css/base.css", "/icons/icon-192.png", "/manifest.json", "/sw.js"}) {
+        for (String url : new String[] {"/css/base.css", "/icons/icon-192-v2.png", "/manifest.json", "/sw.js"}) {
             MockHttpServletResponse response = fetch(get(url));
             assertThat(response.getStatus()).as(url).isEqualTo(200);
             assertNoStore(response);

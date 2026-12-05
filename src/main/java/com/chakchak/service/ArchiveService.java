@@ -31,7 +31,8 @@ public class ArchiveService {
     public Archive folders(Long userId) {
         List<Folder> folders = categoryService.findMine(userId).stream()
                 .map(category -> new Folder(category.id(), category.name(),
-                        screenshotRepository.countByUserIdAndCategoryId(userId, category.id())))
+                        screenshotRepository.countByUserIdAndCategoryId(userId, category.id()),
+                        category.alertEnabled()))
                 .toList();
         return new Archive(folders, screenshotRepository.countByUserIdAndLaterTrue(userId));
     }

@@ -226,6 +226,21 @@ class FolderSelectionTests extends IntegrationTest {
         assertThat(screenshot.isLater()).isTrue();
     }
 
+    @Test
+    void 보관함은_알림이_켜진_폴더에만_종을_보여준다() throws Exception {
+        // 새 계정은 '쿠폰'만 알림이 켜져 있다.
+        String page = mockMvc.perform(get("/archive").with(user(me)))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(page).containsOnlyOnce("aria-label=\"알림 켜짐\"");
+        assertThat(page.indexOf("aria-label=\"알림 켜짐\""))
+                .isLessThan(page.indexOf(">" + folder.getName() + "</strong>"));
+        folder.disableAlert();
+        categoryRepository.flush();
+        mockMvc.perform(get("/archive").with(user(me)))
+                .andExpect(content().string(not(containsString("folder-bell"))));
+    }
+
     private Category folder(LoginUser owner, int index) {
         return categoryRepository.findAllByUserIdOrderById(owner.getId()).get(index);
     }

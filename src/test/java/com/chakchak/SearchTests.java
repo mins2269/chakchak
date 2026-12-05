@@ -243,10 +243,9 @@ class SearchTests extends IntegrationTest {
         assertThat(searched.items()).isEmpty();
         assertThat(searched.textExcluded()).isTrue();
         results(me, "숨은", coupon.getId())
-                .andExpect(content().string(containsString("찾는 스크린샷이 없어요.")))
-                .andExpect(content().string(containsString("AI 모드로 정리한 사진은 사진 속 글자도 찾아져요.")));
+                .andExpect(content().string(containsString("찾는 스크린샷이 없어요.")));
         results(me, "", coupon.getId())
-                .andExpect(content().string(not(containsString("AI 모드로 정리한 사진"))));
+                .andExpect(content().string(not(containsString("찾는 스크린샷이 없어요."))));
     }
 
     @Test
@@ -256,12 +255,13 @@ class SearchTests extends IntegrationTest {
         mockMvc.perform(post("/search/results").with(user(me)).param("q", "쿠폰")).andExpect(status().isForbidden());
         mockMvc.perform(get("/search").with(user(me))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("폴더, 태그, 메모로 찾아요.")))
+                .andExpect(content().string(containsString("사진 속 글자 검색은 AI 모드로 정리한 사진만 돼요")))
                 .andExpect(content().string(containsString("무엇을 찾으세요? 예: 치킨 쿠폰")))
                 .andExpect(content().string(containsString("class=\"top-fill\"")))
                 .andExpect(content().string(containsString("class=\"tabbar\"")))
                 .andExpect(content().string(containsString(">전체</span>")))
                 .andExpect(content().string(containsString(">맛집·장소</span>")))
-                .andExpect(content().string(not(containsString("AI 모드로 정리한 사진"))));
+                .andExpect(content().string(not(containsString("찾는 스크린샷이 없어요."))));
         mockMvc.perform(get("/").with(user(me)))
                 .andExpect(content().string(containsString("class=\"search-entry\" href=\"/search\"")));
 

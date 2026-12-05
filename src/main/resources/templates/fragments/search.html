@@ -7,10 +7,7 @@
     <p class="search-note" th:unless="${result.searched}">폴더, 태그, 메모로 찾아요.</p>
     <th:block th:if="${result.searched}">
         <p class="search-note" th:if="${result.textExcluded}">AI 분석에 동의하면 사진 속 글자도 찾을 수 있어요.</p>
-        <th:block th:if="${#lists.isEmpty(result.items)}">
-            <p class="search-note">찾는 스크린샷이 없어요. 다른 단어로 검색해 보세요.</p>
-            <p class="search-note">AI 모드로 정리한 사진은 사진 속 글자도 찾아져요.</p>
-        </th:block>
+        <p class="search-note" th:if="${#lists.isEmpty(result.items)}">찾는 스크린샷이 없어요. 다른 단어로 검색해 보세요.</p>
         <p class="box" th:if="${result.tooMany}">결과가 많아요. 검색어를 더 구체적으로 입력해 보세요.</p>
         <ul class="stack" th:unless="${#lists.isEmpty(result.items)}">
             <li th:each="item : ${result.items}">

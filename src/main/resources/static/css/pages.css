@@ -294,6 +294,7 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .search-cancel { display: flex; flex-shrink: 0; align-items: center; justify-content: center; min-width: var(--touch); min-height: var(--touch); font-size: 15px; text-decoration: none; }
 .search-body { display: flex; flex-direction: column; gap: 10px; }
 .search-note { font-size: 13px; color: var(--sub); text-align: center; }
+.search-ocr { font-size: 12px; color: var(--sub); text-align: center; }
 .search-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; color: var(--text); text-decoration: none; }
 .search-item:hover { color: var(--text); }
 .search-item .thumb { object-position: center top; border: 1px solid var(--line); }

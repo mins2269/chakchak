@@ -143,37 +143,250 @@ flowchart LR
 ---
  
 ## 4. 백엔드 패키지 구조
- 
-> 이 부분은 실제 `src/main/java` 구조에 맞춰 채워 넣으세요.
- 
+
+`com.chakchak` 아래를 **controller → service → repository**, 그리고 어디에도 의존하지 않는 **domain**으로 나눴습니다.
+엔티티를 화면이나 요청 객체로 직접 쓰지 않고 `요청 DTO → service → 엔티티 → 응답 DTO`로 흐르게 해서, 값 조작·정보 노출·지연 로딩 오류를 막습니다(`spring.jpa.open-in-view=false`).
+
 ```
-(프로젝트 패키지 구조를 여기에 붙여 넣기)
+src/main/java/com/chakchak
+├── ChakchakApplication.java
+├── controller/     화면·요청 처리: 입력 검증, 서비스 호출, 응답만 한다 (업무 규칙 없음)
+├── service/        트랜잭션, 소유자 확인, 처리 흐름
+├── domain/         엔티티, enum, 상태 변경 규칙 (controller·service·DTO에 의존하지 않음)
+├── repository/     Spring Data JPA 데이터 접근, 검색 조건
+├── dto/            요청·응답 객체 (record)
+├── analysis/       AI 분석: OCR, 숫자 가리기, AI 호출, 사용량 한도
+├── push/           웹 푸시 발송
+├── security/       로그인·자동 로그인·시도 횟수 제한
+└── config/         Security, 비동기 실행, 정적 파일 캐시 설정
 ```
- 
+
+| 패키지 | 주요 클래스 | 역할 |
+|---|---|---|
+| `controller` | `HomeController`, `AuthController`, `SortController`, `AiController`, `ArchiveController`, `CategoryController`, `SearchController`, `InboxController`, `NotificationSettingsController`, `TabController`, `PushController`, `ScreenshotController`, `AccountController`, `GuideController`, `PolicyController` | 화면(Thymeleaf)과 일부 JSON 응답. 한 기능에 컨트롤러 하나 |
+| `service` | `UploadService`, `SortService`, `ApplyService`, `AnalysisRequestService`, `AiReviewService`, `ArchiveService`, `FolderSelectionService`, `SearchService`, `InboxService`, `ExpiryService`, `ExpiryNotificationService`, `PushService`, `UserService`, `AccountDeletionService` | 사용자 모드 정리, AI 요청·검토, 보관함, 검색, 만료일 확인, 알림 발송, 가입·탈퇴. 정리 적용은 한 트랜잭션이며 파일은 커밋 뒤에 지움 |
+| `service` (비동기) | `AnalysisWorker`, `AnalysisProcessService`, `AnalysisRecoveryScheduler`, `ExpiryNotificationTrigger` | 분석 요청을 **스레드 하나로 순서대로** 처리, 멈춘 분석을 주기적으로 실패 처리, 매일 09:00(Asia/Seoul)과 등록 직후 알림 발송을 시작 |
+| `domain` | `User`, `Category`, `Screenshot`, `Draft`, `AnalysisResult`, `Tag`, `PushSubscription`, `NotificationLog`, `PersistentLogin`, `ScreenshotStatus`, `ExpiryStatus`, `DraftAction`, `TagNames` | 엔티티와 상태 전이 규칙. setter 대신 `retry()`, `confirmExpiry(date)` 같은 의미 있는 메서드를 쓰고, "정리 완료는 폴더 필수", "나중에는 미정리·폴더 없음" 같은 규칙을 여기서 지킴 |
+| `repository` | `ScreenshotRepository`, `CategoryRepository`, `DraftRepository`, `AnalysisResultRepository`, `TagRepository`, `PushSubscriptionRepository`, `NotificationLogRepository`, `UserRepository`, `ScreenshotSearch` | 데이터 접근. `ScreenshotSearch`가 검색(LIKE) 조건을 만듦 |
+| `analysis` | `OcrService`(`TesseractOcrService`), `SensitiveTextMasker`, `AiClassifier`(`FakeAiClassifier`, `GeminiAiClassifier`), `AiGateway`, `AiCallBudget`, `AiRateLimiter`, `UserAiQuota`, `AiResponseParser` | **인터페이스로 교체 가능**한 OCR·AI. 숫자 가리기 → 호출 → 응답 검증. 사용자별(하루 20장)·서비스 전체(분당·하루) 한도 |
+| `push` | `PushSender`, `WebPushSender` | VAPID로 웹 푸시 전송. 결과는 `PushOutcome`(성공·구독 만료·실패) |
+| `security` | `DeviceRememberMeServices`, `LoginAttemptLimiter`, `SignupLimiter`, `LoginLimitFilter`, `SignupLimitFilter`, `SignInProcessor`, `PushLogoutHandler`, `DeletedAccountFilter` | 자동 로그인(DB 토큰), 로그인·가입 시도 횟수 제한, 가입 직후 로그인, 로그아웃 시 현재 기기 푸시 구독 삭제, 탈퇴 계정의 세션 차단 |
+| `config` | `SecurityConfig`, `AsyncConfig`, `StaticCacheConfig` | 보안 규칙, 분석·알림 전용 스레드, 정적 파일 캐시(파일이 바뀌면 주소도 바뀜) |
+
+리소스는 `src/main/resources` 아래에 있습니다.
+
+```
+resources
+├── application.properties         개발 설정 (.env를 읽음)
+├── application-prod.properties    배포 설정
+├── templates/                     Thymeleaf 화면 (+ fragments/ 공통 틀, 탭바)
+└── static/
+    ├── css/                       tokens(색·크기), base, components(버튼 역할), pages, motion, landing
+    ├── js/                        스와이프·업로드·검색·알림 등 필요한 화면의 스크립트
+    ├── manifest.json, sw.js       홈 화면 추가(PWA), 서비스 워커(푸시 수신)
+    └── icons/
+```
+
 ---
- 
+
 ## 5. 데이터베이스 설계
- 
-> 이 부분은 실제 스키마(DDL 또는 엔티티)에 맞춰 채워 넣으세요.
- 
-확인된 테이블: `users`(가입 상한을 세는 기준), `categories`(폴더), `push_subscription`(기기별 알림 주소), `notification_log`(알림 발송 기록). 사진 테이블과 컬럼은 코드를 보고 정리하세요.
- 
+
+MySQL 8.4, 테이블 11개. 기준은 `docs/erd.md`, 배포용 DDL 전체는 저장소의 [`schema.sql`](schema.sql)입니다. enum은 `VARCHAR`로 저장하고 값 확인은 애플리케이션이 합니다. 엔티티를 바꾸면 `deploy/compare-schema.sh`로 `schema.sql`과 대조합니다.
+
+### ERD
+
+```mermaid
+erDiagram
+    users ||--o{ category : "폴더"
+    users ||--o{ screenshot : "사진"
+    users ||--o{ tag : "태그"
+    users ||--o{ link : ""
+    users ||--o{ push_subscription : "기기"
+    category |o--o{ screenshot : "정리 완료일 때만"
+    category |o--o{ draft : ""
+    category |o--o{ analysis_result : ""
+    category |o--o{ link : ""
+    screenshot ||--o| draft : "임시 저장"
+    screenshot ||--o| analysis_result : "AI 제안"
+    screenshot ||--o{ screenshot_tag : ""
+    tag ||--o{ screenshot_tag : ""
+    screenshot ||--o{ notification_log : "발송 기록"
+
+    users {
+        bigint id PK
+        varchar email UK
+        varchar password_hash "BCrypt"
+        datetime storage_agreed_at
+        datetime ai_agreed_at "NULL=미동의"
+        int notify_days "1~30, 기본 3"
+    }
+    category {
+        bigint id PK
+        bigint user_id FK
+        varchar name "사용자별 유일"
+        bit alert_enabled
+        bit favorite
+    }
+    screenshot {
+        bigint id PK
+        bigint user_id FK
+        bigint category_id FK "정리 완료일 때만"
+        varchar file_path UK "UUID 파일명"
+        varchar file_hash "사용자별 중복 방지"
+        varchar status
+        bit later
+        varchar expiry_status
+        date expiry_date
+        datetime used_at
+        bigint version "낙관적 락"
+    }
+    draft {
+        bigint screenshot_id PK
+        varchar action
+    }
+    analysis_result {
+        bigint screenshot_id PK
+        varchar evidence "근거 문장"
+        datetime applied_at "NULL=미적용"
+    }
+    notification_log {
+        bigint id PK
+        bigint screenshot_id FK
+        date target_expiry_date "같은 만료일은 1회만"
+        varchar status
+        int attempt_count
+    }
+    push_subscription {
+        bigint id PK
+        bigint user_id FK
+        varchar endpoint_hash UK
+    }
+```
+
+`persistent_logins`(자동 로그인 토큰)는 FK 없이 `username = users.email`로 연결돼서 그림에서 뺐습니다. `link`는 테이블만 있고 이번 범위에서는 화면과 엔티티를 만들지 않았습니다.
+
+### 테이블 요약
+
+| 테이블 | 핵심 컬럼 | 제약·인덱스 | 설명 |
+|---|---|---|---|
+| `users` | `email`, `password_hash`, `storage_agreed_at`, `ai_agreed_at`, `notify_days`, `created_at` | UK `email` | 계정. 가입 인원 상한을 이 행 수로 셈 |
+| `category` | `user_id`, `name`(30), `alert_enabled`, `favorite` | UK `(user_id, name)` | 폴더. 코드와 DB 이름은 `category`, 화면에서는 "폴더" |
+| `screenshot` | `user_id`, `category_id`, `file_path`, `content_type`, `file_hash`, `status`, `later`, `title`, `extracted_text`, `memo`, `taken_on`, `uploaded_at`, `expiry_status`, `expiry_date`, `used_at`, `retry_count`, `analysis_request_id`, `analysis_requested_at`, `version` | UK `file_path`, UK `(user_id, file_hash)`, IDX `(user_id, status, later)`, `(user_id, category_id)`, `(expiry_status, expiry_date)` | 사진과 정리 상태. 파일은 `uploads/`(웹 공개 폴더 밖)에 UUID 이름으로 저장 |
+| `draft` | `screenshot_id`(PK), `category_id`, `title`, `memo`, `tags`, `expiry_choice`, `expiry_date`, `action`, `updated_at` | FK `category` ON DELETE SET NULL | 사용자 모드의 임시 저장. 사진당 1개 |
+| `analysis_result` | `screenshot_id`(PK), `category_id`, `title`, `tags`, `expiry_date`, `evidence`, `failure_reason`, `applied_at`, `created_at` | FK `category` ON DELETE SET NULL | AI 제안. '정리 적용' 전까지 사진에 반영하지 않음 |
+| `tag` | `user_id`, `name`(15) | UK `(user_id, name)` | 사용자별 태그 |
+| `screenshot_tag` | `screenshot_id`, `tag_id` | 복합 PK | 사진과 태그 연결 |
+| `link` | `user_id`, `category_id`, `url`, `title`, `description` | FK `category` ON DELETE SET NULL | 링크 저장용(이번 범위에서는 미사용) |
+| `push_subscription` | `user_id`, `endpoint`, `endpoint_hash`, `p256dh`, `auth` | UK `endpoint_hash` | 알림 받을 기기. 같은 기기를 다른 계정이 구독하면 새 계정으로 옮김 |
+| `notification_log` | `screenshot_id`, `target_expiry_date`, `status`, `attempt_count`, `last_attempted_at`, `sent_at` | UK `(screenshot_id, target_expiry_date)` | 발송 기록. 같은 만료일을 두 번 보내지 않게 하고, 재시도는 같은 행의 `attempt_count`를 올림 |
+| `persistent_logins` | `series`(PK), `username`, `token`, `last_used` | IDX `username` | Spring Security 자동 로그인 토큰 |
+
+### 설계 포인트
+
 | 설계 포인트 | 내용 |
 |---|---|
-| 탈퇴 | `users` 행을 삭제하므로 가입 상한의 자리가 다시 생깁니다. |
+| 상태 | `screenshot.status`는 `UNORGANIZED` → `ANALYZING` → `REVIEW_PENDING` → `ORGANIZED`(분석 실패는 `ANALYSIS_FAILED`). `later`(나중에)는 상태와 별도의 표시이며 미정리에만 붙음 |
+| 불변 규칙 | `ORGANIZED`이면 `category`가 있고 `later=false`, `later=true`이면 `UNORGANIZED`이고 `category=NULL`. DB가 아니라 domain 코드가 지킴 |
+| AI 제안 분리 | AI가 낸 폴더·태그·만료일은 `analysis_result`에만 두고, 사용자가 '정리 적용'을 눌러야 `screenshot`에 반영 (7장 ①) |
+| 만료일 상태 | `UNCONFIRMED`(미확인) / `CONFIRMED`(확인) / `NONE`(없음). 알림은 확인한 날짜만 사용. "확인 필요", "다가오는 알림", "지난 항목"은 저장하지 않고 계산 |
+| 중복 방지 | 업로드는 `(user_id, file_hash)`, 알림은 `(screenshot_id, target_expiry_date)` 유니크. `version` 컬럼으로 중복 적용·동시 수정 방지 |
+| 폴더 삭제 | `screenshot`은 서비스가 먼저 '나중에' 상태로 옮김(DB FK는 RESTRICT로 누락 방지). `link`·`draft`·`analysis_result`는 `SET NULL` |
+| 사진 삭제 | `draft`, `analysis_result`, `screenshot_tag`, `notification_log`를 함께 지우고 파일은 커밋 뒤에 삭제 |
+| 탈퇴 | 사용자의 모든 행을 삭제하므로 가입 상한의 자리가 다시 생깁니다. 파일도 함께 삭제 |
 | 알림 연결 | 알림 주소(`push_subscription`)는 계정이 아니라 **기기**에 대응합니다. 계정을 바꾸면 이전 계정과의 연결을 끊습니다(7장 ⑤). |
- 
+| 스키마 변경 | 개발은 `ddl-auto=update`, 테스트는 `create-drop`, 배포는 `validate`. 배포 DB는 `schema.sql`을 빈 DB에 한 번 적용하고 이후 변경은 ALTER SQL로 남김(Flyway 미사용) |
+
 ---
- 
+
 ## 6. API 명세
- 
-> 이 부분은 실제 컨트롤러에 맞춰 채워 넣으세요. 화면은 Thymeleaf가 렌더링하므로 JSON API와 화면 경로를 나눠서 적으면 좋습니다.
- 
-| 메서드 | 경로 | 설명 | 비고 |
-|---|---|---|---|
-| GET | `/` | 로그아웃 상태: 랜딩, 로그인 상태: 홈 | |
-| POST | `/push/device-check` | 이 기기의 알림 주소가 다른 계정에 연결돼 있으면 연결 삭제 | 로그인·CSRF 필요 |
- 
+
+화면은 Thymeleaf가 렌더링하므로 **화면 경로**와 **JSON·비동기 경로**를 나눠 적었습니다.
+
+- 공통: 아래 "공개" 표시가 없는 경로는 모두 로그인이 필요하고, 모든 POST·PUT은 CSRF 토큰이 필요합니다(비동기 요청 포함).
+- 모든 조회·수정·삭제는 서비스에서 **소유자 확인**을 합니다. 본인 것이 아니면 처리하지 않습니다.
+- 화면 경로의 POST는 처리 뒤 `redirect:`로 돌아가는 폼 전송입니다.
+
+### 6-1. JSON·비동기 경로
+
+| 메서드 | 경로 | 설명 | 요청 | 응답 |
+|---|---|---|---|---|
+| POST | `/screenshots` | 스크린샷 업로드. 화면에서 5장씩 나눠 전송 | `multipart/form-data`: `files`(1~5장), `lastModified`(쉼표로 구분한 촬영 시각 참고값) | `200` `{ result, summary }`(성공·중복·실패 결과와 장수 요약), 1~5장이 아니면 `400` |
+| GET | `/screenshots/{id}/image` | 본인 사진 원본 보기 | | 이미지 바이너리(`Content-Type`은 저장한 형식) |
+| PUT | `/screenshots/{id}/draft` | 사용자 모드 임시 저장(입력이 바뀔 때마다) | JSON `{ categoryId, tags, memo, action, expiryChoice, expiryDate }` | `204`. 입력 오류 `400`, 이미 정리했거나 분석 중이면 `409` `{ message }` |
+| GET | `/ai/status.json` | AI 분석 진행 상태(상태 화면이 주기적으로 읽음) | 쿼리 `item`(스크린샷 id, 여러 개) | `200` JSON(항목별 상태·진행) |
+| POST | `/push/subscriptions` | 이 기기의 알림 주소 등록 | JSON `{ endpoint, p256dh, auth }` | `204`. 형식 오류 `400`, 푸시 설정 없음 `503`, 같은 기기 동시 요청 `409` `{ message }` |
+| POST | `/push/device-check` | 이 기기의 알림 주소가 **다른 계정**에 연결돼 있으면 연결 삭제 | JSON `{ endpoint }` | `204`(결과는 알려 주지 않음) |
+| POST | `/push/test` | 로그인한 본인 기기에만 테스트 알림 발송 | | `200` `{ sent, expired, failed }` |
+| POST | `/search/results` | 검색어 입력 중 결과 부분만 다시 읽기. 검색어를 주소가 아닌 본문으로 보냄 | 폼 `q`, `folder`(선택) | 결과 목록 HTML 조각 |
+
+오류 응답은 `{ "message": "…" }` 형태입니다.
+
+### 6-2. 화면 경로
+
+**시작·계정**
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| GET | `/` | 로그아웃 상태: 랜딩(공개), 로그인 상태: 홈 |
+| GET | `/login` | 로그인 화면 (공개) |
+| POST | `/login` | 로그인. 필드 `email`, `password`, `remember-me`(자동 로그인, 30일). 같은 이메일+IP 5회 실패 시 5분 차단 |
+| POST | `/logout` | 로그아웃. 모든 기기의 자동 로그인 토큰과 현재 기기의 푸시 구독 삭제 |
+| GET / POST | `/signup` | 가입 화면 / 가입(공개). 가입하면 바로 로그인. 가입 인원 상한과 IP당 1시간 10회 제한 |
+| GET | `/welcome` | 가입 직후 홈 화면 추가 안내(한 번) |
+| GET | `/privacy`, `/terms` | 개인정보처리방침, 이용약관 (공개) |
+| GET / POST | `/settings/withdraw` | 회원 탈퇴 확인 화면 / 비밀번호 확인 후 탈퇴 |
+
+**홈·정리**
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| GET | `/` | 홈(최근 폴더, 미정리 장수, 업로드·정리하기) |
+| GET | `/sort` | 사용자 모드. `later=true`면 '나중에' 항목, `item`으로 시작 위치 지정 |
+| GET | `/sort/result` | 사용자 모드 결과 확인 |
+| POST | `/sort/apply` | 정리 적용(`item=스크린샷id_임시저장버전`). 한 트랜잭션, 중복 적용 방지 |
+| GET | `/ai` | AI 모드: 정리할 사진 선택 |
+| POST | `/ai/request` | 분석 요청. 동의 전이면 동의 화면으로, 한도를 넘으면 안내 |
+| GET | `/ai/status` | 분석 진행 상태 화면 |
+| GET | `/ai/review` | 분석 결과 최종 확인 |
+| POST | `/ai/review/apply` | AI 모드 정리 적용 |
+
+**보관함·폴더·검색**
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| GET | `/archive` | 보관함(폴더 격자) |
+| GET | `/archive/categories/{id}` | 폴더 안의 사진 |
+| GET | `/archive/later` | '나중에' 사진 |
+| POST | `/archive/categories/{id}/remove` | 선택한 사진을 폴더에서 빼기('나중에'로 이동). 만료일 경고 장수 `removeAck` 확인 |
+| POST | `/archive/categories/{id}/delete-selected` | 선택한 사진 삭제 |
+| POST | `/archive/later/delete-selected` | '나중에'에서 선택한 사진 삭제 |
+| GET | `/archive/screenshots/{id}` | 사진 상세 |
+| POST | `/archive/screenshots/{id}/expiry` | 상세에서 만료일 지정(`choice`, `date`) |
+| POST | `/archive/screenshots/{id}/remove` | 상세에서 폴더에서 빼기 |
+| GET / POST | `/archive/screenshots/{id}/delete` | 삭제 확인 화면 / 삭제 |
+| GET | `/categories` | 폴더 편집 |
+| POST | `/categories` | 폴더 추가 |
+| POST | `/categories/{id}/rename` | 폴더 이름 변경 |
+| GET / POST | `/categories/{id}/delete` | 폴더 삭제 확인 / 삭제 |
+| GET | `/search` | 검색 화면 |
+| POST | `/search` | 검색(JavaScript 없이 보낸 경우). 검색어는 본문으로만 받고 기록하지 않음 |
+
+**알림·설정**
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| GET | `/notifications` | 알림 탭(확인 필요, 다가오는 알림, 지난 항목). `all`로 펼칠 구역 지정 |
+| GET / POST | `/notifications/{id}/expiry` | 만료일 지정 화면 / 지정(`choice`: 등록·나중에 확인·없음, `date`) |
+| GET / POST | `/notifications/{id}/used` | 사용 완료 확인 / 사용 완료 처리 |
+| GET | `/settings` | 설정 탭 |
+| GET / POST | `/settings/notifications` | 알림 설정 화면 / (`/folders/{id}`로 폴더별 켜기·끄기, `/days`로 알림 일수) |
+| GET / POST | `/settings/ai` | AI 분석 동의 변경·철회 |
+| GET | `/settings/home-screen` | 홈 화면 추가 안내 |
+| POST | `/guide/next`, `/guide/skip`, `/guide/finish`, `/guide/replay` | 첫 방문 탭 안내: 다음, 건너뛰기, 시작하기, 다시 보기 |
+| GET | `/push` | 예전 알림 시험 주소. 알림 설정으로 이동 |
+
+정적 파일(`/css/**`, `/js/**`, `/icons/**`, `/manifest.json`, `/sw.js`)과 `/error`도 로그인 없이 열립니다.
+
 ---
  
 ## 7. 주요 설계 사항
@@ -305,4 +518,3 @@ AI가 폴더·태그·만료일을 제안하지만 저장은 항상 사용자가
 - **개인정보를 최소한으로 다루는 설계:** 숫자 가리기, 검색어 미기록, 읽기 전용 운영 접속, 탈퇴 시 삭제처럼 서비스 전반에 걸친 원칙을 정하고 한계를 숨기지 않고 알리는 것의 중요성을 배웠습니다.
 - **AI와 함께 개발하는 방식:** 무엇을 만들지 기획하고 결정하는 일은 사람이, 구현은 Claude Code가 맡고, 자동 테스트와 실제 기기 확인으로 검증했습니다. AI가 코드를 써도 요구사항을 정하고 결과를 확인하는 책임은 개발자에게 있다는 점을 느꼈습니다.
 - **사용자 입장에서의 설계:** 사용 흐름(올리기, 정리, 검색, 알림)에 맞춰 화면과 문구, 버튼 위치를 반복해서 다듬었고, "카테고리"를 "폴더"로 바꾸는 것처럼 용어 하나도 사용자 기준으로 정했습니다.
- 

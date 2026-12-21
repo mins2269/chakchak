@@ -11,6 +11,7 @@
    모자라면 카드 영역이 180px까지 줄고, 그래도 모자라면(낮은 화면, 큰 글자) 가운데 영역이 스크롤된다. */
 .page.home { gap: 0; }
 /* 버튼과 떠 있는 탭바 사이는 16px */
+.page.has-tabbar.home { padding-bottom: calc(var(--tabbar-space) + 16px); }
 body:has(> .tabbar) > main.page.home { padding-bottom: calc(var(--tabbar-space) + 16px); }
 /* 제목 영역은 예전 제목(46px 한 줄, 17px 두 줄)의 높이만 차지해 아래의 카드와 버튼이 움직이지 않는다.
    내용은 18px 위에서 시작하고, 차지한 높이를 넘는 검색 입구의 아랫부분은 위의 빈칸(20px 이상)에 놓인다. */
@@ -46,6 +47,8 @@ body:has(> .tabbar) > main.page.home { padding-bottom: calc(var(--tabbar-space) 
 .folder-stage.folders-2 { --fit: .763; }
 .folder-stage.folders-1 { --fit: 1.439; }
 body:has(> .tabbar) > main.page.home > .folder-stage { flex-shrink: 1; }
+/* 높이가 640px보다 낮은 화면에서는 카드 영역을 140px까지 더 줄인다. dvh를 모르면 180px 그대로다. */
+.page.home > .folder-stage { min-height: clamp(140px, 100dvh - 460px, 180px); }
 .folder-card {
     --u: calc(100cqh / 218);
     --tilt: 0deg;
@@ -114,6 +117,13 @@ body:has(> .tabbar) > main.page.home > .folder-stage { flex-shrink: 1; }
 .counts { margin-top: 12px; }
 .counts h2 { font-size: 24px; line-height: 1.3; font-weight: 900; }
 .home-actions { display: flex; flex-direction: column; gap: 10px; }
+/* 그래도 내용이 넘치면(아주 낮은 화면, 큰 글자) 두 버튼은 탭바 위에 붙어 있고 나머지가 그 뒤로 스크롤된다.
+   버튼 아래는 화면 끝까지 배경색으로 채워 내용이 비치지 않게 한다. :has()가 없으면 문서가 스크롤되므로 탭바만큼 위에 붙인다. */
+.page.home > .home-actions { position: sticky; bottom: calc(var(--tabbar-space) + 16px); z-index: 3; background: var(--page-bg); }
+body:has(> .tabbar) > main.page.home > .home-actions { bottom: 0; }
+.page.home > .home-actions::after {
+    content: ''; position: absolute; top: 100%; left: 0; right: 0; height: calc(var(--tabbar-space) + 16px); background: var(--page-bg);
+}
 /* 홈의 두 버튼은 공통 버튼 색의 예외다: 올리기의 파랑 테두리와 비활성 글씨색을 예전대로 둔다. */
 .home-actions .btn { width: 100%; }
 .home-actions .btn-secondary { border: 2px solid var(--blue); color: var(--blue); font-weight: 700; }
@@ -347,6 +357,7 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 /* 두 버튼은 사진 길이와 상관없이 탭바 8px 위에 둔다. 버튼 위의 흰 여백 18px은 본문 간격 12px과 합한 값이다.
    버튼 아래는 화면 끝까지 흰색으로 채워 내용이 비치지 않게 하고, 끝까지 내리면 모든 내용이 버튼 위에 보인다. */
 body:has(> .tabbar) > main.page.detail { padding-bottom: calc(var(--tabbar-space) + 8px); scroll-padding-bottom: calc(var(--tabbar-space) + 70px); }
-.detail-actions { position: sticky; bottom: 0; z-index: 1; margin: auto calc(-1 * var(--side)) 0; padding: 6px var(--side) 0; background: var(--surface); }
+.detail-actions { position: sticky; bottom: var(--tabbar-space); z-index: 1; margin: auto calc(-1 * var(--side)) 0; padding: 6px var(--side) 0; background: var(--surface); }
+body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .detail-actions::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: calc(var(--tabbar-space) + 8px); background: var(--surface); }
 .expiry-warning { margin-top: 8px; font-weight: 700; }

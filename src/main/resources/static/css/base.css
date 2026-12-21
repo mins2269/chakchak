@@ -56,6 +56,10 @@ html { scroll-padding-top: calc(var(--top-fill) + 8px); }
 /* 탭바가 없는 화면은 본문이 아래 안전 영역을 비운다. */
 .page:last-of-type:not(.has-tabbar) { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 
+/* 탭바 자리는 :has()를 모르는 구형 브라우저에서도 비운다. 아래 '앱 셸'의 규칙은 그런 브라우저에서 모두 무시된다. */
+.page.has-tabbar { padding-bottom: calc(var(--tabbar-space) + 20px); }
+html { scroll-padding-bottom: var(--tabbar-space); }
+
 h1, h2, p, ul, fieldset, form { margin: 0; }
 ul { padding: 0; list-style: none; }
 fieldset { padding: 0; border: 0; min-width: 0; }

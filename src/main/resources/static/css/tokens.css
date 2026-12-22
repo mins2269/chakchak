@@ -42,9 +42,34 @@
     --top-fill: max(env(safe-area-inset-top), 12px);
     /* 단색 영역과 첫 내용 사이 */
     --top-gap: 16px;
+
+    /* 떠 있는 유리 탭바. 크기는 이 앱의 시안 값이며 Apple 공식 수치가 아니다. */
     --tabbar-height: 64px;
+    --tabbar-radius: 32px;
+    --tabbar-side: 16px;
+    /* 안전 영역 위로 띄우는 간격 */
+    --tabbar-gap: 12px;
+    --tabbar-border: 1px;
+    --tabbar-pad: 5px;
+    --tabbar-column-gap: 2px;
+    --tabbar-blur: 24px;
+    /* 배경의 왼쪽 위 불투명도. 오른쪽 아래는 0.16 낮다. */
+    --tabbar-bg-alpha: .82;
+    --tabbar-tint: 252, 252, 254;
+    --tabbar-solid: #fcfcfe;
+    --tabbar-edge: rgba(255, 255, 255, .8);
+    --tabbar-shadow: 0 8px 24px rgba(20, 30, 60, .14);
+    --tabbar-highlight: inset 0 1px 0 rgba(255, 255, 255, .9);
+    --tabbar-text: #3f4350;
+    --tabbar-selected: rgba(17, 17, 20, .09);
+    --tabbar-label: 12px;
+    /* 탭바 뒤에서 내용이 흐려지는 띠 */
+    --tabbar-fade-height: calc(130px + env(safe-area-inset-bottom));
+    --tabbar-fade-strength: 92%;
+    /* 마지막 내용과 탭바 사이 (홈과 상세는 pages.css에서 따로 정한다) */
+    --tabbar-clear: 24px;
     /* 화면 아래에서 띄우는 높이 */
-    --tabbar-bottom: calc(env(safe-area-inset-bottom) + 8px);
+    --tabbar-bottom: calc(env(safe-area-inset-bottom) + var(--tabbar-gap));
     /* 본문 아래에 탭바만큼 비우는 높이 */
     --tabbar-space: calc(var(--tabbar-height) + var(--tabbar-bottom));
 }

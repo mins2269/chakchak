@@ -57,7 +57,7 @@ html { scroll-padding-top: calc(var(--top-fill) + 8px); }
 .page:last-of-type:not(.has-tabbar) { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 
 /* 탭바 자리는 :has()를 모르는 구형 브라우저에서도 비운다. 아래 '앱 셸'의 규칙은 그런 브라우저에서 모두 무시된다. */
-.page.has-tabbar { padding-bottom: calc(var(--tabbar-space) + 20px); }
+.page.has-tabbar { padding-bottom: calc(var(--tabbar-space) + var(--tabbar-clear)); }
 html { scroll-padding-bottom: var(--tabbar-space); }
 
 h1, h2, p, ul, fieldset, form { margin: 0; }
@@ -84,7 +84,7 @@ body:has(> .tabbar) { height: 100vh; height: 100dvh; min-height: 0; overflow: hi
 body:has(> .tabbar) > main.page {
     flex: 1 1 0; min-height: 0;
     /* 떠 있는 탭바 뒤에 마지막 내용이 가려지지 않게 비운다. */
-    padding-bottom: calc(var(--tabbar-space) + 20px);
+    padding-bottom: calc(var(--tabbar-space) + var(--tabbar-clear));
     scroll-padding-bottom: calc(var(--tabbar-space) + 12px);
     overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }

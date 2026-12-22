@@ -166,7 +166,7 @@ textarea { padding: 9px 12px; line-height: 1.5; resize: vertical; }
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     backdrop-filter: blur(var(--tabbar-blur)) saturate(180%);
 }
-.tabbar a {
+.tabbar a, .tabbar-copy {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     min-width: var(--touch); min-height: var(--touch);
     border-radius: calc(var(--tabbar-radius) - var(--tabbar-pad));
@@ -174,7 +174,23 @@ textarea { padding: 9px 12px; line-height: 1.5; resize: vertical; }
     text-decoration: none; white-space: nowrap;
 }
 .tabbar svg { width: 24px; height: 24px; flex-shrink: 0; fill: currentColor; }
-.tabbar a[aria-current="page"] { background: var(--tabbar-selected); color: var(--text); font-weight: 700; }
+.tabbar a[aria-current="page"] { background: var(--tabbar-selected); color: var(--tabbar-selected-color); font-weight: 700; }
+
+/* 탭 이동 모션(tabbar.js). 렌즈가 움직이는 동안 목적지는 아직 선택색과 캡슐이 없고, 가라앉을 때 부드럽게 바뀐다. */
+.tabbar:not(.moving) a { transition: color var(--tabbar-motion-color), background-color var(--tabbar-motion-color); }
+.tabbar.moving a[aria-current="page"] { background: transparent; color: var(--tabbar-text); }
+/* 렌즈에는 흐림(backdrop-filter)을 쓰지 않는다. */
+.tabbar-lens {
+    position: absolute; overflow: hidden; isolation: isolate; pointer-events: none;
+    border: 1px solid var(--tabbar-lens-edge);
+    border-radius: calc(var(--tabbar-radius) - var(--tabbar-pad));
+    background: var(--tabbar-lens-bg);
+    box-shadow: var(--tabbar-lens-shadow);
+}
+.tabbar-lens-tint { position: absolute; inset: 0; background: var(--tabbar-selected); }
+/* 탭 행의 파란 복제본. 렌즈 안에서만 확대해 보인다. */
+.tabbar-mirror { position: absolute; }
+.tabbar-copy { position: absolute; color: var(--tabbar-selected-color); font-weight: 700; }
 
 /* 투명도 줄이기·대비 높이기: 불투명한 배경으로 바꾼다. 앞의 것을 모르는 브라우저(Safari)는 뒤의 것만 본다. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

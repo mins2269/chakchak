@@ -63,6 +63,25 @@
     --tabbar-text: #3f4350;
     --tabbar-selected: rgba(17, 17, 20, .09);
     --tabbar-label: 12px;
+    --tabbar-selected-color: var(--blue);
+    /* 탭 이동 모션 (tabbar.js가 읽는다). 시간은 ms, 이징은 cubic-bezier()만 쓴다. */
+    --tabbar-motion-press: 150ms;
+    --tabbar-motion-travel-delay: 50ms;
+    --tabbar-motion-travel: 270ms;
+    /* 렌즈가 가라앉기 시작하는 때와 걸리는 시간. 둘의 합이 전체 길이다. */
+    --tabbar-motion-settle-at: 250ms;
+    --tabbar-motion-settle: 150ms;
+    --tabbar-motion-color: 200ms;
+    --tabbar-motion-ease: cubic-bezier(.34, 1.4, .64, 1);
+    --tabbar-press-scale: 1.04;
+    --tabbar-lens-scale: 1.18;
+    --tabbar-lens-zoom: 1.15;
+    /* 목적지를 지나치는 거리의 상한 */
+    --tabbar-lens-overshoot: 6px;
+    /* 원래 글자가 겹쳐 보이지 않게 거의 불투명하다. */
+    --tabbar-lens-bg: linear-gradient(135deg, rgba(255, 255, 255, .97), rgba(248, 249, 252, .93));
+    --tabbar-lens-edge: rgba(255, 255, 255, .95);
+    --tabbar-lens-shadow: 0 0 0 .5px rgba(17, 17, 20, .1), 0 4px 14px rgba(20, 30, 60, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
     /* 탭바 뒤에서 내용이 흐려지는 띠 */
     --tabbar-fade-height: calc(130px + env(safe-area-inset-bottom));
     --tabbar-fade-strength: 92%;

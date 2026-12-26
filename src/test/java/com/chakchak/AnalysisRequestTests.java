@@ -330,7 +330,7 @@ class AnalysisRequestTests extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Google 제품 개선에 쓰일 수 있어요")))
                 .andExpect(content().string(containsString("동의하고 분석")))
-                .andExpect(content().string(containsString("동의하지 않고 사용자 모드로 정리")))
+                .andExpect(content().string(containsString("동의하지 않고 직접 정리하기")))
                 .andExpect(content().string(containsString("value=\"" + first.getId() + "\"")))
                 .andExpect(content().string(containsString("value=\"" + second.getId() + "\"")));
         assertThat(first.getStatus()).isEqualTo(ScreenshotStatus.UNORGANIZED);

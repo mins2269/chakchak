@@ -263,7 +263,7 @@ class AnalysisProcessTests extends IntegrationTest {
         mockMvc.perform(get("/ai/status").param("item", screenshot.getId().toString()).with(user(me)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("잠시 후 다시 시도")))
-                .andExpect(content().string(containsString("href=\"/sort?item=" + screenshot.getId() + "\"")));
+                .andExpect(content().string(containsString("href=\"/organize?pick=" + screenshot.getId() + "\"")));
     }
 
     @Test

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('직접 정리하기 - 착착', '#ffffff')}"></th:block>
+</head>
+<body class="glow">
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page flow">
+    <header class="bar">
+        <a class="chevron" th:href="@{/}" aria-label="뒤로">‹</a>
+        <h1>직접 정리하기</h1>
+    </header>
+    <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
+
+    <th:block th:if="${#lists.isEmpty(photos)}">
+        <p class="empty">정리할 사진이 없어요.</p>
+        <a class="btn flow-bottom" th:href="@{/}">홈으로</a>
+    </th:block>
+    <th:block th:unless="${#lists.isEmpty(photos)}">
+        <p class="note">정리할 사진을 고르거나, 한 번에 모두 정리하세요.</p>
+        <form id="pick-form" th:action="@{/organize}" method="get">
+            <ul class="shots">
+                <li class="shot" th:each="photo : ${photos}">
+                    <label th:attr="aria-label=|사진 ${photoStat.count}, 촬영일 ${photo.takenOn}|">
+                        <input type="checkbox" name="pick" th:value="${photo.id}" th:disabled="${photo.analyzing}"
+                               th:attr="data-pending=${photo.expiryPending}">
+                        <img th:src="@{/screenshots/{id}/image(id=${photo.id})}" alt="" loading="lazy">
+                        <span class="mark" th:unless="${photo.analyzing}" aria-hidden="true"></span>
+                        <span class="state" th:if="${photo.analyzing}">분석 중</span>
+                    </label>
+                </li>
+            </ul>
+        </form>
+        <div class="flow-bottom">
+            <p class="note center" id="pick-limit" hidden>한 번에 50장까지 정리해요.</p>
+            <button type="submit" form="pick-form" id="pick-go"></button>
+            <button type="button" id="pick-delete" class="btn-text text-danger" data-sheet-open="delete-sheet"
+                    aria-haspopup="dialog" hidden></button>
+        </div>
+    </th:block>
+</main>
+<div th:replace="~{fragments/photo-delete :: sheet('pick')}"></div>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/photo-pick.js}"></script>
+</body>
+</html>

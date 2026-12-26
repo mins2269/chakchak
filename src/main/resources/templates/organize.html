@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('정리하기 - 착착', '#ffffff')}"></th:block>
+</head>
+<body class="glow">
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page flow organize" id="organize" th:attr="data-from=${fromUnsorted} ? 'unsorted' : 'pick'">
+    <header class="bar">
+        <a class="chevron" id="organize-back" aria-label="이전으로"
+           th:href="${fromUnsorted} ? @{/archive/unsorted} : @{/pick}">‹</a>
+        <h1>정리하기<span id="organize-count"></span></h1>
+    </header>
+
+    <th:block th:if="${#lists.isEmpty(items)}">
+        <p class="empty">정리할 사진이 없어요.</p>
+        <a class="btn flow-bottom" th:href="@{/}">홈으로</a>
+    </th:block>
+
+    <form class="organize-item" th:each="item : ${items}" th:attr="data-id=${item.id},data-pending=${item.expiryPending}"
+          th:action="@{/organize/{id}(id=${item.id})}" method="post" hidden novalidate>
+        <img class="organize-photo" th:src="@{/screenshots/{id}/image(id=${item.id})}" th:attr="alt=|정리할 사진, 촬영일 ${item.takenOn}|" loading="lazy">
+        <div class="folder-chips" role="radiogroup" aria-label="폴더 선택">
+            <label class="glass" th:each="category : ${categories}">
+                <input type="radio" name="categoryId" th:value="${category.id}" th:checked="${category.id == item.categoryId}"
+                       th:attr="data-alert=${category.alertEnabled}">
+                <svg th:replace="~{fragments/icons :: icon(${category.icon}, 22)}"></svg>
+                <span th:text="${category.name}"></span>
+            </label>
+        </div>
+        <label class="field expiry-field" hidden>만료 알림
+            <input type="date" name="expiryDate" aria-label="만료일" th:value="${item.expiryDate}"></label>
+        <p class="past-date" role="status" hidden>지난 날짜예요.</p>
+        <input class="field" name="title" maxlength="200" aria-label="제목" placeholder="제목 (필수)" th:value="${item.title}">
+        <input class="field" name="memo" maxlength="1000" aria-label="메모" placeholder="메모 (선택)" th:value="${item.memo}">
+        <p class="alert" role="alert" hidden></p>
+        <button type="submit" class="organize-done">완료</button>
+        <div class="organize-links">
+            <button type="button" class="btn-text text-sub organize-later">나중에</button>
+            <button type="button" class="btn-text text-danger organize-delete" data-sheet-open="delete-sheet" aria-haspopup="dialog">삭제</button>
+        </div>
+    </form>
+</main>
+<div id="delete-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="delete-heading" class="sheet-heading">1장을 삭제하시겠어요?</h2>
+        <p class="sheet-text">퍼키에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+        <div class="actions">
+            <p class="box box-danger" id="delete-warning" hidden>만료일이 있는 사진이 1장 있어요. 삭제하면 만료 알림도 함께 사라져요.</p>
+            <button type="button" class="btn-danger btn-no-icon" id="delete-yes">삭제</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/organize.js}"></script>
+</body>
+</html>

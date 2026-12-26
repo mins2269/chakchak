@@ -36,7 +36,7 @@ class ButtonStyleTests {
                 String attributes = matcher.group(2);
                 if (matcher.group(3).equals("삭제")) {
                     deletes++;
-                    assertThat(attributes).as(file + " 삭제").containsPattern("btn-danger|act-danger");
+                    assertThat(attributes).as(file + " 삭제").containsPattern("btn-danger|act-danger|btn-text text-danger");
                 }
                 if (matcher.group(3).equals("취소") && !attributes.contains("search-cancel")) {
                     cancels++;
@@ -48,7 +48,7 @@ class ButtonStyleTests {
             }
         }
         assertThat(deletes).isGreaterThanOrEqualTo(6);
-        assertThat(cancels).isEqualTo(9);
+        assertThat(cancels).isEqualTo(11);
     }
 
     @Test

@@ -6,13 +6,14 @@
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar detail">
-    <!--/* 뒤로 가기와 선택한 탭은 열어 온 곳을 따른다. from: search, notifications, 없으면 보관함 */-->
+    <!--/* 뒤로 가기와 선택한 탭은 열어 온 곳을 따른다. from: search, notifications, done(정리 결과), 없으면 보관함 */-->
     <a class="back topbar" th:if="${from == 'search'}" th:href="@{/search} + '#return'" data-back="/search">‹ 검색</a>
     <a class="back topbar" th:if="${from == 'notifications'}" th:href="${inboxUrl}" data-back="/notifications">‹ 알림</a>
+    <a class="back topbar" th:if="${from == 'done'}" th:href="${doneUrl}" data-back="/organize/done">‹ 정리 결과</a>
     <th:block th:if="${from == null}">
         <a class="back topbar" th:if="${screenshot.categoryId}" th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}">‹ 폴더로</a>
-        <a class="back topbar" th:if="${screenshot.later}" th:href="@{/archive/later}">‹ 폴더로</a>
-        <a class="back topbar" th:if="${screenshot.categoryId == null and !screenshot.later}" th:href="@{/archive}">‹ 보관함</a>
+        <a class="back topbar" th:if="${screenshot.later}" th:href="@{/archive/unsorted}">‹ 미정리</a>
+        <a class="back topbar" th:if="${screenshot.categoryId == null and !screenshot.later}" th:href="@{/archive/unsorted}">‹ 미정리</a>
     </th:block>
     <h1 class="sr-only">스크린샷</h1>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
@@ -41,7 +42,7 @@
                     : @{/archive/screenshots/{id}/delete(id=${screenshot.id},from=${from},back='detail')}">삭제</a>
     </div>
 </main>
-<nav th:replace="~{fragments/layout :: tabbar(${from == 'search' ? 'home' : (from == 'notifications' ? 'notifications' : 'archive')})}"></nav>
+<nav th:replace="~{fragments/layout :: tabbar(${from == 'search' or from == 'done' ? 'home' : (from == 'notifications' ? 'notifications' : 'archive')})}"></nav>
 <!--/* 알림이 켜진 폴더에서 지나지 않은 만료일이 있는 사진을 뺄 때. 이 경고가 있으면 expiry도 있어 sheet.js를 읽는다. */-->
 <div id="remove-sheet" class="sheet-layer" th:if="${screenshot.removeWarning != null}" hidden>
     <div class="sheet-dim" data-sheet-close></div>

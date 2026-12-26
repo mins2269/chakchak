@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('정리 결과 - 착착', '#ffffff')}"></th:block>
+</head>
+<body class="glow">
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page flow done">
+    <header class="done-head">
+        <span class="perky-float"><svg th:replace="~{fragments/perky :: perky(96, 'done')}"></svg></span>
+        <h1 th:text="${result.left > 0} ? |${#lists.size(result.items)}장 정리했어요| : '정리 끝!'"></h1>
+        <p><span th:text="${result.left > 0} ? '고른 폴더에 넣었어요.' : |${#lists.size(result.items)}장을 폴더에 넣었어요.|"></span><br>고칠 것이 있으면 눌러 주세요.</p>
+    </header>
+    <ul class="done-list">
+        <li th:each="item : ${result.items}">
+            <a class="glass" th:href="@{/archive/screenshots/{id}(id=${item.id},from='done')}">
+                <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="">
+                <span><strong th:text="${item.title}"></strong><small th:text="${item.folder}"></small></span>
+                <i aria-hidden="true">›</i>
+            </a>
+        </li>
+    </ul>
+    <p class="note center" th:if="${result.left > 0}" th:text="|${result.left}장은 미정리에 남아 있어요.|"></p>
+    <div class="flow-bottom">
+        <a class="btn" th:href="@{/archive}">보관함 보기</a>
+        <a class="btn-text" th:href="@{/}">홈으로</a>
+    </div>
+</main>
+<script th:src="@{/js/perky.js}"></script>
+</body>
+</html>

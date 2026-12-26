@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* 고른 사진을 지우는 확인창. photo-pick.js가 장수와 만료일 안내를 채운다. */-->
+<div th:fragment="sheet(back)" id="delete-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="delete-heading" class="sheet-heading"></h2>
+        <p class="sheet-text">퍼키에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+        <form id="delete-form" class="actions" th:action="@{/archive/unsorted/delete-selected}" method="post">
+            <input type="hidden" name="back" th:value="${back}">
+            <input type="hidden" name="deleteAck" value="0">
+            <div id="delete-items"></div>
+            <p class="box box-danger" id="delete-warning" hidden></p>
+            <button type="submit" class="btn-danger btn-no-icon">삭제</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

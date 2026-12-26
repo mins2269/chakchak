@@ -14,6 +14,7 @@ import com.chakchak.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
@@ -22,10 +23,13 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -302,6 +306,65 @@ class OrganizeTests extends IntegrationTest {
                         .param("name", "뺏기").param("icon", "cup"))
                 .andExpect(status().isNotFound());
         assertThat(theirs.getName()).isEqualTo("쿠폰");
+    }
+
+    @Test
+    void 고르기_화면은_본인의_미정리_사진만_보여준다() throws Exception {
+        Screenshot mine = upload(me);
+        Screenshot organized = upload(me);
+        organized.organize(study);
+        Screenshot notMine = upload(other);
+        screenshotRepository.flush();
+
+        mockMvc.perform(get("/pick").with(user(me)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"" + mine.getId() + "\"")))
+                .andExpect(content().string(not(containsString("/screenshots/" + organized.getId() + "/image"))))
+                .andExpect(content().string(not(containsString("/screenshots/" + notMine.getId() + "/image"))));
+    }
+
+    @Test
+    void 정리_화면은_남의_사진을_골라도_담지_않는다() throws Exception {
+        Screenshot mine = upload(me);
+        Screenshot notMine = upload(other);
+
+        mockMvc.perform(get("/organize").with(user(me))
+                        .param("pick", mine.getId().toString(), notMine.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-id=\"" + mine.getId() + "\"")))
+                .andExpect(content().string(not(containsString("data-id=\"" + notMine.getId() + "\""))));
+    }
+
+    @Test
+    void 결과_화면은_정리한_것만_보여주고_상세의_뒤로_가기가_돌아온다() throws Exception {
+        Screenshot done = upload(me);
+        done.organize(study);
+        done.rename("스택 정리");
+        Screenshot left = upload(me);
+        Screenshot notMine = upload(other);
+        notMine.organize(theirs);
+        notMine.rename("남의 제목");
+        screenshotRepository.flush();
+        MockHttpSession session = new MockHttpSession();
+
+        mockMvc.perform(get("/organize/done").with(user(me)).session(session).param("item",
+                        done.getId().toString(), left.getId().toString(), notMine.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("스택 정리")))
+                .andExpect(content().string(containsString("1장 정리했어요")))
+                .andExpect(content().string(containsString("1장은 미정리에 남아 있어요.")))
+                .andExpect(content().string(not(containsString("남의 제목"))));
+        mockMvc.perform(get("/archive/screenshots/{id}", done.getId()).param("from", "done")
+                        .with(user(me)).session(session))
+                .andExpect(content().string(containsString("href=\"/organize/done?item=" + done.getId())));
+    }
+
+    @Test
+    void 정리한_것이_없으면_결과_대신_홈으로_간다() throws Exception {
+        Screenshot left = upload(me);
+
+        mockMvc.perform(get("/organize/done").with(user(me)).param("item", left.getId().toString()))
+                .andExpect(redirectedUrl("/"));
     }
 
     private Category folder(LoginUser owner, String name) {

@@ -313,3 +313,24 @@ body:has(> .tabbar) > main.page.detail { padding-bottom: calc(var(--tabbar-space
 body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .detail-actions::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: calc(var(--tabbar-space) + 8px); background: var(--surface); }
 .expiry-warning { margin-top: 8px; font-weight: 700; }
+
+/* ---- 직접 정리 ---- */
+.organize-item { display: flex; flex-direction: column; gap: 8px; }
+.organize-item[hidden] { display: none; }
+.organize-photo { display: block; align-self: center; width: auto; max-width: 100%; height: 400px; max-height: 50dvh; border-radius: 20px; object-fit: contain; }
+.organize-item .folder-chips { margin-top: 4px; }
+.expiry-field[hidden] { display: none; }
+.past-date { padding: 0 18px; color: var(--danger); font-size: 13px; }
+.organize-done { margin-top: 6px; }
+.organize-links { display: flex; justify-content: center; gap: 40px; }
+
+.done-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 14px; text-align: center; }
+.done-head h1 { font-size: 28px; font-weight: 900; letter-spacing: -1px; }
+.done-head p { color: var(--muted); font-size: 14px; }
+.done-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.done-list a { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 20px; color: var(--text); text-decoration: none; }
+.done-list img { width: 44px; height: 62px; flex-shrink: 0; border-radius: 10px; object-fit: cover; }
+.done-list span { flex: 1; min-width: 0; }
+.done-list strong { display: block; overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.done-list small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.done-list i { color: #8a8a90; font-style: normal; }

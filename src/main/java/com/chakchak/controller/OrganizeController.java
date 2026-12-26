@@ -11,6 +11,7 @@ import com.chakchak.service.ExpiryWarningRequiredException;
 import com.chakchak.service.LibraryService;
 import com.chakchak.service.OrganizeService;
 import com.chakchak.service.ScreenshotNotSortableException;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -80,11 +81,13 @@ public class OrganizeController {
     /** @param items 이번에 넘겨 본 사진 */
     @GetMapping("/organize/done")
     public String done(@AuthenticationPrincipal LoginUser loginUser,
-                       @RequestParam(value = "item", defaultValue = "") List<Long> items, Model model) {
+                       @RequestParam(value = "item", defaultValue = "") List<Long> items, HttpSession session,
+                       Model model) {
         DoneResult result = libraryService.done(loginUser.getId(), items);
         if (result.items().isEmpty()) {
             return "redirect:/";
         }
+        DoneReturn.remember(session, items);
         model.addAttribute("result", result);
         return "organize-done";
     }

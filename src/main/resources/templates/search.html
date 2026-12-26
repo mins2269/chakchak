@@ -3,17 +3,21 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('검색 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar search">
     <form id="search-form" class="search-form" role="search" th:action="@{/search}" method="post" autocomplete="off"
           th:data-url="@{/search/results}">
+        <header class="bar">
+            <a id="search-cancel" class="chevron" th:href="@{/}" aria-label="뒤로">‹</a>
+            <h1>검색</h1>
+        </header>
         <div class="search-bar">
-            <input type="search" id="search-input" name="q" th:value="${q}" maxlength="100" autofocus
-                   placeholder="무엇을 찾으세요? 예: 치킨 쿠폰" aria-label="검색어" enterkeyhint="search"
+            <input type="search" class="field" id="search-input" name="q" th:value="${q}" maxlength="100" autofocus
+                   placeholder="폴더, 제목, 메모로 검색" aria-label="검색어" enterkeyhint="search"
                    autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16.5 16.5L21 21"/></svg>
             <button type="submit" class="sr-only">검색</button>
-            <a id="search-cancel" class="search-cancel" th:href="@{/}">취소</a>
         </div>
         <fieldset class="search-folders">
             <legend class="sr-only">폴더</legend>
@@ -33,7 +37,7 @@
     <!--/* 결과 영역 밖에 두어 입력 전, 결과 있음, 0건에서 모두 아래에 한 번 보인다. */-->
     <p class="search-ocr">사진 속 글자 검색은 AI 모드로 정리한 사진만 돼요</p>
     <!--/* 검색어를 지웠을 때 서버에 묻지 않고 되돌린다. */-->
-    <template id="search-guide"><p class="search-note">폴더, 태그, 메모로 찾아요.</p></template>
+    <template id="search-guide"><p class="search-note">폴더, 제목, 메모로 찾아요.</p></template>
     <noscript><p class="sub">키보드의 검색 키를 눌러 검색해 주세요.</p></noscript>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>

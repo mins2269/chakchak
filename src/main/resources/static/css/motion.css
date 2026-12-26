@@ -34,8 +34,6 @@
     @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
     /* 선택 창에서 이동할 때 탭바가 어두운 바깥 위로 떠오르지 않게 한다. */
     .sheet-open .tabbar { view-transition-name: none; }
-    .option { transition: transform 100ms ease-out; }
-    .option:active { transform: scale(.98); }
 
     /* 퍼키 둥실 3초 10px, 카드 3.6초 9px, 올리기 버튼 1.3초 scale 1.06 */
     .perky-float { display: block; animation: perky-float 3s ease-in-out infinite; }

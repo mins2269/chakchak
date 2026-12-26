@@ -294,28 +294,13 @@ body.selecting > main.page { padding-bottom: 160px; }
 /* ---- 검색 ---- */
 .search-form { display: flex; flex-direction: column; gap: 10px; }
 .search-folders { min-width: 0; margin: 0; padding: 0; border: 0; }
-.search-bar { display: flex; align-items: center; gap: 4px; }
-.search-bar input {
-    flex: 1; min-width: 0; height: var(--touch); padding: 0 16px; -webkit-appearance: none; appearance: none;
-    border: 1.5px solid var(--input-line); border-radius: 22px; background: var(--surface);
-    color: var(--text); font-family: inherit; font-size: 16px; text-overflow: ellipsis;
-}
-.search-bar input::placeholder { color: var(--sub); font-size: 14px; }
-.search-cancel { display: flex; flex-shrink: 0; align-items: center; justify-content: center; min-width: var(--touch); min-height: var(--touch); font-size: 15px; text-decoration: none; }
+.search-bar { position: relative; }
+.search-bar input { padding-right: 48px; }
+.search-bar input::placeholder { color: var(--hint); }
+.search-bar svg { position: absolute; top: 14px; right: 16px; pointer-events: none; }
 .search-body { display: flex; flex-direction: column; gap: 10px; }
 .search-note { font-size: 13px; color: var(--sub); text-align: center; }
 .search-ocr { font-size: 12px; color: var(--sub); text-align: center; }
-.search-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; color: var(--text); text-decoration: none; }
-.search-item:hover { color: var(--text); }
-.search-item .thumb { object-position: center top; border: 1px solid var(--line); }
-.search-item .row-main { display: flex; flex-direction: column; gap: 2px; }
-.search-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.search-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.search-date { flex-shrink: 0; font-size: 12px; color: var(--sub); }
-.search-snippet { font-size: 13px; line-height: 1.5; color: var(--sub); }
-.search-tags { font-size: 12px; line-height: 1.6; color: var(--blue); }
-.search-snippet b { font-weight: 900; color: var(--text); }
-.search-tags b { font-weight: 900; }
 
 /* ---- 상세 ---- */
 .detail-date { margin-top: -4px; font-size: 12px; text-align: center; color: var(--sub); }

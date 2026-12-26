@@ -159,7 +159,7 @@ class SearchTests extends IntegrationTest {
     }
 
     @Test
-    void 일치한_글자를_굵게_하고_앞뒤_20자를_보여주며_제목은_보여주지_않는다() throws Exception {
+    void 일치한_곳을_찾고_결과는_제목과_태그_없이_사진만_보여준다() throws Exception {
         String text = "가".repeat(30) + "치킨" + "나".repeat(30);
         Screenshot screenshot = screenshot(me, "extractedText", "숨은 제목", text, "<b>메모</b>");
 
@@ -169,14 +169,13 @@ class SearchTests extends IntegrationTest {
                 new TextPart("치킨", true), new TextPart("나".repeat(20), false), new TextPart("…", false));
         assertThat(item.tags()).isEmpty();
         results(me, "치킨", null)
-                .andExpect(content().string(containsString("<b>치킨</b>")))
-                .andExpect(content().string(containsString("<strong class=\"list-folder\">미정리</strong>")))
-                .andExpect(content().string(containsString(">11/02</span>")))
+                .andExpect(content().string(containsString("class=\"shots\"")))
+                .andExpect(content().string(containsString("/screenshots/" + screenshot.getId() + "/image")))
                 .andExpect(content().string(containsString("?from=search")))
+                .andExpect(content().string(not(containsString("치킨나"))))
                 .andExpect(content().string(not(containsString("숨은 제목"))));
         // 제목은 계속 찾는다.
         assertThat(ids(me, "숨은")).containsExactly(screenshot.getId());
-        results(me, "메모", null).andExpect(content().string(containsString("&lt;b&gt;<b>메모</b>&lt;/b&gt;")));
     }
 
     @Test
@@ -254,9 +253,9 @@ class SearchTests extends IntegrationTest {
         mockMvc.perform(get("/search")).andExpect(redirectedUrl("/login"));
         mockMvc.perform(post("/search/results").with(user(me)).param("q", "쿠폰")).andExpect(status().isForbidden());
         mockMvc.perform(get("/search").with(user(me))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("폴더, 태그, 메모로 찾아요.")))
+                .andExpect(content().string(containsString("폴더, 제목, 메모로 찾아요.")))
                 .andExpect(content().string(containsString("사진 속 글자 검색은 AI 모드로 정리한 사진만 돼요")))
-                .andExpect(content().string(containsString("무엇을 찾으세요? 예: 치킨 쿠폰")))
+                .andExpect(content().string(containsString("폴더, 제목, 메모로 검색")))
                 .andExpect(content().string(containsString("class=\"top-fill\"")))
                 .andExpect(content().string(containsString("class=\"tabbar\"")))
                 .andExpect(content().string(containsString(">전체</span>")))

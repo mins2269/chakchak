@@ -5,6 +5,7 @@ import com.chakchak.domain.ExpiryChoice;
 import com.chakchak.domain.InvalidDraftException;
 import com.chakchak.dto.AnalysisRequestResult;
 import com.chakchak.dto.AnalysisStatus;
+import com.chakchak.dto.AnalysisPlan;
 import com.chakchak.dto.ApplySummary;
 import com.chakchak.dto.ReviewDecision;
 import com.chakchak.dto.ReviewItem;
@@ -53,6 +54,14 @@ public class AiController {
         model.addAttribute("later", later);
         model.addAttribute("select", analysisRequestService.open(loginUser.getId(), later));
         return "ai-select";
+    }
+
+    /** 미정리에서 '퍼키에게 맡기기'를 눌렀을 때 지금 분석할 수 있는 사진 */
+    @GetMapping("/ai/plan")
+    @ResponseBody
+    public AnalysisPlan plan(@AuthenticationPrincipal LoginUser loginUser,
+                             @RequestParam(value = "pick", defaultValue = "") List<Long> picked) {
+        return analysisRequestService.plan(loginUser.getId(), picked);
     }
 
     /**

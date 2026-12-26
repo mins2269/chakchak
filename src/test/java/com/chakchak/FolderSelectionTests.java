@@ -62,7 +62,7 @@ class FolderSelectionTests extends IntegrationTest {
                         .param("item", first.getId().toString(), elsewhere.getId().toString())
                         .param("removeAck", "1"))
                 .andExpect(redirectedUrl("/archive/categories/" + folder.getId()))
-                .andExpect(flash().attribute("message", "1장을 '나중에'로 옮겼어요."));
+                .andExpect(flash().attribute("message", "1장을 '미정리'로 옮겼어요."));
 
         assertThat(first.isLater()).isTrue();
         assertThat(first.getCategory()).isNull();
@@ -135,7 +135,7 @@ class FolderSelectionTests extends IntegrationTest {
 
         mockMvc.perform(post("/archive/screenshots/{id}/remove", screenshot.getId()).with(user(me)).with(csrf()))
                 .andExpect(redirectedUrl("/archive/categories/" + folder.getId()))
-                .andExpect(flash().attribute("message", "'나중에'로 옮겼어요."));
+                .andExpect(flash().attribute("message", "'미정리'로 옮겼어요."));
 
         assertThat(screenshot.isLater()).isTrue();
         mockMvc.perform(get("/archive/screenshots/{id}", screenshot.getId()).with(user(me)))
@@ -202,7 +202,7 @@ class FolderSelectionTests extends IntegrationTest {
 
         // 지난 만료일만 있으면 경고 없이 진행한다.
         mockMvc.perform(post("/archive/screenshots/{id}/remove", past.getId()).with(user(me)).with(csrf()))
-                .andExpect(flash().attribute("message", "'나중에'로 옮겼어요."));
+                .andExpect(flash().attribute("message", "'미정리'로 옮겼어요."));
         mockMvc.perform(post(url + "/delete-selected").with(user(me)).with(csrf())
                 .param("item", dueToday.getId().toString()).param("deleteAck", "1"));
         assertThat(screenshotRepository.findById(dueToday.getId())).isEmpty();
@@ -222,7 +222,7 @@ class FolderSelectionTests extends IntegrationTest {
                 .andExpect(content().string(containsString("삭제하면 만료 알림도 함께 사라져요.")));
         mockMvc.perform(post("/archive/categories/{id}/remove", quiet.getId()).with(user(me)).with(csrf())
                         .param("item", screenshot.getId().toString()))
-                .andExpect(flash().attribute("message", "1장을 '나중에'로 옮겼어요."));
+                .andExpect(flash().attribute("message", "1장을 '미정리'로 옮겼어요."));
         assertThat(screenshot.isLater()).isTrue();
     }
 

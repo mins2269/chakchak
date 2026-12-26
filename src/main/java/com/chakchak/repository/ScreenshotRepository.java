@@ -105,4 +105,10 @@ public interface ScreenshotRepository
     /** '나중에' 여부로 나눠, 주어진 상태가 아닌 항목. 오래 전에 올린 것부터. '미정리' 조회에 쓴다. */
     List<Screenshot> findAllByUserIdAndLaterAndStatusNotOrderByUploadedAtAscIdAsc(
             Long userId, boolean later, ScreenshotStatus status);
+
+    /** 주어진 상태가 아닌 항목. 오래 전에 올린 것부터. '미정리' 조회에 쓴다. */
+    List<Screenshot> findAllByUserIdAndStatusNotOrderByUploadedAtAscIdAsc(Long userId, ScreenshotStatus status);
+
+    /** 주어진 상태의 항목. 오래 전에 올린 것부터. */
+    List<Screenshot> findAllByUserIdAndStatusInOrderByUploadedAtAscIdAsc(Long userId, Collection<ScreenshotStatus> statuses);
 }

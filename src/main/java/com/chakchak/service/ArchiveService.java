@@ -32,7 +32,7 @@ public class ArchiveService {
         List<Folder> folders = categoryService.findMine(userId).stream()
                 .map(category -> new Folder(category.id(), category.name(),
                         screenshotRepository.countByUserIdAndCategoryId(userId, category.id()),
-                        category.alertEnabled()))
+                        category.alertEnabled(), category.icon()))
                 .toList();
         return new Archive(folders, screenshotRepository.countByUserIdAndLaterTrue(userId));
     }

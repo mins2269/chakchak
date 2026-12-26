@@ -8,6 +8,7 @@ import com.chakchak.domain.ScreenshotStatus;
 import com.chakchak.domain.User;
 import com.chakchak.dto.AnalysisItem;
 import com.chakchak.dto.AnalysisItemState;
+import com.chakchak.dto.AnalysisPlan;
 import com.chakchak.dto.AnalysisRequestResult;
 import com.chakchak.dto.AnalysisSelect;
 import com.chakchak.dto.AnalysisTask;
@@ -57,8 +58,9 @@ public class AnalysisRequestService {
      */
     @Transactional(readOnly = true)
     public AnalysisSelect open(Long userId, boolean later) {
-        List<Screenshot> targets = screenshotRepository
-                .findAllByUserIdAndLaterAndStatusInOrderByUploadedAtAscIdAsc(userId, later, LISTED);
+        List<Screenshot> targets = later
+                ? screenshotRepository.findAllByUserIdAndLaterAndStatusInOrderByUploadedAtAscIdAsc(userId, true, LISTED)
+                : screenshotRepository.findAllByUserIdAndStatusInOrderByUploadedAtAscIdAsc(userId, LISTED);
         Map<Long, AnalysisResult> results = resultsOf(targets);
         Set<Long> sentToday = userAiQuota.sentToday(userId);
         List<AnalysisItem> items = targets.stream()
@@ -73,6 +75,41 @@ public class AnalysisRequestService {
         int analyzing = (int) screenshotRepository.countByUserIdAndStatus(userId, ScreenshotStatus.ANALYZING);
         return new AnalysisSelect(items, analyzing, agreed, MAX_ITEMS, remainingToday(userId, sentToday),
                 USER_LIMIT_MESSAGE);
+    }
+
+    /**
+     * 고른 사진 가운데 지금 AI로 보낼 수 있는 것. 오래 올린 순서로 한 번의 장수와 오늘 남은 장수까지만 담는다.
+     * 본인의 것이 아닌 id는 대상에 없으므로 빠진다. 실제 요청은 {@link #request}가 다시 확인한다.
+     */
+    @Transactional(readOnly = true)
+    public AnalysisPlan plan(Long userId, List<Long> screenshotIds) {
+        Set<Long> wanted = new HashSet<>(screenshotIds);
+        List<Screenshot> targets = screenshotRepository
+                .findAllByUserIdAndStatusInOrderByUploadedAtAscIdAsc(userId, LISTED).stream()
+                .filter(screenshot -> wanted.contains(screenshot.getId()))
+                .toList();
+        Map<Long, AnalysisResult> results = resultsOf(targets);
+        Set<Long> sentToday = userAiQuota.sentToday(userId);
+        int remaining = remainingToday(userId, sentToday);
+        int left = remaining;
+        List<Long> chosen = new ArrayList<>();
+        for (Screenshot screenshot : targets) {
+            AnalysisResult result = results.get(screenshot.getId());
+            if (chosen.size() == MAX_ITEMS) {
+                break;
+            }
+            if (!screenshot.canRequestAnalysis(result)) {
+                continue;
+            }
+            if (usesQuota(screenshot, result, sentToday)) {
+                if (left == 0) {
+                    continue;
+                }
+                left--;
+            }
+            chosen.add(screenshot.getId());
+        }
+        return new AnalysisPlan(screenshotIds.size(), chosen, remaining, MAX_ITEMS);
     }
 
     /**

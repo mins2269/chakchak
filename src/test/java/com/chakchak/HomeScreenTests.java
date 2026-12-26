@@ -115,13 +115,13 @@ class HomeScreenTests extends IntegrationTest {
     }
 
     @Test
-    void 사진이_있는_카테고리만_폴더로_세고_나중에만_남으면_정리하기를_끈다() throws Exception {
+    void 사진이_있는_카테고리만_폴더로_세고_나중에_항목도_정리할_수_있다() throws Exception {
         upload(me, 0).organize(categories(me).get(0));
         upload(me, 0).moveToLater();
 
         assertThat(screenshotService.recentFolders(me.getId()).cards()).hasSize(1);
         home(me).andExpect(content().string(containsString("folder-stage folders-1")))
-                .andExpect(content().string(matchesPattern(SORT_OFF)));
+                .andExpect(content().string(not(matchesPattern(SORT_OFF))));
     }
 
     @Test

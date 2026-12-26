@@ -1,11 +1,14 @@
 package com.chakchak.service;
 
+import com.chakchak.domain.Category;
 import com.chakchak.domain.Screenshot;
+import com.chakchak.domain.ScreenshotStatus;
 import com.chakchak.repository.ScreenshotRepository;
 import com.chakchak.repository.UserRepository;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -25,6 +28,7 @@ public class FolderSelectionService {
     private final ScreenshotRemover screenshotRemover;
     private final FileStorage fileStorage;
     private final TransactionTemplate transactionTemplate;
+    private final ApplicationEventPublisher events;
 
     /**
      * 사진은 지우지 않고 '나중에'로 옮긴다. 확인한 만료일은 보관한다.
@@ -79,6 +83,48 @@ public class FolderSelectionService {
             return targets.stream()
                     .map(screenshotRemover::remove)
                     .toList();
+        });
+        // 파일은 커밋한 뒤에 지운다.
+        filePaths.forEach(fileStorage::delete);
+        return filePaths.size();
+    }
+
+    /**
+     * 고른 사진을 다른 폴더로 옮긴다. 제목, 메모, 만료일은 그대로 둔다.
+     *
+     * @return 옮긴 장수
+     */
+    public int move(Long userId, Long sourceId, Long targetId, List<Long> screenshotIds) {
+        return transactionTemplate.execute(status -> {
+            lockUser(userId);
+            categoryService.getOwned(userId, sourceId);
+            Category target = categoryService.getOwned(userId, targetId);
+            List<Screenshot> targets = owned(userId, screenshotIds).stream()
+                    .filter(screenshot -> isIn(screenshot, sourceId))
+                    .toList();
+            targets.forEach(screenshot -> screenshot.organize(target));
+            // 알림이 켜진 폴더로 옮기면 확인해 둔 만료일을 다시 등록한 것으로 본다.
+            if (target.isAlertEnabled()) {
+                events.publishEvent(new AlertRegisteredEvent(targets.stream().map(Screenshot::getId).toList()));
+            }
+            return targets.size();
+        });
+    }
+
+    /**
+     * '미정리'에서 고른 사진을 지운다. 그사이 정리했거나 분석 중인 것은 건너뛴다.
+     *
+     * @return 지운 장수
+     */
+    public int deleteUnsorted(Long userId, List<Long> screenshotIds, int seen) {
+        List<String> filePaths = transactionTemplate.execute(status -> {
+            lockUser(userId);
+            List<Screenshot> targets = owned(userId, screenshotIds).stream()
+                    .filter(screenshot -> screenshot.getStatus() != ScreenshotStatus.ORGANIZED
+                            && screenshot.getStatus() != ScreenshotStatus.ANALYZING)
+                    .toList();
+            ExpiryWarning.requireSeenBeforeDeleting(targets, seen);
+            return targets.stream().map(screenshotRemover::remove).toList();
         });
         // 파일은 커밋한 뒤에 지운다.
         filePaths.forEach(fileStorage::delete);

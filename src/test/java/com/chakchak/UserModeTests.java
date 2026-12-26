@@ -169,14 +169,14 @@ class UserModeTests extends IntegrationTest {
     }
 
     @Test
-    void 미정리와_나중에를_나눠_본인_것만_보여준다() {
+    void 나중에_항목도_미정리에_담고_본인_것만_보여준다() {
         Screenshot unorganized = screenshot(me);
         Screenshot later = screenshot(me);
         later.moveToLater();
         screenshot(other);
 
         assertThat(sortService.open(me.getId(), false).items()).extracting(SortItem::id)
-                .containsExactly(unorganized.getId());
+                .containsExactly(unorganized.getId(), later.getId());
         assertThat(sortService.open(me.getId(), true).items()).extracting(SortItem::id)
                 .containsExactly(later.getId());
     }

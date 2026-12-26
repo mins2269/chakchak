@@ -22,6 +22,7 @@ CREATE TABLE category (
     alert_enabled BIT(1)      NOT NULL,
     favorite      BIT(1)      NOT NULL,
     created_at    DATETIME(6) NOT NULL,
+    icon          VARCHAR(20),
     PRIMARY KEY (id),
     CONSTRAINT uk_category_user_name UNIQUE (user_id, name),
     CONSTRAINT fk_category_user FOREIGN KEY (user_id) REFERENCES users (id)
@@ -41,6 +42,7 @@ CREATE TABLE screenshot (
     memo                  VARCHAR(1000),
     taken_on              DATE         NOT NULL,
     uploaded_at           DATETIME(6)  NOT NULL,
+    organized_at          DATETIME(6),
     expiry_status         VARCHAR(20)  NOT NULL,
     expiry_date           DATE,
     used_at               DATETIME(6),

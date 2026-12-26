@@ -40,13 +40,29 @@ public class CategoryService {
 
     @Transactional
     public void add(Long userId, String name) {
-        String validName = Category.validName(name);
+        create(userId, name);
+    }
+
+    /** 아이콘과 알림까지 한 번에 정해 만든다. 새 폴더에는 사진이 없으므로 다시 알릴 것이 없다. */
+    @Transactional
+    public void add(Long userId, String name, String icon, boolean alert) {
+        Category category = create(userId, name);
+        if (icon != null) {
+            category.changeIcon(icon);
+        }
+        if (alert) {
+            category.enableAlert();
+        }
+    }
+
+    private Category create(Long userId, String name) {
+        String validName = Category.validNewName(name);
         if (categoryRepository.existsByUserIdAndName(userId, validName)) {
             throw new DuplicateCategoryNameException();
         }
         Category category = Category.create(userRepository.getReferenceById(userId), validName, Instant.now());
         try {
-            categoryRepository.saveAndFlush(category);
+            return categoryRepository.saveAndFlush(category);
         } catch (DataIntegrityViolationException e) {
             // 같은 이름을 동시에 추가한 경우
             throw new DuplicateCategoryNameException();
@@ -56,11 +72,11 @@ public class CategoryService {
     @Transactional
     public void rename(Long userId, Long categoryId, String name) {
         Category category = getOwned(userId, categoryId);
-        String validName = Category.validName(name);
-        if (categoryRepository.existsByUserIdAndNameAndIdNot(userId, validName, categoryId)) {
+        String stripped = name == null ? "" : name.strip();
+        if (categoryRepository.existsByUserIdAndNameAndIdNot(userId, stripped, categoryId)) {
             throw new DuplicateCategoryNameException();
         }
-        category.rename(validName);
+        category.rename(name);
         try {
             categoryRepository.flush();
         } catch (DataIntegrityViolationException e) {
@@ -93,6 +109,6 @@ public class CategoryService {
     }
 
     private CategoryResponse toResponse(Category category) {
-        return new CategoryResponse(category.getId(), category.getName(), category.isAlertEnabled());
+        return new CategoryResponse(category.getId(), category.getName(), category.isAlertEnabled(), category.iconKey());
     }
 }

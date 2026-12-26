@@ -6,6 +6,8 @@ import com.chakchak.domain.InvalidDraftException;
 import com.chakchak.dto.ScreenshotDetail;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.ArchiveService;
+import com.chakchak.service.CategoryService;
+import com.chakchak.service.LibraryService;
 import com.chakchak.service.DeleteService;
 import com.chakchak.service.ExpiryNotAvailableException;
 import com.chakchak.service.ExpiryService;
@@ -43,6 +45,8 @@ public class ArchiveController {
 
     private final TabGuide tabGuide;
     private final ArchiveService archiveService;
+    private final LibraryService libraryService;
+    private final CategoryService categoryService;
     private final ScreenshotService screenshotService;
     private final DeleteService deleteService;
     private final ExpiryService expiryService;
@@ -62,7 +66,46 @@ public class ArchiveController {
         model.addAttribute("folder", archiveService.category(loginUser.getId(), id));
         model.addAttribute("later", false);
         model.addAttribute("folderUrl", "/archive/categories/" + id);
+        model.addAttribute("moveTargets", categoryService.findMine(loginUser.getId()).stream()
+                .filter(category -> !category.id().equals(id))
+                .toList());
         return "archive-folder";
+    }
+
+    @GetMapping("/unsorted")
+    public String unsorted(@AuthenticationPrincipal LoginUser loginUser,
+                           @RequestParam(defaultValue = "false") boolean organized, Model model) {
+        model.addAttribute("photos", libraryService.unsorted(loginUser.getId()));
+        // 한 장을 정리하고 돌아온 경우
+        if (organized) {
+            model.addAttribute("message", "정리했어요.");
+        }
+        return "unsorted";
+    }
+
+    /** @param back 'pick'이면 사진 고르기 화면에서 지운 것이다. */
+    @PostMapping("/unsorted/delete-selected")
+    public String deleteSelectedUnsorted(@AuthenticationPrincipal LoginUser loginUser,
+                                         @RequestParam(name = "item", defaultValue = "") List<Long> items,
+                                         @RequestParam(name = "deleteAck", defaultValue = "0") int seen,
+                                         @RequestParam(required = false) String back,
+                                         RedirectAttributes redirectAttributes) {
+        try {
+            redirectAttributes.addFlashAttribute("message",
+                    deletedMessage(folderSelectionService.deleteUnsorted(loginUser.getId(), items, seen)));
+        } catch (ExpiryWarningRequiredException e) {
+            askAgain(redirectAttributes, e);
+        }
+        return "pick".equals(back) ? "redirect:/pick" : "redirect:/archive/unsorted";
+    }
+
+    @PostMapping("/categories/{id}/move")
+    public String moveSelected(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
+                               @RequestParam(name = "item", defaultValue = "") List<Long> items,
+                               @RequestParam Long target, RedirectAttributes redirectAttributes) {
+        int moved = folderSelectionService.move(loginUser.getId(), id, target, items);
+        redirectAttributes.addFlashAttribute("message", moved + "장을 옮겼어요.");
+        return "redirect:/archive/categories/" + id;
     }
 
     @GetMapping("/later")
@@ -80,7 +123,7 @@ public class ArchiveController {
                                  RedirectAttributes redirectAttributes) {
         try {
             int moved = folderSelectionService.removeFromFolder(loginUser.getId(), id, items, seen);
-            redirectAttributes.addFlashAttribute("message", moved + "장을 '나중에'로 옮겼어요.");
+            redirectAttributes.addFlashAttribute("message", moved + "장을 '미정리'로 옮겼어요.");
         } catch (ExpiryWarningRequiredException e) {
             askAgain(redirectAttributes, e);
         }
@@ -124,7 +167,7 @@ public class ArchiveController {
         ScreenshotDetail screenshot = archiveService.detail(loginUser.getId(), id);
         try {
             if (folderSelectionService.removeFromFolder(loginUser.getId(), id, seen)) {
-                redirectAttributes.addFlashAttribute("message", "'나중에'로 옮겼어요.");
+                redirectAttributes.addFlashAttribute("message", "'미정리'로 옮겼어요.");
             }
         } catch (ExpiryWarningRequiredException e) {
             askAgain(redirectAttributes, e);
@@ -200,7 +243,7 @@ public class ArchiveController {
         if (before.categoryId() != null) {
             return "/archive/categories/" + before.categoryId();
         }
-        return before.later() ? "/archive/later" : "/archive";
+        return "/archive/unsorted";
     }
 
     private static void askAgain(RedirectAttributes redirectAttributes, ExpiryWarningRequiredException e) {

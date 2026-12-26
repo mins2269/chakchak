@@ -129,7 +129,7 @@ class ApplyAndArchiveTests extends IntegrationTest {
         assertThat(screenshotService.summarize(me.getId())).satisfies(home -> {
             assertThat(home.total()).isEqualTo(3);
             assertThat(home.organized()).isEqualTo(1);
-            assertThat(home.unorganized()).isEqualTo(1);
+            assertThat(home.unorganized()).isEqualTo(2);
         });
         var archive = archiveService.folders(me.getId());
         assertThat(archive.folders().stream().mapToLong(Folder::count).sum()).isEqualTo(1);
@@ -327,7 +327,7 @@ class ApplyAndArchiveTests extends IntegrationTest {
         draft(me, screenshot, null, null, "메모", DraftAction.ORGANIZE);
 
         mockMvc.perform(post("/archive/screenshots/{id}/delete", screenshot.getId()).with(user(me)).with(csrf()))
-                .andExpect(redirectedUrl("/archive"));
+                .andExpect(redirectedUrl("/archive/unsorted"));
         flushAndClear();
 
         assertThat(screenshotRepository.count()).isZero();

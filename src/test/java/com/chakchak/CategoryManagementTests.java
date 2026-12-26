@@ -56,8 +56,8 @@ class CategoryManagementTests extends IntegrationTest {
     }
 
     @Test
-    void 이모지를_포함해_30자까지_추가한다() throws Exception {
-        String name = "😀".repeat(30);
+    void 이모지를_포함해_10자까지_추가한다() throws Exception {
+        String name = "😀".repeat(10);
 
         add(me, name).andExpect(flash().attributeCount(0));
 

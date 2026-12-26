@@ -87,12 +87,13 @@ class AnalysisRequestTests extends IntegrationTest {
 
         assertThat(select.items()).extracting(AnalysisItem::id).containsExactly(
                 fresh.getId(), retryable.getId(), exhausted.getId(), noText.getId(),
-                suggested.getId(), reviewing.getId());
+                suggested.getId(), reviewing.getId(), later.getId());
         assertThat(select.items()).extracting(AnalysisItem::state).containsExactly(
                 AnalysisItemState.NEW, AnalysisItemState.RETRYABLE, AnalysisItemState.FAILED_FINAL,
-                AnalysisItemState.FAILED_FINAL, AnalysisItemState.HAS_SUGGESTION, AnalysisItemState.HAS_SUGGESTION);
+                AnalysisItemState.FAILED_FINAL, AnalysisItemState.HAS_SUGGESTION, AnalysisItemState.HAS_SUGGESTION,
+                AnalysisItemState.NEW);
         assertThat(select.items()).extracting(AnalysisItem::selectable)
-                .containsExactly(true, true, false, false, true, true);
+                .containsExactly(true, true, false, false, true, true, true);
         assertThat(select.analyzingCount()).isEqualTo(1);
         assertThat(select.maxItems()).isEqualTo(20);
         assertThat(select.agreed()).isFalse();
@@ -362,9 +363,9 @@ class AnalysisRequestTests extends IntegrationTest {
     @Test
     void 홈과_나중에_폴더에서_AI_모드로_갈_수_있다() throws Exception {
         screenshot(me).moveToLater();
-        // '나중에'만 있으면 홈의 정리하기는 꺼져 있다.
+        // '나중에' 항목도 미정리이므로 홈의 정리하기가 켜진다.
         mockMvc.perform(get("/").with(user(me)))
-                .andExpect(content().string(matchesPattern("(?s).*id=\"sort-open\"[^>]*disabled=\"disabled\".*")));
+                .andExpect(content().string(not(matchesPattern("(?s).*id=\"sort-open\"[^>]*disabled=\"disabled\".*"))));
         screenshot(me);
 
         // 정리하기가 여는 선택 창의 두 링크는 기존 분류 흐름으로 간다.

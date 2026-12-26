@@ -113,6 +113,9 @@ public class Screenshot {
 
     private Instant usedAt;
 
+    /** 마지막으로 폴더에 넣은 시각. '최근 정리한' 순서에 쓴다. */
+    private Instant organizedAt;
+
     @Column(nullable = false)
     private int retryCount;
 
@@ -166,6 +169,7 @@ public class Screenshot {
         this.category = newCategory;
         this.status = ScreenshotStatus.ORGANIZED;
         this.later = false;
+        this.organizedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
         clearAnalysisRequest();
     }
 
@@ -180,6 +184,11 @@ public class Screenshot {
     }
 
     /** 제목을 바꾼다. 비우면 제목이 없다. */
+    /** 메모만 바꾼다. 저장해 둔 태그는 그대로 둔다. */
+    public void note(String newMemo) {
+        this.memo = newMemo;
+    }
+
     public void rename(String newTitle) {
         this.title = normalizeTitle(newTitle);
     }
@@ -226,6 +235,12 @@ public class Screenshot {
     public void confirmExpiry(LocalDate date) {
         this.expiryDate = Objects.requireNonNull(date, "만료일이 필요합니다.");
         this.expiryStatus = ExpiryStatus.CONFIRMED;
+    }
+
+    /** 확인해 둔 날짜를 지우면 다시 '확인 필요'가 된다. */
+    public void clearExpiry() {
+        this.expiryDate = null;
+        this.expiryStatus = ExpiryStatus.UNCONFIRMED;
     }
 
     public void markNoExpiry() {

@@ -1,77 +1,88 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('착착', '#f5f5f7')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('착착', '#ffffff')}"></th:block>
 </head>
-<body class="page-gray">
+<body class="glow home-page">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar home" th:attr="inert=${guide != null} ? 'inert' : null">
-    <header class="brand">
-        <div class="brand-name">착착</div>
-        <h1>찍어만 두세요, 착착 정리해 드려요</h1>
-        <a class="search-entry" th:href="@{/search}">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <span>무엇을 찾으세요? 예: 치킨 쿠폰</span>
-        </a>
+    <header class="home-top">
+        <span class="home-brand">퍼키</span>
+        <a class="round glass" th:href="@{/search}" aria-label="검색">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16.5 16.5L21 21"/></svg></a>
     </header>
+    <h1 class="hero" th:if="${home.unsorted > 0}">쌓인 <span id="unorganized-count" th:text="${home.unsorted}">0</span>장,<br>퍼키를 톡.</h1>
+    <h1 class="hero" th:unless="${home.unsorted > 0}">정리할 사진이<br>없어요.</h1>
 
-    <div class="spacer spacer-top"></div>
-
-    <th:block th:unless="${#lists.isEmpty(folders.cards)}">
-        <p class="folders-label">최근 분류한 폴더</p>
-        <div th:class="|folder-stage folders-${#lists.size(folders.cards)}|">
-            <a th:each="folder : ${folders.cards}" class="card folder-card"
-               th:classappend="${folder.coverId != null} ? 'has-cover'"
-               th:href="@{/archive/categories/{id}(id=${folder.categoryId})}">
-                <!--/* 대표 사진. 불러오지 못하면 home.js가 지우고 색 카드로 보여준다. */-->
-                <img th:if="${folder.coverId != null}" class="card-cover" th:src="@{/screenshots/{id}/image(id=${folder.coverId})}" alt="">
-                <span class="card-picture"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></span>
-                <span class="card-text">
-                    <strong th:text="${folder.name}"></strong>
-                    <span th:text="|${folder.count}장 · ${folder.lastUploaded}|"></span>
-                </span>
-            </a>
-        </div>
-    </th:block>
-
-    <th:block th:if="${#lists.isEmpty(folders.cards)}">
-        <div class="folder-stage folders-3 folders-empty" aria-hidden="true">
-            <span class="folder-card" th:each="n : ${#numbers.sequence(1, 3)}">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>
-            </span>
-        </div>
-        <section class="center empty-text">
-            <div id="empty-none" th:hidden="${summary.total > 0}">
-                <h2 class="empty-title">아직 저장한 스크린샷이 없어요</h2>
-                <p class="sub">스크린샷을 올려 분류하면<br>폴더가 이렇게 카드로 나타나요</p>
-            </div>
-            <div id="empty-unsorted" th:hidden="${summary.total == 0}">
-                <h2 class="empty-title">아직 분류한 폴더가 없어요</h2>
-                <p class="sub">미정리 스크린샷을 분류하면<br>폴더가 이렇게 카드로 나타나요</p>
-            </div>
-        </section>
-    </th:block>
-
-    <section id="home-counts" class="center counts" th:hidden="${summary.total == 0}">
-        <h2>미정리 <span id="unorganized-count" th:text="${summary.unorganized}">0</span>장</h2>
-    </section>
-
-    <div class="spacer"></div>
-
-    <!--/* 미정리가 없으면 정리하기를 끄고 올리기를 주 버튼으로 보여준다. upload.js가 같은 규칙으로 바꾼다. */-->
-    <div class="home-actions">
-        <button type="button" id="sort-open" data-sheet-open="sort-sheet" aria-haspopup="dialog" th:disabled="${summary.unorganized == 0}">정리하기</button>
-        <form id="upload-form" th:action="@{/screenshots}" method="post" enctype="multipart/form-data">
-            <label id="upload-button" class="btn upload-button" th:classappend="${summary.unorganized > 0} ? 'btn-secondary'">+ 스크린샷 올리기
-                <input type="file" id="upload-files" class="sr-only" accept="image/jpeg,image/png,image/webp" multiple></label>
-        </form>
+    <div class="stage">
+        <!--/* 떠다니는 미정리 사진. 장식이므로 읽지 않는다. */-->
+        <div th:each="id, at : ${home.cards}" th:class="|float-card glass float-${at.index}|" aria-hidden="true">
+            <img th:src="@{/screenshots/{id}/image(id=${id})}" alt=""></div>
+        <div class="float-card float-more glass" th:if="${home.unsorted > 3}" aria-hidden="true" th:text="|+${home.unsorted - 3}|"></div>
+        <button type="button" id="perky" class="perky-button" aria-label="퍼키 누르기"
+                th:attr="data-sheet-open=${home.unsorted > 0} ? 'ask' : null,aria-haspopup=${home.unsorted > 0} ? 'dialog' : null">
+            <span class="perky-float"><svg th:replace="~{fragments/perky :: perky(206, 'home')}"></svg></span>
+        </button>
+        <p class="hint" th:text="${home.unsorted > 0} ? '퍼키를 누르면 정리를 시작해요' : '새 스크린샷을 올려 주세요'"></p>
     </div>
 
+    <form id="upload-form" class="home-upload" th:action="@{/screenshots}" method="post" enctype="multipart/form-data">
+        <label id="upload-button" class="upload-button glass"><i aria-hidden="true">+</i> 스크린샷 올리기
+            <input type="file" id="upload-files" class="sr-only" accept="image/jpeg,image/png,image/webp" multiple></label>
+    </form>
     <noscript><p class="alert">업로드하려면 JavaScript를 켜 주세요.</p></noscript>
 </main>
+
+<!--/* 탭바의 손잡이: 누르거나 위로 끌면 패널이 열린다. */-->
+<button type="button" id="drawer-open" class="drawer-handle" aria-label="패널 올리기" aria-controls="drawer" aria-expanded="false"
+        th:attr="inert=${guide != null} ? 'inert' : null"><span></span></button>
 <nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>
+
+<div id="drawer-dim" class="drawer-dim" hidden></div>
+<section id="drawer" class="drawer" aria-label="최근 정리와 만료" hidden>
+    <button type="button" id="drawer-close" class="drawer-grab" aria-label="패널 내리기"><span></span></button>
+    <div class="drawer-body">
+        <h2>최근 폴더</h2>
+        <p class="drawer-empty" th:if="${#lists.isEmpty(home.recentFolders)}">아직 폴더에 넣은 사진이 없어요.</p>
+        <ul class="drawer-folders">
+            <li th:each="folder : ${home.recentFolders}"><a th:href="@{/archive/categories/{id}(id=${folder.categoryId})}">
+                <svg th:replace="~{fragments/icons :: icon(${folder.icon}, 23)}"></svg><span th:text="${folder.name}"></span></a></li>
+        </ul>
+        <div class="drawer-title"><h2>최근 정리한 스크린샷</h2><a th:href="@{/archive}" aria-label="최근 정리한 스크린샷 전체">전체 ›</a></div>
+        <p class="drawer-empty" th:if="${#lists.isEmpty(home.recent)}">아직 정리한 스크린샷이 없어요.</p>
+        <ul class="shots">
+            <li class="shot" th:each="id : ${home.recent}"><a th:href="@{/archive/screenshots/{id}(id=${id})}">
+                <img th:src="@{/screenshots/{id}/image(id=${id})}" alt="최근 정리한 스크린샷" loading="lazy"></a></li>
+        </ul>
+        <div class="drawer-title"><h2>곧 만료돼요</h2><a th:href="@{/notifications}" aria-label="곧 만료되는 항목 전체">전체 ›</a></div>
+        <p class="drawer-empty" th:if="${#lists.isEmpty(home.expiring)}">곧 만료되는 항목이 없어요.</p>
+        <ul class="shots">
+            <li class="shot" th:each="id : ${home.expiring}"><a th:href="@{/archive/screenshots/{id}(id=${id})}">
+                <img th:src="@{/screenshots/{id}/image(id=${id})}" alt="곧 만료되는 스크린샷" loading="lazy"></a></li>
+        </ul>
+    </div>
+</section>
+
+<!--/* 처음 한 번만: 손잡이를 알려준다. */-->
+<div id="coach" class="coach" th:if="${guide == null}" hidden>
+    <button type="button" class="coach-dim" aria-label="안내 닫기"></button>
+    <div class="coach-bubble"><strong>위로 올려 보세요</strong><span><b>최근 정리한</b> 스크린샷과 <b>곧 만료</b>될 것들</span></div>
+</div>
+
+<!--/* 퍼키를 누르면: 어떻게 정리할지 고른다. 바깥을 누르면 닫힌다. */-->
+<div id="ask" class="sheet-layer ask-layer" th:if="${home.unsorted > 0}" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" tabindex="-1">
+        <h2 id="ask-title" class="ask-bubble">어떻게 정리할까요?</h2>
+        <span class="perky-float" aria-hidden="true"><svg th:replace="~{fragments/perky :: perky(190, 'ask')}"></svg></span>
+        <a class="btn ask-button" th:href="@{/ai}">퍼키에게 맡기기</a>
+        <a class="btn btn-secondary ask-button" th:href="@{/pick}">직접 정리하기</a>
+    </div>
+</div>
+
 <div th:replace="~{fragments/layout :: tabGuide(${guide})}"></div>
 <div th:if="${message}" class="toast" role="status" data-timeout="4000" th:text="${message}"></div>
+<div id="empty-toast" class="toast" role="status" hidden>정리할 사진이 없어요.</div>
 
 <!--/* 업로드 결과는 한 줄로 알리고, 파일별 안내는 선택 창에서 보여준다. */-->
 <div id="upload-toast" class="toast" hidden>
@@ -88,10 +99,23 @@
         <button type="button" class="btn-secondary btn-mid sheet-button" data-sheet-close>닫기</button>
     </div>
 </div>
-<div th:replace="~{fragments/layout :: sortSheet(false)}"></div>
-<script th:src="@{/js/home.js}"></script>
+<!--/* 촬영 시간 정보가 없는 사진을 올리기 전에 묻는다. 닫으면 그 사진만 빼고 올린다. */-->
+<div id="untimed-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="untimed-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="untimed-heading" class="sheet-heading">업로드일로 저장할까요?</h2>
+        <p class="sheet-text"><span id="untimed-count">0</span>장은 촬영 시간 정보가 없어요.</p>
+        <div class="actions">
+            <button type="button" id="untimed-yes">업로드일로 저장</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </div>
+    </div>
+</div>
 <script th:src="@{/js/toast.js}"></script>
 <script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/perky.js}"></script>
+<script th:src="@{/js/home.js}"></script>
 <script th:src="@{/js/upload.js}"></script>
 <script th:src="@{/js/device-check.js}"></script>
 </body>

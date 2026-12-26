@@ -363,16 +363,15 @@ class AnalysisRequestTests extends IntegrationTest {
     @Test
     void 홈과_나중에_폴더에서_AI_모드로_갈_수_있다() throws Exception {
         screenshot(me).moveToLater();
-        // '나중에' 항목도 미정리이므로 홈의 정리하기가 켜진다.
+        // '나중에' 항목도 미정리이므로 홈의 퍼키가 선택 창을 연다.
         mockMvc.perform(get("/").with(user(me)))
-                .andExpect(content().string(not(matchesPattern("(?s).*id=\"sort-open\"[^>]*disabled=\"disabled\".*"))));
+                .andExpect(content().string(containsString("data-sheet-open=\"ask\"")));
         screenshot(me);
 
-        // 정리하기가 여는 선택 창의 두 링크는 기존 분류 흐름으로 간다.
+        // 선택 창의 두 링크는 AI 선택 화면과 직접 정리의 사진 고르기로 간다.
         mockMvc.perform(get("/").with(user(me)))
-                .andExpect(content().string(not(matchesPattern("(?s).*id=\"sort-open\"[^>]*disabled=\"disabled\".*"))))
                 .andExpect(content().string(containsString("href=\"/ai\"")))
-                .andExpect(content().string(containsString("href=\"/sort\"")));
+                .andExpect(content().string(containsString("href=\"/pick\"")));
         mockMvc.perform(get("/archive/later").with(user(me)))
                 .andExpect(content().string(containsString("href=\"/ai?later=true\"")));
     }

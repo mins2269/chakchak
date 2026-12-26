@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* 폴더 아이콘 12종(Category.ICONS). 선 아이콘이며 색은 글자색을 따른다. */-->
+<svg th:fragment="icon(key, size)" class="folder-svg" th:attr="width=${size},height=${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" th:switch="${key}">
+    <path th:case="'coupon'" d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4zM14 8v8"/>
+    <path th:case="'calendar'" d="M5 6h14v14H5zM5 10h14M9 3v5M15 3v5"/>
+    <path th:case="'study'" d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>
+    <path th:case="'food'" d="M7 3v7a2 2 0 004 0V3M9 12v9M17 3c-3 3-3 9 0 10v8"/>
+    <path th:case="'cup'" d="M5 8h12v6a6 6 0 01-12 0zM17 10h2a2 2 0 010 4h-2M8 3v2M12 3v2"/>
+    <path th:case="'bag'" d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/>
+    <path th:case="'travel'" d="M3 13l18-8-6 16-3-7z"/>
+    <path th:case="'heart'" d="M12 20s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/>
+    <path th:case="'home'" d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/>
+    <path th:case="'card'" d="M3 7h18v12H3zM3 11h18"/>
+    <path th:case="'music'" d="M9 18a3 3 0 11-3-3 3 3 0 013 3zM9 18V5l11-2v12M20 15a3 3 0 11-3-3 3 3 0 013 3z"/>
+    <path th:case="'folder'" d="M3 6h6l2 2h10v11H3z"/>
+    <path th:case="*" d="M3 6h6l2 2h10v11H3z"/>
+</svg>
+
+<!--/* 폴더 창의 아이콘 고르기. 값은 라디오 icon으로 보낸다. */-->
+<fieldset th:fragment="picker" class="icon-picker">
+    <legend>아이콘 고르기</legend>
+    <label class="glass"><input type="radio" name="icon" value="coupon" aria-label="쿠폰"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4zM14 8v8"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="calendar" aria-label="달력"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14v14H5zM5 10h14M9 3v5M15 3v5"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="study" aria-label="책"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="food" aria-label="식사"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7a2 2 0 004 0V3M9 12v9M17 3c-3 3-3 9 0 10v8"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="cup" aria-label="컵"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h12v6a6 6 0 01-12 0zM17 10h2a2 2 0 010 4h-2M8 3v2M12 3v2"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="bag" aria-label="가방"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="travel" aria-label="여행"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l18-8-6 16-3-7z"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="heart" aria-label="하트"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="home" aria-label="집"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="card" aria-label="카드"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="music" aria-label="음악"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18a3 3 0 11-3-3 3 3 0 013 3zM9 18V5l11-2v12M20 15a3 3 0 11-3-3 3 3 0 013 3z"/></svg></label>
+    <label class="glass"><input type="radio" name="icon" value="folder" aria-label="폴더"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></label>
+</fieldset>
+</body>
+</html>

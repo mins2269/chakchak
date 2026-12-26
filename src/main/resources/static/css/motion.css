@@ -36,4 +36,15 @@
     .sheet-open .tabbar { view-transition-name: none; }
     .option { transition: transform 100ms ease-out; }
     .option:active { transform: scale(.98); }
+
+    /* 퍼키 둥실 3초 10px, 카드 3.6초 9px, 올리기 버튼 1.3초 scale 1.06 */
+    .perky-float { display: block; animation: perky-float 3s ease-in-out infinite; }
+    @keyframes perky-float { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -10px; rotate: 2.5deg; } }
+    .float-card { animation: card-float 3.6s ease-in-out infinite; }
+    .float-0 { animation-delay: -.9s; }
+    .float-1 { animation-delay: -1.8s; }
+    .float-2 { animation-delay: -2.7s; }
+    @keyframes card-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+    .upload-button { animation: upload-call 1.3s ease-in-out infinite; }
+    @keyframes upload-call { 0%, 100% { scale: 1; translate: 0 0; } 50% { scale: 1.06; translate: 0 -3px; } }
 }

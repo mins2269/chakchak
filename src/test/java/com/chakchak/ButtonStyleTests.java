@@ -48,7 +48,7 @@ class ButtonStyleTests {
             }
         }
         assertThat(deletes).isGreaterThanOrEqualTo(6);
-        assertThat(cancels).isEqualTo(8);
+        assertThat(cancels).isEqualTo(9);
     }
 
     @Test

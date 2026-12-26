@@ -6,132 +6,83 @@
 .signup:has(.agree:not(:checked)) button[type="submit"] { border-color: var(--off); background: var(--off); color: var(--disabled-text); }
 
 /* ---- 홈 ---- */
-/* 위에서부터 핵심 메시지, 빈칸, '최근 분류한 폴더', 2px, 카드 영역, 12px, '미정리 N장', 빈칸, 버튼 두 개.
-   버튼은 탭바 위 16px에 붙는다. 남는 높이는 두 빈칸(최소 20px, 24px)이 똑같이 나눠 갖는다.
-   모자라면 카드 영역이 180px까지 줄고, 그래도 모자라면(낮은 화면, 큰 글자) 가운데 영역이 스크롤된다. */
+/* 위에서부터 이름과 검색, 큰 문구, 퍼키가 있는 무대, 올리기 버튼. 무대가 남는 높이를 쓰고, 낮은 화면에서는 가운데가 스크롤된다. */
+body.home-page { --tabbar-height: 84px; }
+body.home-page .top-fill { z-index: 7; }
+body.home-page .tabbar { padding-top: 22px; }
 .page.home { gap: 0; }
-/* 버튼과 떠 있는 탭바 사이는 16px */
-.page.has-tabbar.home { padding-bottom: calc(var(--tabbar-space) + 16px); }
-body:has(> .tabbar) > main.page.home { padding-bottom: calc(var(--tabbar-space) + 16px); }
-/* 제목 영역은 예전 제목(46px 한 줄, 17px 두 줄)의 높이만 차지해 아래의 카드와 버튼이 움직이지 않는다.
-   내용은 18px 위에서 시작하고, 차지한 높이를 넘는 검색 입구의 아랫부분은 위의 빈칸(20px 이상)에 놓인다. */
-.brand { position: relative; top: -18px; height: calc(46px * 1.1 + 6px + 17px * 1.45 * 2); text-align: center; }
-.brand-name { font-size: 50px; line-height: 1.1; font-weight: 900; letter-spacing: -1.5px; color: var(--blue); }
-.brand h1 { margin-top: 6px; font-size: 16px; line-height: 1.45; font-weight: 700; letter-spacing: -.4px; white-space: nowrap; }
-@media (max-width: 359px) { .brand h1 { font-size: 15px; } }
-/* 높이 36px, 누르는 영역은 44px */
-.search-entry {
-    position: relative; display: flex; align-items: center; gap: 8px; height: 36px; margin-top: 16px; padding: 0 14px;
-    border: 1.5px solid var(--input-line); border-radius: 20px; background: var(--surface);
-    color: var(--sub); font-size: 14px; font-weight: 400; text-align: left; text-decoration: none; white-space: nowrap;
-}
-.search-entry::after { content: ''; position: absolute; inset: -5.5px 0; }
-.search-entry:hover { color: var(--sub); }
-.search-entry svg { flex-shrink: 0; color: var(--blue); }
-.search-entry span { overflow: hidden; text-overflow: ellipsis; }
-.page.home > .spacer { flex: 1 1 0; min-height: 24px; }
-.page.home > .spacer-top { min-height: 20px; }
-/* 라벨은 위의 빈칸 쪽으로 4px 올려 카드와 벌린다. 카드의 위치는 그대로다. */
-.folders-label { margin: -4px 0 4px; text-align: center; font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--sub); }
-.folders-label + .folder-stage { margin-top: 2px; }
+body:has(> .tabbar) > main.page.home { padding-bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) + 14px); }
+.home-top { display: flex; align-items: center; justify-content: space-between; }
+.home-brand { color: #5b6472; font-size: 15px; font-weight: 900; }
+.round { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; color: var(--text); }
+.hero { margin-top: clamp(8px, 3.5dvh, 30px); font-size: 32px; font-weight: 900; line-height: 1.28; letter-spacing: -1.6px; text-align: center; }
+body:has(> .tabbar) > main.page.home > .stage { flex: 1 0 auto; }
+.stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; margin: 0 calc(-1 * var(--side)); }
+.perky-button { position: relative; z-index: 1; min-height: 0; padding: 0; border: 0; border-radius: 40px; background: none; box-shadow: none; }
+.perky { display: block; max-width: 56vw; height: auto; overflow: visible; }
+.hint { position: relative; z-index: 1; color: #5b6472; font-size: 15px; text-align: center; }
+.float-card { position: absolute; width: 66px; overflow: hidden; border-radius: 12px; }
+.float-card img { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; }
+.float-0 { left: 6%; top: 8%; rotate: -14deg; }
+.float-1 { right: 7%; top: 5%; rotate: 12deg; }
+.float-2 { left: 7%; bottom: 4%; rotate: 9deg; }
+.float-more { display: flex; align-items: center; justify-content: center; right: 7%; bottom: 5%; height: 92px; border-radius: 16px; font-size: 21px; font-weight: 900; rotate: -10deg; }
+.home-upload { display: flex; justify-content: center; padding-top: 10px; }
+.upload-button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 166px; height: 44px; padding: 0 20px; border-radius: 22px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.upload-button i { color: #1667ff; font-size: 17px; font-style: normal; }
 
-/* 카드는 가운데를 기준으로 부채꼴로 놓는다. 최신순으로 파랑, 흰색, 살구색.
-   --u는 카드 132x190 설계의 1px이다. 카드의 크기·위치·글자가 모두 이 비율을 따른다.
-   카드 영역의 높이는 기울어진 카드의 윤곽(3장 218, 2장 204.7, 1장 190)과 같다.
-   영역은 최대 340px이고, 좌우 카드가 화면 폭을 넘지 않는 높이(--fit = 윤곽 높이 / 윤곽 폭)까지만 커진다. */
-.folder-stage {
-    --fit: .679;
-    position: relative; min-height: 180px; container-type: size;
-    flex: 0 1 min(340px, calc((min(100vw, var(--column)) - 8px) * var(--fit)));
+@media (max-height: 700px) {
+    .hero { margin-top: 0; font-size: 28px; }
+    body:has(> .tabbar) > main.page.home > .stage { flex-shrink: 1; min-height: 210px; }
+    .stage .perky { width: 150px; }
 }
-.folder-stage.folders-2 { --fit: .763; }
-.folder-stage.folders-1 { --fit: 1.439; }
-body:has(> .tabbar) > main.page.home > .folder-stage { flex-shrink: 1; }
-/* 높이가 640px보다 낮은 화면에서는 카드 영역을 140px까지 더 줄인다. dvh를 모르면 180px 그대로다. */
-.page.home > .folder-stage { min-height: clamp(140px, 100dvh - 460px, 180px); }
-.folder-card {
-    --u: calc(100cqh / 218);
-    --tilt: 0deg;
-    --shift: 0px;
-    position: absolute; top: 0; left: calc(50% - var(--u) * 66 + var(--shift)); z-index: 1;
-    display: flex; flex-direction: column; gap: calc(var(--u) * 8); overflow: hidden;
-    width: calc(var(--u) * 132); height: calc(var(--u) * 190);
-    padding: calc(var(--u) * 12); border-radius: calc(var(--u) * 24);
-    transform: rotate(var(--tilt));
-    background: var(--blue-soft); box-shadow: 0 18px 36px rgba(20, 30, 60, .18);
-    color: var(--text); text-decoration: none;
-}
-.folders-2 .folder-card { --u: calc(100cqh / 204.7); }
-.folders-1 .folder-card { --u: calc(100cqh / 190); }
-.folder-card:hover { color: var(--text); }
-.folder-card:nth-child(2) { background: var(--surface); }
-.folder-card:nth-child(3) { background: var(--card-warm); }
-.folders-3 .folder-card:nth-child(1) { --shift: calc(var(--u) * -79); --tilt: -10deg; top: calc(var(--u) * 18); }
-.folders-3 .folder-card:nth-child(2) { z-index: 2; }
-.folders-3 .folder-card:nth-child(3) { --shift: calc(var(--u) * 79); --tilt: 10deg; top: calc(var(--u) * 18); }
-.folders-2 .folder-card { top: calc(var(--u) * 7.35); }
-.folders-2 .folder-card:nth-child(1) { --shift: calc(var(--u) * -57); --tilt: -7deg; z-index: 2; }
-.folders-2 .folder-card:nth-child(2) { --shift: calc(var(--u) * 57); --tilt: 7deg; }
-.card-picture {
-    display: flex; align-items: center; justify-content: center;
-    flex: 0 1 calc(var(--u) * 88); min-height: 32px;
-    border-radius: calc(var(--u) * 14); background: rgba(255, 255, 255, .7); color: var(--sub);
-}
-.card-picture svg { width: calc(var(--u) * 26); height: calc(var(--u) * 26); }
-.card-text { display: block; flex-shrink: 0; margin-top: auto; min-width: 0; }
-.card-text strong {
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-    font-size: max(14px, calc(var(--u) * 17)); line-height: 1.3;
-}
-.card-text span { font-size: max(12px, calc(var(--u) * 12)); line-height: 1.4; color: var(--sub); }
-/* 겹친 카드의 글자는 가려지지 않는 쪽에 둔다. */
-.card-text strong { word-break: keep-all; overflow-wrap: anywhere; }
-.folders-3 a.folder-card:nth-child(1) .card-text { max-width: calc(var(--u) * 70); }
-.folders-3 a.folder-card:nth-child(3) .card-text { align-self: flex-end; max-width: calc(var(--u) * 70); text-align: right; }
-.folders-2 a.folder-card:nth-child(2) .card-text { align-self: flex-end; max-width: calc(var(--u) * 92); text-align: right; }
-.folders-3 a.folder-card:nth-child(1) .card-text span, .folders-3 a.folder-card:nth-child(3) .card-text span { display: block; }
 
-/* 대표 사진이 있는 카드: 사진이 카드를 채우고 아래 그라데이션 위에 흰 글자를 둔다. */
-.card-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-.folder-card.has-cover::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 50%;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, .6));
-}
-.folder-card.has-cover { background: transparent; }
-.folder-card.has-cover .card-picture { display: none; }
-.folder-card.has-cover .card-text { position: relative; z-index: 1; color: var(--surface); text-shadow: 0 1px 3px rgba(0, 0, 0, .75); }
-.folder-card.has-cover .card-text span { color: var(--surface); }
+/* 어떻게 정리할까요 */
+.ask-layer { justify-content: center; }
+.ask-layer .sheet-dim { background: rgba(10, 20, 40, .55); }
+.ask { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: var(--column); max-height: 100%; overflow-y: auto; padding: 16px; pointer-events: none; }
+.ask:focus { outline: none; }
+.ask > * { pointer-events: auto; }
+.ask-bubble { position: relative; width: 280px; margin-bottom: 6px; padding: 20px 0; border-radius: 24px; background: #fff; font-size: 21px; font-weight: 900; text-align: center; }
+.ask-bubble::after { content: ''; position: absolute; left: 132px; bottom: -8px; width: 16px; height: 16px; background: #fff; rotate: 45deg; }
+.ask > .perky-float { pointer-events: none; margin-bottom: 24px; }
+.ask .ask-button { width: 260px; min-height: 54px; font-weight: 900; box-shadow: 0 14px 30px rgba(0, 0, 0, .25); }
+.ask .ask-button.btn-secondary { background: #fff; }
+/* 창의 퍼키와 겹치지 않게 홈의 퍼키는 잠시 감춘다. */
+body:has(#ask:not([hidden])) .perky-button { visibility: hidden; }
 
-.folders-empty .folder-card, .folders-empty .folder-card:nth-child(n) {
-    align-items: center; justify-content: center;
-    border: 2px dashed var(--dash); background: var(--card-empty); box-shadow: none; color: var(--dash-icon);
+/* 탭바의 손잡이와 패널 */
+.drawer-handle, .drawer-grab { display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; touch-action: none; }
+.drawer-handle { position: fixed; z-index: 11; bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) - 24px); left: 50%; translate: -50% 0; width: 120px; height: 24px; }
+.drawer-handle span, .drawer-grab span { display: block; width: 36px; height: 4px; margin: 9px auto 0; border-radius: 2px; background: #b4b8c2; }
+body:has(> .guide) > .drawer-handle { z-index: 27; }
+.drawer-open > .drawer-handle { visibility: hidden; }
+.drawer-dim { position: fixed; inset: 0; z-index: 8; background: rgba(10, 20, 40, .25); }
+.drawer {
+    position: fixed; z-index: 9; top: calc(var(--top-fill) + 50px); bottom: 8px; display: flex; flex-direction: column; overflow: hidden;
+    left: calc(max(0px, (100% - var(--column)) / 2) + 8px); right: calc(max(0px, (100% - var(--column)) / 2) + 8px);
+    border: 1px solid #fff; border-radius: 32px; background: rgba(255, 255, 255, .96); box-shadow: 0 -10px 40px rgba(10, 30, 70, .18);
 }
-/* 불투명한 카드가 뒤 카드의 점선을 가린다. 가운데가 맨 앞 */
-.folders-empty .folder-card:nth-child(1), .folders-empty .folder-card:nth-child(3) { z-index: 1; }
-.folders-empty .folder-card:nth-child(2) { z-index: 2; }
-.folders-empty .folder-card svg { width: calc(var(--u) * 30); height: calc(var(--u) * 30); }
-/* 빈 상태의 안내는 카드 영역에 딸린 설명이다. */
-.empty-text { margin-top: 10px; }
-.empty-title { font-size: 20px; font-weight: 900; line-height: 1.4; }
-.empty-title + .sub { margin-top: 4px; line-height: 1.45; }
-.counts { margin-top: 12px; }
-.counts h2 { font-size: 24px; line-height: 1.3; font-weight: 900; }
-.home-actions { display: flex; flex-direction: column; gap: 10px; }
-/* 그래도 내용이 넘치면(아주 낮은 화면, 큰 글자) 두 버튼은 탭바 위에 붙어 있고 나머지가 그 뒤로 스크롤된다.
-   버튼 아래는 화면 끝까지 배경색으로 채워 내용이 비치지 않게 한다. :has()가 없으면 문서가 스크롤되므로 탭바만큼 위에 붙인다. */
-.page.home > .home-actions { position: sticky; bottom: calc(var(--tabbar-space) + 16px); z-index: 3; background: var(--page-bg); }
-body:has(> .tabbar) > main.page.home > .home-actions { bottom: 0; }
-.page.home > .home-actions::after {
-    content: ''; position: absolute; top: 100%; left: 0; right: 0; height: calc(var(--tabbar-space) + 16px); background: var(--page-bg);
-}
-/* 홈의 두 버튼은 공통 버튼 색의 예외다: 올리기의 파랑 테두리와 비활성 글씨색을 예전대로 둔다. */
-.home-actions .btn { width: 100%; }
-.home-actions .btn-secondary { border: 2px solid var(--blue); color: var(--blue); font-weight: 700; }
-.home-actions button:disabled { color: var(--off-text); }
+.drawer-grab { width: 100%; height: 28px; flex-shrink: 0; }
+.drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px calc(var(--tabbar-space) + 8px); }
+.drawer-body h2 { font-size: 14px; font-weight: 900; }
+.drawer-body > h2 { margin: 4px 0 12px; }
+.drawer-title { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 6px; }
+.drawer-title a { display: flex; align-items: center; min-height: 32px; padding-left: 12px; color: var(--muted); font-size: 12px; text-decoration: none; }
+.drawer-folders { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.drawer-folders a { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 48px; color: var(--text); font-size: 11px; font-weight: 700; text-decoration: none; text-align: center; }
+.drawer-empty { padding: 6px 0; color: var(--muted); font-size: 13px; }
 
-.upload-button { position: relative; }
+/* 처음 한 번의 안내 */
+.coach-dim { position: fixed; inset: 0; z-index: 12; width: 100%; min-height: 0; border: 0; border-radius: 0; background: rgba(10, 20, 40, .45); box-shadow: none; }
+.coach-bubble { position: fixed; z-index: 13; left: 50%; bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) + 26px); translate: -50% 0; width: 300px; max-width: calc(100% - 32px); padding: 16px 8px; border-radius: 24px; background: #fff; text-align: center; pointer-events: none; }
+.coach-bubble strong { display: block; font-size: 18px; font-weight: 900; }
+.coach-bubble span { display: block; margin-top: 4px; color: #5b6472; font-size: 13px; }
+.coach-bubble b { color: var(--blue); }
+.coach-bubble::after { content: ''; position: absolute; left: calc(50% - 8px); bottom: -8px; width: 16px; height: 16px; background: #fff; rotate: 45deg; }
+
 .upload-button:focus-within { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
-.upload-button:has(input:disabled) { border-color: var(--off); background: var(--off); color: var(--off-text); }
+.upload-button:has(input:disabled) { background: var(--off); color: var(--off-text); animation: none; }
 #upload-messages:empty { display: none; }
 #upload-status:empty { display: none; }
 

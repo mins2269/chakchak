@@ -263,7 +263,7 @@ class SearchTests extends IntegrationTest {
                 .andExpect(content().string(containsString(">맛집·장소</span>")))
                 .andExpect(content().string(not(containsString("찾는 스크린샷이 없어요."))));
         mockMvc.perform(get("/").with(user(me)))
-                .andExpect(content().string(containsString("class=\"search-entry\" href=\"/search\"")));
+                .andExpect(content().string(containsString("href=\"/search\" aria-label=\"검색\"")));
 
         mockMvc.perform(post("/search").with(user(me)).with(csrf()).param("q", "로그에남으면"))
                 .andExpect(status().isOk())

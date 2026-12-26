@@ -2,7 +2,6 @@ package com.chakchak.controller;
 
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.LibraryService;
-import com.chakchak.service.ScreenshotService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +17,6 @@ public class HomeController {
 
     private final TabGuide tabGuide;
     private final LibraryService libraryService;
-    private final ScreenshotService screenshotService;
 
     @GetMapping("/")
     public String home(@AuthenticationPrincipal LoginUser loginUser,
@@ -37,8 +35,6 @@ public class HomeController {
             model.addAttribute("message", "정리하지 않았어요. 다음에 해 주세요.");
         }
         model.addAttribute("home", libraryService.home(loginUser.getId()));
-        model.addAttribute("summary", screenshotService.summarize(loginUser.getId()));
-        model.addAttribute("folders", screenshotService.recentFolders(loginUser.getId()));
         tabGuide.show(GuideTab.HOME, loginUser.getId(), request, response, model);
         return "home";
     }

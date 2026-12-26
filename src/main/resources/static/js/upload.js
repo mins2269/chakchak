@@ -13,6 +13,7 @@
     const detail = document.getElementById('upload-detail');
     const dismiss = document.getElementById('upload-toast-close');
     const TOAST_MS = 4000;
+    const RESULT = 'upload-result';
     let hideTimer = null;
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
@@ -42,8 +43,7 @@
         // 촬영 시간 정보가 없는 사진은 묻고, 취소하면 그 사진만 뺀다.
         let excluded = 0;
         const untimed = files.filter(file => !hasTime(file));
-        if (untimed.length > 0
-                && !confirm(`${untimed.length}장은 촬영 시간 정보가 없어요. 업로드일로 저장할까요?`)) {
+        if (untimed.length > 0 && !await askUntimed(untimed.length)) {
             files = files.filter(hasTime);
             excluded = untimed.length;
             untimed.forEach(file => addMessage(`${file.name}: 올리지 않았어요.`));
@@ -59,7 +59,6 @@
                 total.failed += response.result.failed;
                 response.result.duplicates.forEach(name => addMessage(`${name}: 이미 올린 사진이라 저장하지 않았어요.`));
                 response.result.failures.forEach(addMessage);
-                showSummary(response.summary);
             } catch (error) {
                 // 남은 파일은 보내지 않고 실패로 센다.
                 total.failed += files.length - start;
@@ -72,7 +71,46 @@
             + (excluded > 0 ? `, 제외 ${excluded}장` : ''));
         input.value = '';
         input.disabled = false;
+        // 미정리 장수와 떠다니는 사진을 새로 읽는다. 결과 알림은 새 화면에서 이어 보여준다.
+        if (total.saved > 0) {
+            keep(status.textContent);
+            location.reload();
+        }
     });
+
+    // 브라우저의 확인창 대신 아래에서 올라오는 창으로 묻는다. 닫으면 '아니요'다.
+    function askUntimed(count) {
+        const layer = document.getElementById('untimed-sheet');
+        const yes = document.getElementById('untimed-yes');
+        document.getElementById('untimed-count').textContent = String(count);
+        return new Promise(resolve => {
+            let agreed = false;
+            const agree = () => {
+                agreed = true;
+                layer.dispatchEvent(new CustomEvent('sheet-close'));
+            };
+            yes.addEventListener('click', agree);
+            const watch = new MutationObserver(() => {
+                if (layer.hidden) {
+                    watch.disconnect();
+                    yes.removeEventListener('click', agree);
+                    resolve(agreed);
+                }
+            });
+            watch.observe(layer, {attributes: true, attributeFilter: ['hidden']});
+            layer.dispatchEvent(new CustomEvent('sheet-open', {detail: document.getElementById('upload-files')}));
+        });
+    }
+
+    function keep(text) {
+        try {
+            sessionStorage.setItem(RESULT, JSON.stringify({
+                text, messages: Array.from(messages.children, item => item.textContent)
+            }));
+        } catch (error) {
+            // 남기지 못하면 알림만 사라진다.
+        }
+    }
 
     function hasTime(file) {
         return file.lastModified >= EARLIEST_TIME && file.lastModified <= Date.now();
@@ -99,19 +137,6 @@
         return response.json();
     }
 
-    // 올린 뒤에는 미정리 장수, 빈 상태의 문구, 두 버튼의 주·보조를 바로 맞춘다.
-    function showSummary(summary) {
-        document.getElementById('unorganized-count').textContent = summary.unorganized;
-        document.getElementById('home-counts').hidden = summary.total === 0;
-        const none = document.getElementById('empty-none');
-        if (none) {
-            none.hidden = summary.total > 0;
-            document.getElementById('empty-unsorted').hidden = summary.total === 0;
-        }
-        document.getElementById('sort-open').disabled = summary.unorganized === 0;
-        document.getElementById('upload-button').classList.toggle('btn-secondary', summary.unorganized > 0);
-    }
-
     function showToast(text) {
         clearTimeout(hideTimer);
         status.textContent = text;
@@ -135,5 +160,17 @@
         const item = document.createElement('li');
         item.textContent = text;
         messages.append(item);
+    }
+
+    // 새로고침하기 전의 업로드 결과
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(RESULT));
+        sessionStorage.removeItem(RESULT);
+        if (saved) {
+            saved.messages.forEach(addMessage);
+            finishToast(saved.text);
+        }
+    } catch (error) {
+        // 읽지 못하면 알림 없이 넘어간다.
     }
 })();

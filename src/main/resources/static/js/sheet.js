@@ -21,7 +21,7 @@
             layer.hidden = true;
             document.body.classList.remove('sheet-open');
             behind().forEach(element => element.inert = false);
-            if (restoreFocus) {
+            if (restoreFocus && opener) {
                 opener.focus({preventScroll: true});
             }
         }

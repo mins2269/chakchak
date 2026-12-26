@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* 마스코트 '퍼키'. 앱 전체가 이 하나를 쓴다. 표정은 perky.js가 돌린다.
+       width는 화면에서의 폭(px), id는 한 화면에 둘 이상 놓을 때 그라데이션 이름이 겹치지 않게 하는 말 */-->
+<svg th:fragment="perky(width, id)" class="perky" th:attr="width=${width},height=${width * 196 / 180}"
+     viewBox="10 14 180 196" role="img" aria-label="캐릭터 퍼키" data-perky>
+    <defs>
+        <radialGradient th:id="|perky-face-${id}|" cx="62%" cy="26%" r="85%">
+            <stop offset="0" stop-color="#9accff"/><stop offset=".5" stop-color="#2f7bff"/><stop offset="1" stop-color="#0d47bb"/>
+        </radialGradient>
+        <linearGradient th:id="|perky-side-${id}|" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1b5cd6"/><stop offset="1" stop-color="#08286f"/>
+        </linearGradient>
+        <radialGradient th:id="|perky-shadow-${id}|">
+            <stop offset="0" stop-color="#1c3f7a" stop-opacity=".28"/><stop offset="1" stop-color="#1c3f7a" stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+    <ellipse cx="100" cy="200" rx="66" ry="9" th:attr="fill=|url(#perky-shadow-${id})|"/>
+    <g transform="rotate(-8 100 125)">
+        <path d="M70 172l-5 19" stroke="#0f4ac0" stroke-width="10" stroke-linecap="round"/>
+        <path d="M136 172l7 17h7" fill="none" stroke="#2f7bff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <!--/* 두께: 옆면을 조금씩 옮겨 겹친다. */-->
+        <path th:each="n : ${#numbers.sequence(15, 1, -1)}" d="M62 36h62l46 46v68a24 24 0 01-24 24H62a24 24 0 01-24-24V60a24 24 0 0124-24z"
+              th:attr="transform=|translate(${-n} ${n * 0.25})|,fill=|url(#perky-side-${id})|"/>
+        <path d="M62 36h62l46 46v68a24 24 0 01-24 24H62a24 24 0 01-24-24V60a24 24 0 0124-24z" th:attr="fill=|url(#perky-face-${id})|"/>
+        <path d="M124 36l46 46h-32a14 14 0 01-14-14z" fill="#d6e8ff"/>
+        <path class="perky-eye-l" d="M92.6 110a7.4 9.4 0 1 0 14.8 0a7.4 9.4 0 1 0 -14.8 0z" fill="#111" stroke="#111" stroke-width="0" stroke-linecap="round"/>
+        <circle class="perky-glint-l" cx="102.5" cy="105.8" r="2.7" fill="#fff"/>
+        <path class="perky-eye-r" d="M139.4 110a5.6 9.4 0 1 0 11.2 0a5.6 9.4 0 1 0 -11.2 0z" fill="#111" stroke="#111" stroke-width="0" stroke-linecap="round"/>
+        <circle class="perky-glint-r" cx="146.9" cy="105.8" r="2.1" fill="#fff"/>
+        <path class="perky-mouth" d="M111 131q13 13 25-1" fill="none" stroke="#06225c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="86" cy="130" rx="8" ry="4.5" fill="#ff8fb1" opacity=".55"/>
+        <ellipse cx="156" cy="128" rx="5" ry="4" fill="#ff8fb1" opacity=".55"/>
+    </g>
+</svg>
+</body>
+</html>

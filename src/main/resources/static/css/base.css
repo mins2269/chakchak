@@ -1,5 +1,7 @@
 /* 글꼴, 기본 요소, 모바일 우선 레이아웃 */
 *, *::before, *::after { box-sizing: border-box; }
+/* 누를 때의 파란 표시를 끈다. 눌림은 크기 변화로 보여주고, 키보드 초점 표시는 남긴다. */
+* { -webkit-tap-highlight-color: transparent; }
 
 /* 화면을 넘기는 코드가 hidden을 쓴다. display를 정한 규칙이 덮지 못하게 한다. */
 [hidden] { display: none !important; }

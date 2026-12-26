@@ -11,9 +11,10 @@ button, .btn {
     min-height: var(--button-height);
     padding: 0 20px;
     flex-shrink: 0;
-    border: 1.5px solid var(--blue);
+    border: 1px solid rgba(255, 255, 255, .35);
     border-radius: 999px;
-    background: var(--blue);
+    background: var(--blue-grad);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .35), 0 6px 20px rgba(10, 99, 240, .2);
     color: var(--surface);
     font-family: inherit;
     font-size: 16px;
@@ -24,27 +25,17 @@ button, .btn {
     cursor: pointer;
 }
 .btn:hover { color: var(--surface); }
-.btn-secondary { border-color: var(--input-line); background: var(--surface); color: var(--sub); font-weight: 500; }
-.btn-secondary:hover { color: var(--sub); }
+.btn-secondary { border-color: var(--glass-edge); background: var(--glass); box-shadow: var(--glass-shadow); color: var(--text); }
+.btn-secondary:hover { color: var(--text); }
 
-/* 위험(삭제): 연한 빨강, 테두리 없음, 휴지통. 글자를 바꾸는 코드가 있어 아이콘은 CSS로 그린다. */
-.btn-danger { border-color: var(--danger-bg); background: var(--danger-bg); color: var(--danger); font-weight: 500; }
-.btn-danger:hover { color: var(--danger); }
-.btn-danger::before {
-    content: '';
-    width: 18px; height: 18px; flex-shrink: 0;
-    background: currentColor;
-    -webkit-mask: var(--trash) center / contain no-repeat;
-    mask: var(--trash) center / contain no-repeat;
-}
-.btn-danger {
-    --trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'/%3E%3C/svg%3E");
-}
-/* 여러 버튼이 한 줄에 있어 좁으면 글자만 둔다. */
-.btn-danger.btn-no-icon::before { content: none; }
+/* 삭제와 탈퇴의 확인 버튼 */
+.btn-danger { border-color: transparent; background: var(--danger); box-shadow: none; color: var(--surface); }
+.btn-danger:hover { color: var(--surface); }
 
-.btn-text { min-height: var(--touch); border-color: transparent; background: transparent; color: var(--blue); font-weight: 500; }
+.btn-text { min-height: var(--touch); border-color: transparent; background: transparent; box-shadow: none; color: var(--blue); font-weight: 500; }
 .btn-text:hover { color: var(--blue); }
+.btn-text.text-danger, .btn-text.text-danger:hover { color: var(--danger); font-weight: 700; }
+.btn-text.text-sub, .btn-text.text-sub:hover { color: #5b6472; font-weight: 700; }
 
 /* 파랑 바탕 위의 주 동작(흰 채움)과 보조 동작(흰 테두리). 첫 화면의 가입 구역 */
 .btn-invert { border-color: var(--surface); background: var(--surface); color: var(--blue-dark); }
@@ -55,11 +46,11 @@ button, .btn {
 /* 보이는 높이는 작게 두고 누르는 영역은 위아래로 넓힌다. */
 .btn-small { position: relative; height: var(--button-small); min-height: var(--button-small); padding: 0 14px; gap: 6px; font-size: 13px; white-space: nowrap; }
 .btn-small::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--touch); transform: translateY(-50%); }
-.btn-small.btn-danger::before { width: 16px; height: 16px; }
 
 button:disabled, .btn[aria-disabled="true"] {
     border-color: var(--off);
     background: var(--off);
+    box-shadow: none;
     color: var(--disabled-text);
     cursor: default;
 }
@@ -177,8 +168,8 @@ textarea { padding: 9px 12px; line-height: 1.5; resize: vertical; }
     /* 브라우저의 어두운 눌림 표시를 끈다. */
     -webkit-tap-highlight-color: transparent;
 }
-.tabbar svg { width: 24px; height: 24px; flex-shrink: 0; fill: currentColor; }
-.tabbar a[aria-current="page"] { background: var(--tabbar-selected); color: var(--tabbar-selected-color); font-weight: 700; }
+.tabbar svg { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar a[aria-current="page"] { background: var(--tabbar-selected); color: var(--tabbar-selected-color); font-weight: 900; }
 
 .tabbar.moving a[aria-current="page"] { background: transparent; }
 /* 탭 이동 모션(tabbar.js)의 회색 캡슐. 움직이는 동안만 있다. */
@@ -250,12 +241,17 @@ body:has(> .guide) > .tabbar { z-index: 27; background: var(--tabbar-solid); }
 .sheet-dim { position: absolute; inset: 0; background: var(--dim); }
 .sheet {
     position: relative; width: 100%; max-width: var(--column); max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
-    padding: 10px 16px calc(28px + env(safe-area-inset-bottom));
-    border-radius: 22px 22px 0 0; background: var(--surface); text-align: left;
+    padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 32px 32px 0 0; background: rgba(255, 255, 255, .94); text-align: left;
+    -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%);
 }
 .sheet:focus { outline: none; }
 .sheet-handle { width: 36px; height: 4px; margin: 0 auto 14px; border-radius: 2px; background: var(--input-line); }
-.sheet-heading { margin-bottom: 14px; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.sheet-heading { margin-bottom: 14px; font-size: 20px; font-weight: 900; line-height: 1.4; }
+.sheet-text { margin-bottom: 14px; color: var(--sub); line-height: 1.6; word-break: keep-all; }
+.sheet .actions > .btn, .sheet .actions > button, .sheet-main { width: 100%; }
+/* 시트 맨 아래의 '취소' */
+.sheet-cancel { width: 100%; }
 .option {
     display: flex; align-items: center; gap: 14px; padding: 14px;
     border: 1px solid var(--input-line); border-radius: 16px; background: var(--surface);
@@ -318,3 +314,40 @@ input[type="date"].expiry-date { display: block; -webkit-appearance: none; appea
 }
 .act-clock { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
 .act-trash { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'/%3E%3C/svg%3E"); }
+
+/* ---- 사진 목록: 3칸, 비율 5:7. 작은 사진도 칸을 채운다. 사진 위에는 선택 표시만 얹는다. ---- */
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.shot { position: relative; min-width: 0; }
+.shot a, .shot label { display: block; cursor: pointer; }
+.shot img { display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 14px; object-fit: cover; box-shadow: var(--photo-shadow); outline: 1px solid var(--photo-line); outline-offset: -1px; }
+.shot input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.shot .mark {
+    position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border: 2px solid #fff; border-radius: 50%;
+    background: rgba(0, 0, 0, .3); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); pointer-events: none;
+}
+.shot input:checked ~ img { outline: 3px solid var(--blue); outline-offset: -3px; }
+.shot input:checked ~ .mark { background: var(--blue); }
+.shot input:checked ~ .mark::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.shot input:focus-visible ~ img { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
+.shot input:disabled ~ img { opacity: .45; }
+.shot .state { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 2px 0; border-radius: 10px; background: rgba(30, 30, 32, .72); color: #fff; font-size: 11px; text-align: center; }
+
+/* ---- 유리 모양의 줄과 카드 ---- */
+.glass { border: 1px solid var(--glass-edge); background: var(--glass); box-shadow: var(--glass-shadow); }
+
+/* ---- 켜고 끄는 스위치: 체크박스를 그린 것 ---- */
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 18px; border-radius: 24px; font-size: 15px; cursor: pointer; }
+input.switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; margin: 0; border-radius: 14px; background: #dcdde2; -webkit-appearance: none; appearance: none; cursor: pointer; transition: background .2s; }
+input.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); transition: left .2s; }
+input.switch:checked { background: var(--blue); }
+input.switch:checked::after { left: 23px; }
+
+/* ---- 위의 뒤로 가기 줄: 원 없는 얇은 ‹ 와 화면 이름 ---- */
+.bar { display: flex; align-items: center; gap: 4px; min-height: var(--touch); }
+.bar .chevron { display: flex; align-items: center; justify-content: flex-start; width: 26px; height: var(--touch); min-height: var(--touch); flex-shrink: 0; padding: 0 0 4px; border: 0; background: none; box-shadow: none; color: var(--text); font-size: 30px; font-weight: 400; line-height: 1; text-decoration: none; }
+.bar h1 { min-width: 0; overflow: hidden; font-size: 20px; font-weight: 900; letter-spacing: -.5px; text-overflow: ellipsis; white-space: nowrap; }
+.bar > :last-child:not(h1):not(.chevron) { margin-left: auto; }
+
+/* 배경의 옅은 파란 빛 */
+body.glow { --page-bg: #f6f7fa; background: radial-gradient(70% 40% at 50% 42%, #dfe9fb, transparent), linear-gradient(180deg, #ffffff, #eef0f4); background-attachment: fixed; }
+body.glow .top-fill { background: #fff; }

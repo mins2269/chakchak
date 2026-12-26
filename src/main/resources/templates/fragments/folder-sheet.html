@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* 폴더 만들기·고치기와 삭제 확인. 여는 버튼의 data-*를 folder-sheet.js가 채운다.
+       back이 'archive'면 만든 뒤 보관함에 남는다. */-->
+<th:block th:fragment="sheets(back)">
+    <div id="folder-sheet" class="sheet-layer" hidden>
+        <div class="sheet-dim" data-sheet-close></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="folder-heading" tabindex="-1">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <h2 id="folder-heading" class="sheet-heading">새 폴더</h2>
+            <form id="folder-form" class="actions" th:action="@{/categories}" th:attr="data-create=@{/categories}" method="post">
+                <input type="hidden" name="back" th:value="${back}">
+                <input class="field" name="name" maxlength="10" required placeholder="폴더 이름 (10자까지)" aria-label="폴더 이름">
+                <fieldset th:replace="~{fragments/icons :: picker}"></fieldset>
+                <label class="switch-row glass">만료일 알림 받기 <input type="checkbox" class="switch" name="alert" value="true"></label>
+                <button type="submit" id="folder-submit">만들기</button>
+                <button type="button" id="folder-delete" class="btn-text text-danger" hidden>폴더 삭제</button>
+                <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+            </form>
+        </div>
+    </div>
+    <div id="folder-delete-sheet" class="sheet-layer" hidden>
+        <div class="sheet-dim" data-sheet-close></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="folder-delete-heading" tabindex="-1">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <h2 id="folder-delete-heading" class="sheet-heading">폴더를 삭제하시겠어요?</h2>
+            <p class="sheet-text">안에 있는 <span id="folder-delete-count">0</span>장은 미정리로 돌아가요. 스크린샷은 지워지지 않아요.</p>
+            <form id="folder-delete-form" class="actions" th:action="@{/categories}" method="post">
+                <button type="submit" class="btn-danger btn-no-icon">삭제</button>
+                <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+            </form>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

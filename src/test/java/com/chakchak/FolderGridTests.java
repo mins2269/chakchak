@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 import com.chakchak.domain.Category;
 import com.chakchak.domain.Screenshot;
@@ -68,16 +69,18 @@ class FolderGridTests extends IntegrationTest {
         screenshotRepository.flush();
 
         mockMvc.perform(get("/archive/categories/{id}", category.getId()).with(user(me)))
-                .andExpect(content().string(containsString("class=\"photo-grid\"")))
+                .andExpect(content().string(containsString("class=\"shots\"")))
                 .andExpect(content().string(containsString("href=\"/archive/screenshots/" + organized.getId() + "\"")))
                 .andExpect(content().string(not(containsString(">촬영일"))))
                 .andExpect(content().string(not(containsString("sort-sheet"))));
+        // '나중에'는 '미정리'에 합쳤다. 사진 한 장을 누르면 정리 화면이 열린다.
         mockMvc.perform(get("/archive/later").with(user(me)))
+                .andExpect(redirectedUrl("/archive/unsorted"));
+        mockMvc.perform(get("/archive/unsorted").with(user(me)))
                 .andExpect(content().string(containsString("class=\"tabbar\"")))
-                .andExpect(content().string(containsString("class=\"photo-grid\"")))
-                .andExpect(content().string(containsString("data-sheet-open=\"sort-sheet\"")))
-                .andExpect(content().string(containsString("href=\"/ai?later=true\"")))
-                .andExpect(content().string(containsString("href=\"/sort?later=true\"")));
+                .andExpect(content().string(containsString("class=\"shots\"")))
+                .andExpect(content().string(containsString("href=\"/organize?pick=" + later.getId() + "&amp;from=unsorted\"")))
+                .andExpect(content().string(containsString("1장 모두 정리하기")));
     }
 
     private Screenshot upload(String takenAt, int order) {

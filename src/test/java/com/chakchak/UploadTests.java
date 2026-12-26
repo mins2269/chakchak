@@ -283,7 +283,7 @@ class UploadTests extends IntegrationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "<span id=\"total-count\">3</span>")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "<span id=\"later-count\">1</span>")));
+                        "<span id=\"unsorted-count\">2</span>")));
     }
 
     @Test

@@ -252,24 +252,6 @@ body:has(> .guide) > .tabbar { z-index: 27; background: var(--tabbar-solid); }
 .sheet .actions > .btn, .sheet .actions > button, .sheet-main { width: 100%; }
 /* 시트 맨 아래의 '취소' */
 .sheet-cancel { width: 100%; }
-.option {
-    display: flex; align-items: center; gap: 14px; padding: 14px;
-    border: 1px solid var(--input-line); border-radius: 16px; background: var(--surface);
-    color: var(--text); text-decoration: none;
-}
-.option + .option { margin-top: 10px; }
-.option:hover { color: var(--text); }
-.option-icon {
-    display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex-shrink: 0;
-    border-radius: 14px; background: var(--blue-soft); color: var(--blue);
-}
-.option-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
-.option-text strong { font-size: 16px; font-weight: 700; line-height: 1.4; }
-.option-text span { font-size: 13px; font-weight: 400; line-height: 1.4; color: var(--sub); }
-.option-arrow { flex-shrink: 0; color: var(--sub); }
-.option-ai { border: 1.5px solid var(--blue); background: var(--blue-faint); }
-.option-ai .option-icon { background: var(--blue); color: var(--surface); }
-.option-ai .option-arrow { color: var(--blue); }
 
 /* ---- 임시 알림: 화면 위에 겹쳐 떠서 레이아웃을 밀지 않는다. ---- */
 .toast {
@@ -354,7 +336,7 @@ body.glow .top-fill { background: #fff; }
 
 /* ---- 탭바가 없는 전용 화면: 위의 뒤로 가기 줄, 아래에 붙는 주 버튼 ---- */
 .page.flow { min-height: 100dvh; gap: 10px; }
-.flow .note { color: var(--muted); font-size: 13px; }
+.page .note { color: var(--muted); font-size: 13px; }
 .flow .center { text-align: center; }
 .flow .empty { padding: 60px 0; color: var(--muted); text-align: center; }
 .flow-bottom { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 12px; }

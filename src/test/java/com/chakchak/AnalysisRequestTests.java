@@ -361,7 +361,7 @@ class AnalysisRequestTests extends IntegrationTest {
     }
 
     @Test
-    void 홈과_나중에_폴더에서_AI_모드로_갈_수_있다() throws Exception {
+    void 홈과_미정리_화면에서_AI로_갈_수_있다() throws Exception {
         screenshot(me).moveToLater();
         // '나중에' 항목도 미정리이므로 홈의 퍼키가 선택 창을 연다.
         mockMvc.perform(get("/").with(user(me)))
@@ -372,8 +372,9 @@ class AnalysisRequestTests extends IntegrationTest {
         mockMvc.perform(get("/").with(user(me)))
                 .andExpect(content().string(containsString("href=\"/ai\"")))
                 .andExpect(content().string(containsString("href=\"/pick\"")));
-        mockMvc.perform(get("/archive/later").with(user(me)))
-                .andExpect(content().string(containsString("href=\"/ai?later=true\"")));
+        mockMvc.perform(get("/archive/unsorted").with(user(me)))
+                .andExpect(content().string(containsString("퍼키에게 맡기기")))
+                .andExpect(content().string(containsString("action=\"/ai/request\"")));
     }
 
     private MockHttpServletRequestBuilder request(LoginUser loginUser, boolean agree, Screenshot... screenshots) {

@@ -3,31 +3,46 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('보관함 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar" th:attr="inert=${guide != null} ? 'inert' : null">
-    <div class="title-row topbar">
+    <div class="title-row">
         <h1 class="title">보관함</h1>
         <a class="btn btn-secondary btn-small" th:href="@{/categories}" aria-label="폴더 편집">편집</a>
     </div>
-    <p class="sub">정리 <strong id="organized-count" th:text="${summary.organized}">0</strong> /
-        <span id="total-count" th:text="${summary.total}">0</span>장 · 나중에
-        <span id="later-count" th:text="${summary.later}">0</span>장</p>
+    <p class="archive-summary">정리 <strong id="organized-count" th:text="${summary.organized}">0</strong> /
+        <span id="total-count" th:text="${summary.total}">0</span>장</p>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
-    <a class="row row-chevron row-banner" th:href="@{/archive/later}" th:text="|나중에 (${archive.laterCount}장)|"></a>
-    <h2 class="section">폴더</h2>
+    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
     <ul class="folder-grid">
-        <li th:each="folder : ${archive.folders}">
-            <a class="folder-tile" th:href="@{/archive/categories/{id}(id=${folder.categoryId})}">
-                <span class="folder-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
-                <svg class="folder-bell" th:if="${folder.alertEnabled}" role="img" aria-label="알림 켜짐" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>
-                <strong class="folder-name" th:text="${folder.name}"></strong>
-                <span class="folder-count" th:text="|${folder.count}장|"></span>
+        <li class="folder-wide">
+            <a class="unsorted-row glass" th:href="@{/archive/unsorted}">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5"/></svg>
+                <strong>미정리</strong>
+                <span><span id="unsorted-count" th:text="${summary.total - summary.organized}">0</span>장 ›</span>
             </a>
+        </li>
+        <li th:each="folder : ${archive.folders}">
+            <a class="folder-tile glass" th:href="@{/archive/categories/{id}(id=${folder.categoryId})}">
+                <svg th:replace="~{fragments/icons :: icon(${folder.icon}, 28)}"></svg>
+                <svg class="folder-bell" th:if="${folder.alertEnabled}" role="img" aria-label="알림 켜짐" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>
+                <span>
+                    <strong class="folder-name" th:text="${folder.name}"></strong>
+                    <span class="folder-count" th:text="|${folder.count}장|"></span>
+                </span>
+            </a>
+        </li>
+        <li>
+            <button type="button" class="folder-new" data-sheet-open="folder-sheet" aria-haspopup="dialog">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                새 폴더</button>
         </li>
     </ul>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
+<div th:replace="~{fragments/folder-sheet :: sheets('archive')}"></div>
 <div th:replace="~{fragments/layout :: tabGuide(${guide})}"></div>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/folder-sheet.js}"></script>
 </body>
 </html>

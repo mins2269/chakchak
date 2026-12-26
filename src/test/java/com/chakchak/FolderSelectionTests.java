@@ -147,16 +147,18 @@ class FolderSelectionTests extends IntegrationTest {
     }
 
     @Test
-    void 폴더_화면의_선택_모드에서_나중에는_삭제만_있다() throws Exception {
+    void 폴더는_이동_빼기_삭제를_두고_미정리는_정리와_삭제만_둔다() throws Exception {
         Screenshot screenshot = organized(me, folder);
         mockMvc.perform(get("/archive/categories/{id}", folder.getId()).with(user(me)))
                 .andExpect(content().string(containsString("id=\"select-start\"")))
+                .andExpect(content().string(containsString("폴더 이동")))
                 .andExpect(content().string(containsString("폴더에서 빼기")))
                 .andExpect(content().string(containsString("class=\"tabbar\"")));
         screenshot.moveToLater();
         screenshotRepository.flush();
-        mockMvc.perform(get("/archive/later").with(user(me)))
+        mockMvc.perform(get("/archive/unsorted").with(user(me)))
                 .andExpect(content().string(containsString("id=\"select-start\"")))
+                .andExpect(content().string(containsString("id=\"organize-picked\"")))
                 .andExpect(content().string(not(containsString("폴더에서 빼기"))));
         mockMvc.perform(get("/archive/categories/{id}", folder.getId()).with(user(me)))
                 .andExpect(content().string(not(containsString("id=\"select-start\""))));

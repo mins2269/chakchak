@@ -272,12 +272,11 @@ class ApplyAndArchiveTests extends IntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get("/archive").with(user(me)))
-                .andExpect(content().string(containsString("<h2 class=\"section\">폴더</h2>")))
                 .andExpect(content().string(containsString("<strong class=\"folder-name\">" + category.getName() + "</strong>")))
                 .andExpect(content().string(containsString("<span class=\"folder-count\">1장</span>")))
-                .andExpect(content().string(containsString("class=\"folder-icon\"")))
+                .andExpect(content().string(containsString("class=\"folder-svg\"")))
                 .andExpect(content().string(not(containsString("/screenshots/" + screenshot.getId() + "/image"))))
-                .andExpect(content().string(containsString("나중에 (0장)")));
+                .andExpect(content().string(containsString("<span id=\"unsorted-count\">0</span>")));
         mockMvc.perform(get("/archive/categories/{id}", category.getId()).with(user(me)))
                 .andExpect(content().string(containsString("/screenshots/" + screenshot.getId() + "/image")));
         mockMvc.perform(get("/archive/screenshots/{id}", screenshot.getId()).with(user(me)))
@@ -296,7 +295,7 @@ class ApplyAndArchiveTests extends IntegrationTest {
             mockMvc.perform(get(url).with(user(other))).andExpect(status().isNotFound());
             mockMvc.perform(get(url)).andExpect(redirectedUrl("/login"));
         }
-        mockMvc.perform(get("/archive/later").with(user(me))).andExpect(status().isOk());
+        mockMvc.perform(get("/archive/unsorted").with(user(me))).andExpect(status().isOk());
     }
 
     @Test

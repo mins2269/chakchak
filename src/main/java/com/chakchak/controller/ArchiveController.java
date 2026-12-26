@@ -66,7 +66,6 @@ public class ArchiveController {
     @GetMapping("/categories/{id}")
     public String category(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id, Model model) {
         model.addAttribute("folder", archiveService.category(loginUser.getId(), id));
-        model.addAttribute("later", false);
         model.addAttribute("folderUrl", "/archive/categories/" + id);
         model.addAttribute("moveTargets", categoryService.findMine(loginUser.getId()).stream()
                 .filter(category -> !category.id().equals(id))
@@ -110,12 +109,10 @@ public class ArchiveController {
         return "redirect:/archive/categories/" + id;
     }
 
+    /** '나중에'는 '미정리'에 합쳤다. 예전 주소는 미정리 화면으로 보낸다. */
     @GetMapping("/later")
-    public String later(@AuthenticationPrincipal LoginUser loginUser, Model model) {
-        model.addAttribute("folder", archiveService.later(loginUser.getId()));
-        model.addAttribute("later", true);
-        model.addAttribute("folderUrl", "/archive/later");
-        return "archive-folder";
+    public String later() {
+        return "redirect:/archive/unsorted";
     }
 
     @PostMapping("/categories/{id}/remove")

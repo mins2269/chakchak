@@ -41,21 +41,21 @@ class ButtonStyleTests {
                 if (matcher.group(3).equals("취소") && !attributes.contains("search-cancel")) {
                     cancels++;
                     // 사진을 빼거나 지우는 확인창의 취소는 보조 버튼이다. 선택 모드 상단의 취소는 글자 버튼이다.
-                    boolean photoConfirm = List.of("archive-folder.html", "screenshot-detail.html", "screenshot-delete.html")
-                            .contains(file.getFileName().toString()) && !attributes.contains("select-cancel");
+                    boolean photoConfirm = List.of("screenshot-detail.html", "screenshot-delete.html")
+                            .contains(file.getFileName().toString());
                     assertThat(attributes).as(file + " 취소").contains(photoConfirm ? "btn-secondary" : "btn-text");
                 }
             }
         }
         assertThat(deletes).isGreaterThanOrEqualTo(6);
-        assertThat(cancels).isEqualTo(11);
+        assertThat(cancels).isEqualTo(15);
     }
 
     @Test
     void 사진을_담는_상자에는_배경색이_없다() throws IOException {
         String styles = css("components.css") + css("pages.css");
         for (String selector : List.of(".thumb", ".photo, .detail-photo", ".photo-card", ".review-thumb",
-                ".tile-picture", ".photo-grid a", ".expiry-original", ".expiry-original img")) {
+                ".tile-picture", ".shot img", ".expiry-original", ".expiry-original img")) {
             var rule = Pattern.compile("(?m)^" + Pattern.quote(selector) + " \\{([^}]*)}").matcher(styles);
             assertThat(rule.find()).as(selector).isTrue();
             assertThat(rule.group(1)).as(selector).doesNotContain("background");

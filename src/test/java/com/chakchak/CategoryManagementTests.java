@@ -43,7 +43,7 @@ class CategoryManagementTests extends IntegrationTest {
     void 목록과_안내를_보여준다() throws Exception {
         mockMvc.perform(get("/categories").with(user(me)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("스크린샷과 링크에 모두 적용됩니다")))
+                .andExpect(content().string(containsString("폴더를 눌러 이름, 아이콘, 알림을 바꾸거나 삭제해요.")))
                 .andExpect(content().string(containsString("맛집·장소")));
     }
 

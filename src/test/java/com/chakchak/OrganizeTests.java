@@ -229,6 +229,49 @@ class OrganizeTests extends IntegrationTest {
     }
 
     @Test
+    void 사진_정보에서_제목_메모_폴더를_바로_고친다() throws Exception {
+        Screenshot photo = upload(me);
+        String url = "/archive/screenshots/" + photo.getId();
+
+        mockMvc.perform(post(url + "/title").param("title", " ").with(user(me)).with(csrf()))
+                .andExpect(flash().attribute("error", "제목을 넣어 주세요."));
+        mockMvc.perform(post(url + "/move").param("target", study.getId().toString()).with(user(me)).with(csrf()))
+                .andExpect(flash().attribute("error", "제목을 넣어 주세요."));
+        assertThat(photo.getCategory()).isNull();
+
+        mockMvc.perform(post(url + "/move").param("target", study.getId().toString()).param("title", "강의 안내")
+                .with(user(me)).with(csrf())).andExpect(redirectedUrl(url));
+        mockMvc.perform(post(url + "/memo").param("memo", "3층").with(user(me)).with(csrf()))
+                .andExpect(redirectedUrl(url));
+
+        assertThat(photo.getCategory()).isEqualTo(study);
+        assertThat(photo.getTitle()).isEqualTo("강의 안내");
+        assertThat(photo.getMemo()).isEqualTo("3층");
+    }
+
+    @Test
+    void 남의_사진은_사진_정보에서_고칠_수_없다() throws Exception {
+        Screenshot theirs = upload(other);
+        Screenshot mine = upload(me);
+        mine.rename("내 사진");
+
+        mockMvc.perform(post("/archive/screenshots/{id}/title", theirs.getId()).param("title", "바꿈")
+                .with(user(me)).with(csrf())).andExpect(status().isNotFound());
+        mockMvc.perform(post("/archive/screenshots/{id}/memo", theirs.getId()).param("memo", "바꿈")
+                .with(user(me)).with(csrf())).andExpect(status().isNotFound());
+        mockMvc.perform(post("/archive/screenshots/{id}/move", theirs.getId())
+                .param("target", study.getId().toString()).with(user(me)).with(csrf()))
+                .andExpect(status().isNotFound());
+        Category otherFolder = categoryRepository.findAllByUserIdOrderById(other.getId()).getFirst();
+        mockMvc.perform(post("/archive/screenshots/{id}/move", mine.getId())
+                .param("target", otherFolder.getId().toString()).with(user(me)).with(csrf()))
+                .andExpect(status().isNotFound());
+
+        assertThat(theirs.getTitle()).isNull();
+        assertThat(mine.getCategory()).isNull();
+    }
+
+    @Test
     void 남의_사진이나_폴더로는_옮길_수_없다() throws Exception {
         Screenshot mine = upload(me);
         mine.organize(study);

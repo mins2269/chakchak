@@ -41,14 +41,14 @@ class ButtonStyleTests {
                 if (matcher.group(3).equals("취소") && !attributes.contains("search-cancel")) {
                     cancels++;
                     // 사진을 빼거나 지우는 확인창의 취소는 보조 버튼이다. 선택 모드 상단의 취소는 글자 버튼이다.
-                    boolean photoConfirm = List.of("screenshot-detail.html", "screenshot-delete.html")
+                    boolean photoConfirm = List.of("screenshot-delete.html")
                             .contains(file.getFileName().toString());
                     assertThat(attributes).as(file + " 취소").contains(photoConfirm ? "btn-secondary" : "btn-text");
                 }
             }
         }
         assertThat(deletes).isGreaterThanOrEqualTo(6);
-        assertThat(cancels).isEqualTo(15);
+        assertThat(cancels).isEqualTo(20);
     }
 
     @Test

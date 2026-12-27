@@ -131,7 +131,7 @@ class FolderSelectionTests extends IntegrationTest {
         Screenshot screenshot = organized(me, folder);
         mockMvc.perform(get("/archive/screenshots/{id}", screenshot.getId()).with(user(me)))
                 .andExpect(content().string(containsString("폴더에서 빼기")))
-                .andExpect(content().string(containsString("class=\"btn btn-danger detail-delete\"")));
+                .andExpect(content().string(containsString("class=\"btn-text text-danger detail-delete\"")));
 
         mockMvc.perform(post("/archive/screenshots/{id}/remove", screenshot.getId()).with(user(me)).with(csrf()))
                 .andExpect(redirectedUrl("/archive/categories/" + folder.getId()))
@@ -182,7 +182,7 @@ class FolderSelectionTests extends IntegrationTest {
                 .andExpect(content().string(containsString("data-sheet-open=\"remove-sheet\"")))
                 .andExpect(content().string(containsString("폴더에서 빼면 만료 알림을 받지 못해요.")));
         mockMvc.perform(get("/archive/screenshots/{id}", past.getId()).with(user(me)))
-                .andExpect(content().string(not(containsString("remove-sheet"))));
+                .andExpect(content().string(not(containsString("만료 알림을 받지 못해요"))));
         mockMvc.perform(get("/archive/screenshots/{id}/delete", dueToday.getId()).with(user(me)))
                 .andExpect(content().string(containsString("만료일이 있는 사진이 1장 있어요. 삭제하면 만료 알림도 함께 사라져요.")))
                 .andExpect(content().string(containsString("name=\"deleteAck\" value=\"1\"")));
@@ -219,7 +219,7 @@ class FolderSelectionTests extends IntegrationTest {
         screenshotRepository.flush();
 
         mockMvc.perform(get("/archive/screenshots/{id}", screenshot.getId()).with(user(me)))
-                .andExpect(content().string(not(containsString("remove-sheet"))));
+                .andExpect(content().string(not(containsString("만료 알림을 받지 못해요"))));
         mockMvc.perform(get("/archive/screenshots/{id}/delete", screenshot.getId()).with(user(me)))
                 .andExpect(content().string(containsString("삭제하면 만료 알림도 함께 사라져요.")));
         mockMvc.perform(post("/archive/categories/{id}/remove", quiet.getId()).with(user(me)).with(csrf())

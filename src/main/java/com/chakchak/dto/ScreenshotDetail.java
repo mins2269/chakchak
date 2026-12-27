@@ -12,8 +12,13 @@ import java.util.List;
  * @param used       사용 완료인지
  * @param removeWarning 폴더에서 빼기 전에 보여줄 경고. 없으면 null
  * @param deleteWarning 삭제 전에 보여줄 경고. 없으면 null
+ * @param title      제목. 없으면 null
+ * @param dday       알림이 켜진 폴더에서 지나지 않은 만료일까지 남은 날. 없으면 null
+ * @param urgent     남은 날이 사용자의 알림 시점 이내
+ * @param confirmed  확인해 둔 만료일. 없으면 null
  */
 public record ScreenshotDetail(Long id, LocalDate takenOn, Long categoryId, String categoryName, boolean later,
                                List<String> tags, String memo, String name, ExpiryField expiry, boolean used,
-                               String removeWarning, String deleteWarning) {
+                               String removeWarning, String deleteWarning, String title, Long dday, boolean urgent,
+                               LocalDate confirmed) {
 }

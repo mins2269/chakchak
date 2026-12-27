@@ -1,70 +1,148 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('스크린샷 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('사진 정보 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar detail">
     <!--/* 뒤로 가기와 선택한 탭은 열어 온 곳을 따른다. from: search, notifications, done(정리 결과), 없으면 보관함 */-->
-    <a class="back topbar" th:if="${from == 'search'}" th:href="@{/search} + '#return'" data-back="/search">‹ 검색</a>
-    <a class="back topbar" th:if="${from == 'notifications'}" th:href="${inboxUrl}" data-back="/notifications">‹ 알림</a>
-    <a class="back topbar" th:if="${from == 'done'}" th:href="${doneUrl}" data-back="/organize/done">‹ 정리 결과</a>
-    <th:block th:if="${from == null}">
-        <a class="back topbar" th:if="${screenshot.categoryId}" th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}">‹ 폴더로</a>
-        <a class="back topbar" th:if="${screenshot.later}" th:href="@{/archive/unsorted}">‹ 미정리</a>
-        <a class="back topbar" th:if="${screenshot.categoryId == null and !screenshot.later}" th:href="@{/archive/unsorted}">‹ 미정리</a>
-    </th:block>
-    <h1 class="sr-only">스크린샷</h1>
-    <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
+    <header class="bar">
+        <a class="chevron" th:if="${from == 'search'}" th:href="@{/search} + '#return'" data-back="/search" aria-label="검색으로">‹</a>
+        <a class="chevron" th:if="${from == 'notifications'}" th:href="${inboxUrl}" data-back="/notifications" aria-label="알림으로">‹</a>
+        <a class="chevron" th:if="${from == 'done'}" th:href="${doneUrl}" data-back="/organize/done" aria-label="정리 결과로">‹</a>
+        <th:block th:if="${from == null}">
+            <a class="chevron" th:if="${screenshot.categoryId != null}" th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}" aria-label="폴더로">‹</a>
+            <a class="chevron" th:if="${screenshot.categoryId == null}" th:href="@{/archive/unsorted}" aria-label="미정리로">‹</a>
+        </th:block>
+        <h1 th:text="${from == 'search'} ? '검색' : (${from == 'notifications'} ? '알림' : (${from == 'done'} ? '정리 결과' : (${screenshot.categoryName} ?: '미정리')))"></h1>
+    </header>
+    <div th:if="${message}" th:text="${message}" class="toast" role="status" data-timeout="4000"></div>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
     <img class="detail-photo" th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷">
-    <p class="detail-date" th:text="|촬영일 ${screenshot.takenOn}|"></p>
-    <p class="box" th:if="${screenshot.used}">사용 완료한 항목이에요. 알림은 보내지 않아요.</p>
-    <div class="box detail-info">
-        <p>폴더: <strong class="detail-folder" th:text="${screenshot.categoryName ?: (screenshot.later ? '나중에' : '미정리')}"></strong></p>
-        <p class="tag-list">태그: <span class="tag" th:each="tag : ${screenshot.tags}" th:text="|#${tag}|"></span><th:block th:if="${#lists.isEmpty(screenshot.tags)}">없음</th:block></p>
-        <p class="pre" th:if="${screenshot.memo}" th:text="|메모: ${screenshot.memo}|"></p>
-        <th:block th:if="${screenshot.expiry != null}">
-            <button th:replace="~{fragments/layout :: expiryRow(${screenshot.expiry}, ${screenshot.name}, true)}"></button>
-        </th:block>
+    <div class="detail-head">
+        <div>
+            <button type="button" class="detail-title" data-sheet-open="title-sheet" aria-haspopup="dialog">
+                <span th:class="${screenshot.title == null} ? 'placeholder'" th:text="${screenshot.title ?: '제목 추가'}"></span>
+                <small>수정</small></button>
+            <span class="dday" th:if="${screenshot.dday != null}" th:classappend="${screenshot.urgent} ? 'urgent'"
+                  th:text="${screenshot.dday == 0} ? 'D-DAY' : |D-${screenshot.dday}|"></span>
+        </div>
+        <p class="detail-date" th:text="|${screenshot.takenOn.monthValue}월 ${screenshot.takenOn.dayOfMonth}일 촬영|"></p>
     </div>
-    <!--/* 폴더에 있는 사진만 뺄 수 있다. '나중에'와 폴더가 없는 사진은 삭제만 둔다. */-->
-    <div class="photo-actions detail-actions">
-        <form th:if="${screenshot.categoryId != null}" th:action="@{/archive/screenshots/{id}/remove(id=${screenshot.id})}" method="post">
-            <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
-            <button type="submit" class="btn-secondary" th:if="${screenshot.removeWarning == null}">폴더에서 빼기</button>
-            <button type="button" class="btn-secondary" th:if="${screenshot.removeWarning != null}"
-                    data-sheet-open="remove-sheet" aria-haspopup="dialog">폴더에서 빼기</button>
-        </form>
-        <a class="btn btn-danger detail-delete"
-           th:href="${from == null} ? @{/archive/screenshots/{id}/delete(id=${screenshot.id})}
-                    : @{/archive/screenshots/{id}/delete(id=${screenshot.id},from=${from},back='detail')}">삭제</a>
+    <div class="detail-rows glass">
+        <button type="button" class="detail-row" data-sheet-open="move-sheet" aria-haspopup="dialog">
+            <span>폴더</span><span><strong class="detail-folder" th:text="${screenshot.categoryName ?: '없음'}"></strong> ›</span></button>
+        <p class="detail-row" th:if="${screenshot.used}"><span>만료 알림</span><span>사용 완료</span></p>
+        <th:block th:if="${screenshot.expiry != null}" th:with="field=${screenshot.expiry}">
+            <button type="button" class="detail-row expiry-row" data-sheet-open="expiry-sheet" aria-haspopup="dialog"
+                    th:attr="data-name=${screenshot.name},data-evidence=${field.evidence},data-saved=${field.savedStatus},data-saved-date=${field.savedDate},data-ai-date=${field.aiDate}">
+                <span>만료 알림</span>
+                <span class="expiry-value" th:classappend="${screenshot.urgent} ? 'urgent'"
+                      th:text="${field.savedStatus.name() == 'CONFIRMED'} ? |${field.savedDate} 등록 ›| : (${field.savedStatus.name() == 'NONE'} ? '없음 ›' : (${field.aiDate != null} ? |${field.aiDate} 확인 필요 ›| : '설정 안 함 ›'))"></span>
+            </button>
+        </th:block>
+        <!--/* 알림이 꺼진 폴더에 확인해 둔 날짜는 보여주기만 한다. */-->
+        <p class="detail-row" th:if="${screenshot.expiry == null and !screenshot.used and screenshot.confirmed != null}">
+            <span>만료일</span><span th:text="|${screenshot.confirmed} (알림 꺼짐)|"></span></p>
+        <button type="button" class="detail-row detail-memo" data-sheet-open="memo-sheet" aria-haspopup="dialog">
+            <span>메모</span><span class="memo-text" th:text="${screenshot.memo ?: '추가'} + ' ›'"></span></button>
+    </div>
+    <div class="detail-links">
+        <button type="button" class="btn-text text-sub" th:if="${screenshot.categoryId != null}" data-sheet-open="remove-sheet" aria-haspopup="dialog">폴더에서 빼기</button>
+        <button type="button" class="btn-text text-danger detail-delete" data-sheet-open="delete-sheet" aria-haspopup="dialog">삭제</button>
     </div>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar(${from == 'search' or from == 'done' ? 'home' : (from == 'notifications' ? 'notifications' : 'archive')})}"></nav>
-<!--/* 알림이 켜진 폴더에서 지나지 않은 만료일이 있는 사진을 뺄 때. 이 경고가 있으면 expiry도 있어 sheet.js를 읽는다. */-->
-<div id="remove-sheet" class="sheet-layer" th:if="${screenshot.removeWarning != null}" hidden>
+
+<div id="title-sheet" class="sheet-layer" hidden>
     <div class="sheet-dim" data-sheet-close></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="remove-sheet-heading" tabindex="-1">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="title-heading" tabindex="-1">
         <div class="sheet-handle" aria-hidden="true"></div>
-        <h2 id="remove-sheet-heading" class="sheet-heading">폴더에서 뺄까요?</h2>
+        <h2 id="title-heading" class="sheet-heading">제목</h2>
+        <form class="actions" th:action="@{/archive/screenshots/{id}/title(id=${screenshot.id})}" method="post">
+            <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
+            <input class="field" name="title" maxlength="200" required aria-label="제목" placeholder="제목" th:value="${screenshot.title}">
+            <button type="submit">완료</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </form>
+    </div>
+</div>
+<div id="memo-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="memo-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="memo-heading" class="sheet-heading">메모</h2>
+        <form class="actions" th:action="@{/archive/screenshots/{id}/memo(id=${screenshot.id})}" method="post">
+            <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
+            <textarea class="memo-input" name="memo" rows="4" maxlength="1000" aria-label="메모" placeholder="메모" th:text="${screenshot.memo}"></textarea>
+            <button type="submit">완료</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </form>
+    </div>
+</div>
+<div id="move-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="move-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="move-heading" class="sheet-heading">어느 폴더로 옮기시겠어요?</h2>
+        <form id="move-form" class="actions" th:action="@{/archive/screenshots/{id}/move(id=${screenshot.id})}" method="post"
+              th:attr="data-pending=${screenshot.deleteWarning != null}">
+            <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
+            <input type="hidden" name="moveAck" value="0">
+            <!--/* 제목이 없는 사진은 옮길 때 제목도 받는다. */-->
+            <input class="field" th:if="${screenshot.title == null}" name="title" maxlength="200" required aria-label="제목" placeholder="제목 (필수)">
+            <div class="move-chips">
+                <button type="submit" class="btn-secondary btn-mid" name="target"
+                        th:each="category : ${categories}" th:if="${category.id != screenshot.categoryId}" th:value="${category.id}"
+                        th:attr="data-alert=${category.alertEnabled}">
+                    <svg th:replace="~{fragments/icons :: icon(${category.icon}, 20)}"></svg><span th:text="${category.name}"></span></button>
+            </div>
+            <div id="move-warning" class="actions" hidden>
+                <p class="box box-danger" role="alert">만료일이 있는 사진이 1장 있어요. 알림이 꺼진 폴더로 옮기면 알림을 받지 못해요. 만료일은 그대로 남아요.</p>
+                <button type="submit" id="move-confirm" name="target">옮기기</button>
+            </div>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </form>
+    </div>
+</div>
+<div id="remove-sheet" class="sheet-layer" th:if="${screenshot.categoryId != null}" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="remove-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="remove-heading" class="sheet-heading">폴더에서 빼시겠어요?</h2>
+        <p class="sheet-text">사진은 지워지지 않고 ‘미정리’로 옮겨져요.</p>
+        <p class="box box-danger" th:if="${screenshot.removeWarning != null}" th:text="${screenshot.removeWarning}"></p>
         <form class="actions" th:action="@{/archive/screenshots/{id}/remove(id=${screenshot.id})}" method="post">
             <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
-            <input type="hidden" name="removeAck" value="1">
-            <p class="box box-danger" th:text="${screenshot.removeWarning}"></p>
-            <div class="two">
-                <button type="button" class="btn-secondary btn-mid" data-sheet-close>취소</button>
-                <button type="submit" class="btn-mid">빼기</button>
-            </div>
+            <input type="hidden" name="removeAck" th:value="${screenshot.removeWarning != null} ? 1 : 0">
+            <button type="submit">빼기</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </form>
+    </div>
+</div>
+<div id="delete-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="delete-heading" class="sheet-heading">1장을 삭제하시겠어요?</h2>
+        <p class="sheet-text">퍼키에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+        <form class="actions" th:action="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}" method="post">
+            <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
+            <input type="hidden" name="deleteAck" th:value="${screenshot.deleteWarning != null} ? 1 : 0">
+            <p class="box box-danger" th:if="${screenshot.deleteWarning != null}" th:text="${screenshot.deleteWarning}"></p>
+            <button type="submit" class="btn-danger btn-no-icon">삭제</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
         </form>
     </div>
 </div>
 <th:block th:if="${screenshot.expiry != null}">
     <div th:replace="~{fragments/layout :: expirySheet(${from == null} ? @{/archive/screenshots/{id}/expiry(id=${screenshot.id})} : @{/archive/screenshots/{id}/expiry(id=${screenshot.id},from=${from})})}"></div>
-    <script th:src="@{/js/sheet.js}"></script>
-    <script th:src="@{/js/expiry.js}"></script>
 </th:block>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:if="${screenshot.expiry != null}" th:src="@{/js/expiry.js}"></script>
+<script th:src="@{/js/detail.js}"></script>
+<script th:src="@{/js/toast.js}"></script>
 <script th:if="${from != null}" th:src="@{/js/back.js}"></script>
 </body>
 </html>

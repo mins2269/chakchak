@@ -277,9 +277,9 @@ class SearchTests extends IntegrationTest {
         mockMvc.perform(get("/archive/screenshots/" + screenshot.getId()).param("from", "search").with(user(me)))
                 .andExpect(content().string(containsString("href=\"/search#return\"")))
                 .andExpect(content().string(containsString("<a href=\"/\" aria-current=\"page\">")))
-                .andExpect(content().string(not(containsString("‹ 미정리"))));
+                .andExpect(content().string(not(containsString("aria-label=\"미정리로\""))));
         mockMvc.perform(get("/archive/screenshots/" + screenshot.getId()).with(user(me)))
-                .andExpect(content().string(containsString("‹ 미정리")))
+                .andExpect(content().string(containsString("aria-label=\"미정리로\"")))
                 .andExpect(content().string(not(containsString("data-back"))));
         mockMvc.perform(get("/archive/screenshots/" + screenshot.getId()).param("from", "search").with(user(other)))
                 .andExpect(status().isNotFound());

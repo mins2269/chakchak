@@ -215,7 +215,7 @@ class InboxTests extends IntegrationTest {
         assertThat(screenshot.getUsedAt()).isNotNull();
         assertThat(inboxService.open(me.getId(), Set.of(), today).upcoming().items()).isEmpty();
         mockMvc.perform(get("/archive/screenshots/{id}", screenshot.getId()).with(user(me)))
-                .andExpect(content().string(containsString("사용 완료한 항목이에요")))
+                .andExpect(content().string(containsString("<span>사용 완료</span>")))
                 .andExpect(content().string(not(containsString("만료일 지정"))));
     }
 
@@ -240,16 +240,16 @@ class InboxTests extends IntegrationTest {
         mockMvc.perform(get("/notifications").with(user(me)))
                 .andExpect(content().string(containsString("href=\"" + detail + "?from=notifications\"")));
         mockMvc.perform(get(detail).param("from", "notifications").with(user(me)))
-                .andExpect(content().string(containsString("‹ 알림")))
+                .andExpect(content().string(containsString("aria-label=\"알림으로\"")))
                 .andExpect(content().string(containsString("href=\"/notifications#return\"")))
                 .andExpect(content().string(containsString("<a href=\"/notifications\" aria-current=\"page\">")))
                 .andExpect(content().string(containsString(detail + "/expiry?from=notifications")))
-                .andExpect(content().string(containsString(detail + "/delete?from=notifications&amp;back=detail")));
+                .andExpect(content().string(containsString("action=\"" + detail + "/delete\"")));
         mockMvc.perform(get(detail).with(user(me)))
-                .andExpect(content().string(containsString("‹ 폴더로")))
+                .andExpect(content().string(containsString("aria-label=\"폴더로\"")))
                 .andExpect(content().string(containsString("<a href=\"/archive\" aria-current=\"page\">")));
         mockMvc.perform(get(detail).param("from", "elsewhere").with(user(me)))
-                .andExpect(content().string(containsString("‹ 폴더로")))
+                .andExpect(content().string(containsString("aria-label=\"폴더로\"")))
                 .andExpect(content().string(not(containsString("elsewhere"))));
         mockMvc.perform(post(detail + "/expiry").param("from", "notifications").param("choice", "REGISTER")
                         .param("date", today.plusDays(5).toString()).with(user(me)).with(csrf()))

@@ -304,16 +304,11 @@ body.selecting > main.page { padding-bottom: 160px; }
 .search-ocr { font-size: 12px; color: var(--sub); text-align: center; }
 
 /* ---- 상세 ---- */
-.detail-date { margin-top: -4px; font-size: 12px; text-align: center; color: var(--sub); }
 /* 강조는 폴더와 태그에 둔다. */
-.detail-info { display: flex; flex-direction: column; gap: 8px; }
-.detail-folder { font-size: 17px; font-weight: 700; }
 /* 두 버튼은 사진 길이와 상관없이 탭바 8px 위에 둔다. 버튼 위의 흰 여백 18px은 본문 간격 12px과 합한 값이다.
    버튼 아래는 화면 끝까지 흰색으로 채워 내용이 비치지 않게 하고, 끝까지 내리면 모든 내용이 버튼 위에 보인다. */
 body:has(> .tabbar) > main.page.detail { padding-bottom: calc(var(--tabbar-space) + 8px); scroll-padding-bottom: calc(var(--tabbar-space) + 70px); }
-.detail-actions { position: sticky; bottom: var(--tabbar-space); z-index: 1; margin: auto calc(-1 * var(--side)) 0; padding: 6px var(--side) 0; background: var(--surface); }
 body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
-.detail-actions::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: calc(var(--tabbar-space) + 8px); background: var(--surface); }
 .expiry-warning { margin-top: 8px; font-weight: 700; }
 
 /* ---- 직접 정리 ---- */
@@ -336,3 +331,29 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .done-list strong { display: block; overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
 .done-list small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
 .done-list i { color: #8a8a90; font-style: normal; }
+
+/* ---- 사진 정보 ---- */
+.detail-photo { display: block; align-self: center; width: auto; max-width: 100%; height: 400px; max-height: 42dvh; border-radius: 20px; object-fit: contain; }
+.detail-head { padding: 2px 4px 0; }
+.detail-head > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.detail-title { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font-size: 20px; font-weight: 900; text-align: left; }
+.detail-title span { min-width: 0; overflow-wrap: anywhere; }
+.detail-title .placeholder { color: #9aa1ad; }
+.detail-title small { flex-shrink: 0; color: #8a909c; font-size: 12px; font-weight: 700; }
+.dday { flex-shrink: 0; padding: 3px 10px; border-radius: 12px; background: #eef0f4; font-size: 12px; font-weight: 900; }
+.dday.urgent { background: #fdeaea; color: var(--danger); }
+.detail-date { color: var(--muted); font-size: 13px; }
+.detail-rows { padding: 0 18px; border-radius: 24px; }
+.detail-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 54px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font-size: 15px; font-weight: 400; }
+.detail-row + .detail-row { border-top: 1px solid #e8ebf1; }
+.detail-row > span:first-child { flex-shrink: 0; }
+.detail-row > span:last-child { min-width: 0; color: var(--muted); font-size: 14px; font-weight: 700; text-align: right; }
+.detail-row > span.urgent { color: var(--danger); }
+.detail-folder { font-size: 17px; font-weight: 700; }
+.detail-memo { padding: 12px 0; }
+.detail-row .memo-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.5; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.detail-links { display: flex; justify-content: center; gap: 40px; }
+.memo-input { width: 100%; padding: 12px 18px; border: 1px solid var(--glass-edge); border-radius: 24px; background: #fff; box-shadow: var(--glass-shadow); color: var(--text); font: inherit; font-size: 16px; line-height: 1.5; resize: none; }
+.detail-rows > button.expiry-row { padding: 0; border: 0; border-top: 1px solid #e8ebf1; border-radius: 0; font-size: 15px; font-weight: 400; }
+.detail-rows > button.expiry-row::after, .detail-rows .expiry-value::after { content: none; }
+.date-field { display: flex; flex-direction: column; gap: 4px; color: var(--sub); font-size: 13px; }

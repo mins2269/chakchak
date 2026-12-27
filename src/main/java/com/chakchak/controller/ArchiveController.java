@@ -13,6 +13,9 @@ import com.chakchak.service.ExpiryNotAvailableException;
 import com.chakchak.service.ExpiryService;
 import com.chakchak.service.ExpiryWarningRequiredException;
 import com.chakchak.service.FolderSelectionService;
+import com.chakchak.service.ScreenshotEditService;
+import com.chakchak.service.ScreenshotNotSortableException;
+import com.chakchak.domain.InvalidDraftException;
 import com.chakchak.service.ScreenshotService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -53,6 +56,7 @@ public class ArchiveController {
     private final DeleteService deleteService;
     private final ExpiryService expiryService;
     private final FolderSelectionService folderSelectionService;
+    private final ScreenshotEditService screenshotEditService;
 
     @GetMapping
     public String folders(@AuthenticationPrincipal LoginUser loginUser,
@@ -188,7 +192,48 @@ public class ArchiveController {
         model.addAttribute("from", origin(from));
         model.addAttribute("inboxUrl", InboxReturn.url(session));
         model.addAttribute("doneUrl", DoneReturn.url(session));
+        model.addAttribute("categories", categoryService.findMine(loginUser.getId()));
         return "screenshot-detail";
+    }
+
+    @PostMapping("/screenshots/{id}/title")
+    public String title(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
+                        @RequestParam(defaultValue = "") String title, @RequestParam(required = false) String from,
+                        RedirectAttributes redirectAttributes) {
+        edit(redirectAttributes, () -> screenshotEditService.rename(loginUser.getId(), id, title), "저장했어요.");
+        return "redirect:" + detailUrl(id, origin(from));
+    }
+
+    @PostMapping("/screenshots/{id}/memo")
+    public String memo(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
+                       @RequestParam(defaultValue = "") String memo, @RequestParam(required = false) String from,
+                       RedirectAttributes redirectAttributes) {
+        edit(redirectAttributes, () -> screenshotEditService.note(loginUser.getId(), id, memo), "저장했어요.");
+        return "redirect:" + detailUrl(id, origin(from));
+    }
+
+    @PostMapping("/screenshots/{id}/move")
+    public String move(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id, @RequestParam Long target,
+                       @RequestParam(required = false) String title, @RequestParam(required = false) String from,
+                       @RequestParam(name = "moveAck", defaultValue = "0") int seen,
+                       RedirectAttributes redirectAttributes) {
+        edit(redirectAttributes, () -> screenshotEditService.move(loginUser.getId(), id, target, title, seen),
+                "옮겼어요.");
+        return "redirect:" + detailUrl(id, origin(from));
+    }
+
+    /** 입력이 잘못됐거나 바꿀 수 없는 상태면 상세에서 알린다. */
+    private static void edit(RedirectAttributes redirectAttributes, Runnable change, String done) {
+        try {
+            change.run();
+            redirectAttributes.addFlashAttribute("message", done);
+        } catch (InvalidDraftException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        } catch (ExpiryWarningRequiredException e) {
+            askAgain(redirectAttributes, e);
+        } catch (ScreenshotNotSortableException e) {
+            redirectAttributes.addFlashAttribute("error", "분석 중인 사진이에요. 분석이 끝난 뒤에 바꿔 주세요.");
+        }
     }
 
     @PostMapping("/screenshots/{id}/expiry")

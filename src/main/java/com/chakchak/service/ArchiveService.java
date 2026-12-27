@@ -2,6 +2,7 @@ package com.chakchak.service;
 
 import com.chakchak.domain.AnalysisResult;
 import com.chakchak.domain.Category;
+import com.chakchak.domain.ExpiryStatus;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.TagNames;
 import com.chakchak.dto.Archive;
@@ -12,7 +13,9 @@ import com.chakchak.dto.ScreenshotDetail;
 import com.chakchak.dto.ScreenshotItem;
 import com.chakchak.dto.ScreenshotName;
 import com.chakchak.repository.ScreenshotRepository;
+import com.chakchak.repository.UserRepository;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +30,7 @@ public class ArchiveService {
     private final ScreenshotRepository screenshotRepository;
     private final CategoryService categoryService;
     private final ExpirySuggestions expirySuggestions;
+    private final UserRepository userRepository;
 
     public Archive folders(Long userId) {
         List<Folder> folders = categoryService.findMine(userId).stream()
@@ -58,6 +62,9 @@ public class ArchiveService {
             expiry = ExpiryField.of(screenshot, suggestion, null, null);
         }
         LocalDate today = LocalDate.now(Screenshot.ZONE);
+        Long dday = screenshot.isAlertTarget(today)
+                ? ChronoUnit.DAYS.between(today, screenshot.getExpiryDate()) : null;
+        boolean urgent = dday != null && dday <= userRepository.findById(userId).orElseThrow().getNotifyDays();
         return new ScreenshotDetail(screenshot.getId(), screenshot.getTakenOn(),
                 category == null ? null : category.getId(),
                 category == null ? null : category.getName(),
@@ -66,7 +73,9 @@ public class ArchiveService {
                 screenshot.getMemo(), ScreenshotName.of(screenshot), expiry,
                 screenshot.getUsedAt() != null,
                 screenshot.isAlertTarget(today) ? ExpiryWarning.removing(1) : null,
-                screenshot.hasPendingExpiry(today) ? ExpiryWarning.deleting(1) : null);
+                screenshot.hasPendingExpiry(today) ? ExpiryWarning.deleting(1) : null,
+                screenshot.getTitle(), dday, urgent,
+                screenshot.getExpiryStatus() == ExpiryStatus.CONFIRMED ? screenshot.getExpiryDate() : null);
     }
 
     private List<ScreenshotItem> toItems(List<Screenshot> screenshots) {

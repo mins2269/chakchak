@@ -15,10 +15,12 @@
     <h1 class="hero" th:unless="${home.unsorted > 0}">정리할 사진이<br>없어요.</h1>
 
     <div class="stage">
-        <!--/* 떠다니는 미정리 사진. 장식이므로 읽지 않는다. */-->
-        <div th:each="id, at : ${home.cards}" th:class="|float-card glass float-${at.index}|" aria-hidden="true">
-            <img th:src="@{/screenshots/{id}/image(id=${id})}" alt=""></div>
-        <div class="float-card float-more glass" th:if="${home.unsorted > 3}" aria-hidden="true" th:text="|+${home.unsorted - 3}|"></div>
+        <!--/* 떠다니는 미정리 사진. 누르면 사진 정보로, +n은 미정리로 간다. */-->
+        <a th:each="id, at : ${home.cards}" th:class="|float-card glass float-${at.index}|"
+           th:href="@{/archive/screenshots/{id}(id=${id},from='home')}" aria-label="미정리 사진 보기">
+            <img th:src="@{/screenshots/{id}/image(id=${id})}" alt=""></a>
+        <a class="float-card float-more glass" th:if="${home.unsorted > 3}" th:href="@{/archive/unsorted}"
+           th:aria-label="|미정리 ${home.unsorted - 3}장 더 보기|" th:text="|+${home.unsorted - 3}|"></a>
         <button type="button" id="perky" class="perky-button" aria-label="퍼키 누르기"
                 th:attr="data-sheet-open=${home.unsorted > 0} ? 'ask' : null,aria-haspopup=${home.unsorted > 0} ? 'dialog' : null">
             <span class="perky-float"><svg th:replace="~{fragments/perky :: perky(206, 'home')}"></svg></span>
@@ -40,7 +42,7 @@
 <nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>
 
 <div id="drawer-dim" class="drawer-dim" hidden></div>
-<section id="drawer" class="drawer" aria-label="최근 정리와 만료" hidden>
+<section id="drawer" class="drawer" aria-label="최근 정리와 만료" tabindex="-1" hidden>
     <button type="button" id="drawer-close" class="drawer-grab" aria-label="패널 내리기"><span></span></button>
     <div class="drawer-body">
         <h2>최근 폴더</h2>

@@ -4,35 +4,136 @@
     const close = document.getElementById('drawer-close');
     const drawer = document.getElementById('drawer');
     const dim = document.getElementById('drawer-dim');
+    const body = drawer.querySelector('.drawer-body');
     const behind = () => [document.querySelector('main'), open];
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // 닫힌 패널이 화면 아래로 완전히 내려가는 거리
+    const distance = () => drawer.offsetHeight + 8;
 
-    function show(on) {
+    // keyboard: 키보드로 연 경우에만 버튼에 포커스를 둔다. 손으로 연 때에 두면 포커스 테두리가 선으로 남는다.
+    function show(on, keyboard) {
         drawer.hidden = dim.hidden = !on;
+        drawer.style.transform = dim.style.opacity = '';
         document.body.classList.toggle('drawer-open', on);
         open.setAttribute('aria-expanded', String(on));
         behind().forEach(element => element.inert = on);
-        (on ? close : open).focus({preventScroll: true});
+        if (keyboard) {
+            (on ? close : open).focus({preventScroll: true});
+        } else if (on) {
+            drawer.focus({preventScroll: true});
+        }
     }
 
-    // 손잡이를 끌면 따라 열고 닫는다. 누르기만 해도 된다.
-    function drag(handle, direction, action) {
-        let from = null;
-        handle.addEventListener('pointerdown', event => from = event.clientY);
-        handle.addEventListener('pointerup', event => {
-            if (from !== null && (event.clientY - from) * direction > 30) {
-                action();
+    // 패널을 offset만큼 내린 곳에 둔다. 0이면 다 열린 모습이다.
+    function place(offset) {
+        drawer.style.transform = `translateY(${offset}px)`;
+        dim.style.opacity = String(1 - offset / distance());
+    }
+
+    // 놓은 자리에서 끝까지 미끄러진 뒤 상태를 바꾼다.
+    let settling = false;
+    function settle(on) {
+        if (still.matches) {
+            show(on);
+            return;
+        }
+        settling = true;
+        drawer.style.transition = 'transform .22s ease-out';
+        dim.style.transition = 'opacity .22s ease-out';
+        place(on ? 0 : distance());
+        setTimeout(() => {
+            drawer.style.transition = dim.style.transition = '';
+            settling = false;
+            show(on);
+        }, 230);
+    }
+
+    // 손가락을 따라 움직이고, 놓을 때의 거리와 속도로 정한다. opening은 닫힌 상태에서 끌어 올리는 경우다.
+    let gesture = null;
+    function start(y, time, opening) {
+        gesture = settling ? null : {from: y, y, time, speed: 0, opening, moved: false};
+    }
+
+    function move(y, time) {
+        if (!gesture) {
+            return false;
+        }
+        const travelled = y - gesture.from;
+        if (!gesture.moved) {
+            if ((gesture.opening ? -travelled : travelled) < 6) {
+                return false;
             }
-            from = null;
-        });
-        handle.addEventListener('click', action);
+            gesture.moved = true;
+            drawer.hidden = dim.hidden = false;
+        }
+        gesture.speed = (y - gesture.y) / Math.max(1, time - gesture.time);
+        gesture.y = y;
+        gesture.time = time;
+        place(Math.min(distance(), Math.max(0, (gesture.opening ? distance() : 0) + travelled)));
+        return true;
     }
 
-    drag(open, -1, () => drawer.hidden && show(true));
-    drag(close, 1, () => !drawer.hidden && show(false));
+    function end(time) {
+        const done = gesture;
+        gesture = null;
+        if (!done || !done.moved) {
+            return false;
+        }
+        const towards = done.opening ? -1 : 1;
+        const travelled = (done.y - done.from) * towards;
+        // 멈췄다가 놓으면 속도는 보지 않는다.
+        const speed = time - done.time > 100 ? 0 : done.speed * towards;
+        const passed = speed > .4 || (speed > -.4 && travelled > distance() * .25);
+        settle(done.opening ? passed : !passed);
+        return true;
+    }
+
+    // 손잡이: 끌거나 누른다.
+    function handle(button, opening) {
+        let dragged = false;
+        button.addEventListener('pointerdown', event => {
+            dragged = false;
+            button.setPointerCapture(event.pointerId);
+            start(event.clientY, event.timeStamp, opening);
+        });
+        button.addEventListener('pointermove', event => move(event.clientY, event.timeStamp));
+        button.addEventListener('pointerup', event => dragged = end(event.timeStamp));
+        button.addEventListener('pointercancel', event => dragged = end(event.timeStamp));
+        button.addEventListener('click', event => {
+            // 끌고 난 뒤의 click은 버린다. detail이 0이면 키보드로 누른 것이다.
+            if (!dragged && !settling) {
+                show(opening, event.detail === 0);
+            }
+            dragged = false;
+        });
+    }
+
+    handle(open, true);
+    handle(close, false);
+
+    // 목록: 맨 위에서 아래로 끌 때만 패널이 따라 내려가고, 그 밖에는 목록을 스크롤한다.
+    body.addEventListener('touchstart', event => {
+        gesture = null;
+        if (event.touches.length === 1 && body.scrollTop <= 0) {
+            start(event.touches[0].clientY, event.timeStamp, false);
+        }
+    }, {passive: true});
+    body.addEventListener('touchmove', event => {
+        const y = event.touches[0].clientY;
+        if (gesture && !gesture.moved && y < gesture.from) {
+            gesture = null;
+        }
+        if (move(y, event.timeStamp) && event.cancelable) {
+            event.preventDefault();
+        }
+    }, {passive: false});
+    body.addEventListener('touchend', event => end(event.timeStamp));
+    body.addEventListener('touchcancel', event => end(event.timeStamp));
+
     dim.addEventListener('click', () => show(false));
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && !drawer.hidden) {
-            show(false);
+            show(false, true);
         }
     });
 

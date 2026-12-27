@@ -45,6 +45,7 @@ public class ArchiveController {
     private static final String FROM_SEARCH = "search";
     /** 상세를 직접 정리의 결과에서 열었다는 표시 */
     private static final String FROM_DONE = "done";
+    private static final String FROM_HOME = "home";
     /** 삭제 확인을 상세에서 열었다는 표시. 취소하면 상세로 돌아간다. */
     private static final String BACK_DETAIL = "detail";
 
@@ -294,6 +295,9 @@ public class ArchiveController {
         if (FROM_DONE.equals(from)) {
             return DoneReturn.url(session);
         }
+        if (FROM_HOME.equals(from)) {
+            return "/";
+        }
         if (before.categoryId() != null) {
             return "/archive/categories/" + before.categoryId();
         }
@@ -310,7 +314,8 @@ public class ArchiveController {
 
     /** 알려진 값만 받는다. 그 외에는 보관함에서 연 것으로 본다. */
     private static String origin(String from) {
-        return FROM_SEARCH.equals(from) || FROM_INBOX.equals(from) || FROM_DONE.equals(from) ? from : null;
+        return FROM_SEARCH.equals(from) || FROM_INBOX.equals(from) || FROM_DONE.equals(from)
+                || FROM_HOME.equals(from) ? from : null;
     }
 
     private static String detailUrl(Long id, String origin) {

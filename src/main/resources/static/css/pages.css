@@ -21,12 +21,12 @@ body:has(> .tabbar) > main.page.home > .stage { flex: 1 0 auto; }
 .perky-button { position: relative; z-index: 1; min-height: 0; padding: 0; border: 0; border-radius: 40px; background: none; box-shadow: none; }
 .perky { display: block; max-width: 56vw; height: auto; overflow: visible; }
 .hint { position: relative; z-index: 1; margin-top: -4px; text-align: center; }
-.float-card { position: absolute; width: 66px; overflow: hidden; border-radius: 12px; }
+.float-card { position: absolute; z-index: 2; width: 66px; overflow: hidden; border-radius: 12px; }
 .float-card img { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; }
 .float-0 { left: 6%; top: 8%; rotate: -14deg; }
 .float-1 { right: 7%; top: 5%; rotate: 12deg; }
 .float-2 { left: 7%; bottom: 4%; rotate: 9deg; }
-.float-more { display: flex; align-items: center; justify-content: center; right: 7%; bottom: 5%; height: 92px; border-radius: 16px; font-size: 21px; font-weight: 900; rotate: -10deg; }
+.float-more { display: flex; align-items: center; justify-content: center; right: 7%; bottom: 5%; height: 92px; border-radius: 16px; font-size: 21px; font-weight: 900; rotate: -10deg; color: var(--text); text-decoration: none; }
 .home-upload { display: flex; justify-content: center; padding-top: 10px; }
 .upload-button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 166px; height: 44px; padding: 0 20px; border-radius: 22px; font-size: 13px; font-weight: 700; cursor: pointer; }
 .upload-button i { color: #1667ff; font-size: 17px; font-style: normal; }
@@ -61,8 +61,12 @@ body:has(> .guide) > .drawer-handle { z-index: 27; }
 .drawer {
     position: fixed; z-index: 9; top: calc(var(--top-fill) + 50px); bottom: 8px; display: flex; flex-direction: column; overflow: hidden;
     left: calc(max(0px, (100% - var(--column)) / 2) + 8px); right: calc(max(0px, (100% - var(--column)) / 2) + 8px);
-    border: 1px solid #fff; border-radius: 32px; background: rgba(255, 255, 255, .96); box-shadow: 0 -10px 40px rgba(10, 30, 70, .18);
+    border: 1px solid #fff; border-radius: 32px; background: #fff; box-shadow: 0 -10px 40px rgba(10, 30, 70, .18);
 }
+.drawer:focus { outline: none; }
+/* 버튼 전체의 테두리는 패널에 잘려 선으로 보이므로 손잡이 막대에 두른다. */
+.drawer-grab:focus-visible { outline: none; }
+.drawer-grab:focus-visible span { outline: 3px solid var(--blue-dark); outline-offset: 4px; }
 .drawer-grab { width: 100%; height: 28px; flex-shrink: 0; }
 .drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px calc(var(--tabbar-space) + 8px); }
 .drawer-body h2 { font-size: 14px; font-weight: 900; }
@@ -428,6 +432,10 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .guide-bubble.guide-at-drawer::after { left: 50%; }
 body:has(.guide-at-drawer) > .drawer-handle { z-index: 28; }
 body:has(.guide-at-drawer) > .drawer-handle span { width: 52px; height: 6px; border-radius: 3px; background: var(--blue); }
+
+/* 알림 안내와 기기 수: 한 카드, 왼쪽 정렬 */
+.push-info { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.push-info p { margin: 0; }
 
 /* 검색 결과가 없으면 두 줄만 */
 .search:has(.search-none) .search-ocr { display: none; }

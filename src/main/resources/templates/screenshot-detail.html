@@ -6,11 +6,12 @@
 <body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar detail">
-    <!--/* 뒤로 가기와 선택한 탭은 열어 온 곳을 따른다. from: search, notifications, done(정리 결과), 없으면 보관함 */-->
+    <!--/* 뒤로 가기와 선택한 탭은 열어 온 곳을 따른다. from: search, notifications, done(정리 결과), home(홈의 사진), 없으면 보관함 */-->
     <header class="bar">
         <a class="chevron" th:if="${from == 'search'}" th:href="@{/search} + '#return'" data-back="/search" aria-label="검색으로">‹</a>
         <a class="chevron" th:if="${from == 'notifications'}" th:href="${inboxUrl}" data-back="/notifications" aria-label="알림으로">‹</a>
         <a class="chevron" th:if="${from == 'done'}" th:href="${doneUrl}" data-back="/organize/done" aria-label="정리 결과로">‹</a>
+        <a class="chevron" th:if="${from == 'home'}" th:href="@{/}" data-back="/" aria-label="홈으로">‹</a>
         <th:block th:if="${from == null}">
             <a class="chevron" th:if="${screenshot.categoryId != null}" th:href="@{/archive/categories/{id}(id=${screenshot.categoryId})}" aria-label="폴더로">‹</a>
             <a class="chevron" th:if="${screenshot.categoryId == null}" th:href="@{/archive/unsorted}" aria-label="미정리로">‹</a>
@@ -53,7 +54,7 @@
         <button type="button" class="btn-text text-danger detail-delete" data-sheet-open="delete-sheet" aria-haspopup="dialog">삭제</button>
     </div>
 </main>
-<nav th:replace="~{fragments/layout :: tabbar(${from == 'search' or from == 'done' ? 'home' : (from == 'notifications' ? 'notifications' : 'archive')})}"></nav>
+<nav th:replace="~{fragments/layout :: tabbar(${from == 'search' or from == 'done' or from == 'home' ? 'home' : (from == 'notifications' ? 'notifications' : 'archive')})}"></nav>
 
 <div id="title-sheet" class="sheet-layer" hidden>
     <div class="sheet-dim" data-sheet-close></div>

@@ -83,9 +83,25 @@ class HomeScreenTests extends IntegrationTest {
         home(me).andExpect(content().string(containsString("/screenshots/" + a.getId() + "/image")))
                 .andExpect(content().string(containsString("/screenshots/" + b.getId() + "/image")))
                 .andExpect(content().string(containsString("/screenshots/" + c.getId() + "/image")))
-                .andExpect(content().string(containsString(">+1</div>")))
+                .andExpect(content().string(containsString(">+1</a>")))
                 .andExpect(content().string(not(containsString("/screenshots/" + oldest.getId() + "/image"))))
                 .andExpect(content().string(not(containsString("/screenshots/" + theirs.getId() + "/image"))));
+    }
+
+    @Test
+    void 떠다니는_사진은_사진_정보로_가고_장수_카드는_미정리로_간다() throws Exception {
+        upload(me, 9);
+        upload(me, 3);
+        upload(me, 2);
+        Screenshot newest = upload(me, 1);
+        String detail = "/archive/screenshots/" + newest.getId();
+
+        home(me).andExpect(content().string(containsString("href=\"" + detail + "?from=home\"")))
+                .andExpect(content().string(containsString("float-more glass\" href=\"/archive/unsorted\"")));
+        // 홈에서 연 사진 정보는 홈으로 돌아간다.
+        mockMvc.perform(get(detail).param("from", "home").with(user(me))).andExpect(status().isOk())
+                .andExpect(content().string(containsString("aria-label=\"홈으로\"")))
+                .andExpect(content().string(not(containsString("aria-label=\"미정리로\""))));
     }
 
     @Test

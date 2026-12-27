@@ -3,6 +3,8 @@ package com.chakchak.controller;
 import com.chakchak.domain.InvalidPushSubscriptionException;
 import com.chakchak.dto.ErrorResponse;
 import com.chakchak.dto.PushDeviceRequest;
+import com.chakchak.dto.PushDeviceState;
+import com.chakchak.dto.PushStatusRequest;
 import com.chakchak.dto.PushSubscriptionRequest;
 import com.chakchak.dto.PushTestResult;
 import com.chakchak.security.LoginUser;
@@ -42,6 +44,13 @@ public class PushController {
     public void subscribe(@AuthenticationPrincipal LoginUser loginUser,
                           @Valid @RequestBody PushSubscriptionRequest request) {
         pushService.subscribe(loginUser.getId(), request.endpoint(), request.p256dh(), request.auth());
+    }
+
+    @PostMapping("/status")
+    @ResponseBody
+    public PushDeviceState status(@AuthenticationPrincipal LoginUser loginUser,
+                                  @Valid @RequestBody PushStatusRequest request) {
+        return pushService.state(loginUser.getId(), request.endpoint());
     }
 
     /** 로그인 뒤의 화면이 보낸다. (device-check.js) 결과는 알려주지 않는다. */

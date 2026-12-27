@@ -2,6 +2,7 @@ package com.chakchak.service;
 
 import com.chakchak.domain.PushDevice;
 import com.chakchak.domain.PushSubscription;
+import com.chakchak.dto.PushDeviceState;
 import com.chakchak.dto.PushPage;
 import com.chakchak.dto.PushTestResult;
 import com.chakchak.push.PushOutcome;
@@ -29,6 +30,13 @@ public class PushService {
     public PushPage page(Long userId) {
         return new PushPage(pushSender.isConfigured(), pushSender.publicKey(),
                 subscriptionRepository.countByUserId(userId));
+    }
+
+    /** 알림 화면이 기기 수와 버튼 상태를 바꿀 때 쓴다. */
+    public PushDeviceState state(Long userId, String endpoint) {
+        boolean registered = endpoint != null
+                && subscriptionRepository.existsByUserIdAndEndpointHash(userId, PushDevice.hashOf(endpoint));
+        return new PushDeviceState(registered, subscriptionRepository.countByUserId(userId));
     }
 
     /** 이 기기를 로그인한 사용자의 구독으로 저장한다. 다른 계정의 구독이었으면 옮긴다. */

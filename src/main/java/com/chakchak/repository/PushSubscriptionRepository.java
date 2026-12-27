@@ -17,6 +17,8 @@ public interface PushSubscriptionRepository extends JpaRepository<PushSubscripti
 
     long countByUserId(Long userId);
 
+    boolean existsByUserIdAndEndpointHash(Long userId, String endpointHash);
+
     /** 이 기기의 구독이 다른 사용자의 것이면 지운다. 본인의 구독은 남긴다. */
     @Transactional
     @Modifying

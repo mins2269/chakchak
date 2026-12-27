@@ -2,6 +2,7 @@ package com.chakchak;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -76,7 +77,28 @@ class PushFlowTests extends IntegrationTest {
         mockMvc.perform(get("/push").with(user(me))).andExpect(redirectedUrl("/settings/notifications"));
         mockMvc.perform(get("/settings/notifications").with(user(me))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("data-public-key=\"public-key\"")))
-                .andExpect(content().string(containsString("<span>0</span>대")));
+                .andExpect(content().string(containsString(">0</span>대")))
+                .andExpect(content().string(not(containsString("새로고침하면"))));
+    }
+
+    @Test
+    void 기기_상태는_본인의_구독만_알려준다() throws Exception {
+        subscribe(other, LAPTOP).andExpect(status().isNoContent());
+        state(me, "{}").andExpect(jsonPath("$.registered").value(false)).andExpect(jsonPath("$.deviceCount").value(0));
+        state(me, "{\"endpoint\":\"" + LAPTOP + "\"}").andExpect(jsonPath("$.registered").value(false));
+
+        subscribe(me, PHONE).andExpect(status().isNoContent());
+
+        state(me, "{\"endpoint\":\"" + PHONE + "\"}")
+                .andExpect(jsonPath("$.registered").value(true)).andExpect(jsonPath("$.deviceCount").value(1));
+        mockMvc.perform(post("/push/status").with(user(me))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    private ResultActions state(LoginUser loginUser, String body) throws Exception {
+        return mockMvc.perform(post("/push/status").with(user(loginUser)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isOk());
     }
 
     @Test

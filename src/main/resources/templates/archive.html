@@ -45,7 +45,7 @@
 </main>
 <div id="bell-note" class="bell-note" hidden>
     <p class="explain" role="status"><b id="bell-folder"></b> 폴더는 <b>알림</b>을 받아요</p>
-    <a class="btn btn-small" th:href="@{/notifications}">알림 설정</a>
+    <a class="btn btn-small" th:href="@{/settings/notifications(from='archive')}">알림 설정</a>
 </div>
 <nav th:replace="~{fragments/layout :: tabbar('archive')}"></nav>
 <div th:replace="~{fragments/folder-sheet :: sheets('archive')}"></div>

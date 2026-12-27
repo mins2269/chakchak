@@ -8,7 +8,8 @@
 <main class="page has-tabbar notify">
     <header class="bar">
         <a class="chevron" th:if="${fromInbox}" th:href="@{/notifications}" aria-label="알림으로">‹</a>
-        <a class="chevron" th:unless="${fromInbox}" th:href="@{/settings}" aria-label="설정으로">‹</a>
+        <a class="chevron" th:if="${fromArchive}" th:href="@{/archive}" aria-label="보관함으로">‹</a>
+        <a class="chevron" th:unless="${fromInbox or fromArchive}" th:href="@{/settings}" aria-label="설정으로">‹</a>
         <h1>알림 편집</h1>
     </header>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
@@ -48,7 +49,7 @@
     </div>
     <noscript><p class="alert">알림 허용에는 JavaScript가 필요해요.</p></noscript>
 </main>
-<nav th:replace="~{fragments/layout :: tabbar(${fromInbox} ? 'notifications' : 'settings')}"></nav>
+<nav th:replace="~{fragments/layout :: tabbar(${fromInbox} ? 'notifications' : (${fromArchive} ? 'archive' : 'settings'))}"></nav>
 <div id="days-sheet" class="sheet-layer" hidden>
     <div class="sheet-dim" data-sheet-close></div>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="days-heading" tabindex="-1">

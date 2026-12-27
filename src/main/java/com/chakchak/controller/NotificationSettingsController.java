@@ -38,6 +38,7 @@ public class NotificationSettingsController {
             session.setAttribute(FROM, from);
         }
         model.addAttribute("fromInbox", "notifications".equals(session.getAttribute(FROM)));
+        model.addAttribute("fromArchive", "archive".equals(session.getAttribute(FROM)));
         NotificationSettings settings = settingsService.view(loginUser.getId());
         model.addAttribute("settings", settings);
         // 예시는 12월 31일에 만료되는 것으로 계산한다.

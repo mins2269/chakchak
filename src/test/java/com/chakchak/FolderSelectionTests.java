@@ -239,6 +239,14 @@ class FolderSelectionTests extends IntegrationTest {
         // 종은 폴더를 여는 링크 밖에 있다.
         int bell = page.indexOf("aria-label=\"알림 안내\"");
         assertThat(page.substring(page.lastIndexOf("class=\"folder-tile", bell), bell)).contains("</a>");
+        // 안내의 버튼은 알림 편집으로 가고, 저장한 뒤에도 보관함으로 돌아간다.
+        assertThat(page).contains("href=\"/settings/notifications?from=archive\"");
+        var session = new org.springframework.mock.web.MockHttpSession();
+        mockMvc.perform(get("/settings/notifications").param("from", "archive").session(session).with(user(me)))
+                .andExpect(content().string(containsString("aria-label=\"보관함으로\"")));
+        mockMvc.perform(get("/settings/notifications").session(session).with(user(me)))
+                .andExpect(content().string(containsString("aria-label=\"보관함으로\"")))
+                .andExpect(content().string(not(containsString("aria-label=\"설정으로\""))));
         folder.disableAlert();
         categoryRepository.flush();
         mockMvc.perform(get("/archive").with(user(me)))

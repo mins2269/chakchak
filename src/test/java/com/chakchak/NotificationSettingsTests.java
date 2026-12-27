@@ -59,9 +59,9 @@ class NotificationSettingsTests extends IntegrationTest {
     @Test
     void 알림_설정은_폴더의_상태와_일수를_보여준다() throws Exception {
         mockMvc.perform(get("/settings/notifications").with(user(me))).andExpect(status().isOk())
-                .andExpect(content().string(matchesPattern("(?s).*aria-pressed=\"true\">\\s*<span>쿠폰</span>.*")))
-                .andExpect(content().string(matchesPattern("(?s).*aria-pressed=\"false\">\\s*<span>공부</span>.*")))
-                .andExpect(content().string(matchesPattern("(?s).*id=\"notify-days\"[^>]*value=\"3\".*")));
+                .andExpect(content().string(matchesPattern("(?s).*aria-checked=\"true\">\\s*<span>쿠폰</span>.*")))
+                .andExpect(content().string(matchesPattern("(?s).*aria-checked=\"false\">\\s*<span>공부</span>.*")))
+                .andExpect(content().string(containsString("<span>3일</span>")));
     }
 
     @Test

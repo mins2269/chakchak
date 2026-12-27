@@ -274,20 +274,8 @@ body.selecting > main.page { padding-bottom: 160px; }
 .guide-brand { color: var(--blue); font-weight: 700; }
 
 /* ---- 알림 설정 ---- */
-.toggle .toggle-state { flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--sub); }
-.toggle[aria-pressed="true"] .toggle-state { color: var(--blue); }
 
 /* ---- 알림 탭 ---- */
-.inbox-confirm { display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 12px 16px; border-radius: 16px; background: var(--blue-soft); color: var(--blue-dark); text-decoration: none; }
-.inbox-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.inbox-item > .row-main { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
-.inbox .thumb { object-position: center top; border: 1px solid var(--line); }
-.inbox-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.inbox-text > span:not(.inbox-title) { font-size: 12px; }
-.inbox-item .inbox-text > span:not(.inbox-title) { color: var(--sub); }
-.inbox-item > .btn { flex-shrink: 0; }
-.inbox-more { flex-shrink: 0; }
-.inbox .section { scroll-margin-top: var(--top-fill); }
 /* 확인 필요의 만료일 지정: 원본을 원래 비율로 보여주고, 누르면 상세에서 크게 본다. */
 .expiry-original { display: flex; align-items: flex-start; justify-content: center; }
 .expiry-original img { display: block; width: auto; height: auto; max-width: 100%; max-height: 40vh; max-height: 40dvh; border-radius: 14px; }
@@ -357,3 +345,39 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .detail-rows > button.expiry-row { padding: 0; border: 0; border-top: 1px solid #e8ebf1; border-radius: 0; font-size: 15px; font-weight: 400; }
 .detail-rows > button.expiry-row::after, .detail-rows .expiry-value::after { content: none; }
 .date-field { display: flex; flex-direction: column; gap: 4px; color: var(--sub); font-size: 13px; }
+
+/* ---- 알림 탭 ---- */
+.inbox-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 24px; background: #e8f1ff; font-size: 15px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.inbox-perky { position: relative; display: block; flex-shrink: 0; }
+.inbox-perky .perky { display: block; }
+.bang { position: absolute; right: -7px; top: -7px; z-index: 1; animation: ex .9s ease-in-out infinite; }
+.inbox-group { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; scroll-margin-top: var(--top-fill); }
+.inbox-group h2 { font-size: 16px; font-weight: 900; }
+.hint { margin-top: -4px; color: #77777d; font-size: 11px; line-height: 1.5; word-break: keep-all; }
+.hint b { color: #111; font-weight: 900; }
+.inbox-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 24px; }
+.inbox-item > .row-main { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
+.inbox .thumb { width: 46px; height: 64px; object-position: center top; }
+.inbox-text { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.inbox-text b { font-size: 14px; }
+.inbox-item > button { flex-shrink: 0; }
+.inbox-more { flex-shrink: 0; }
+.inbox-more.open { position: sticky; bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) + 8px); z-index: 2; background: #fff; }
+/* ---- 알림 편집 ---- */
+.group-title { margin-top: 6px; font-size: 15px; font-weight: 900; }
+.card-list { overflow: hidden; border-radius: 24px; background: #fff; box-shadow: 0 6px 20px rgba(10, 30, 70, .09); list-style: none; }
+.card-list li + li { border-top: 1px solid #eef0f4; }
+.list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 54px; padding: 0 18px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font-size: 15px; font-weight: 400; text-align: left; text-decoration: none; }
+.switch-mark { position: relative; width: 48px; height: 28px; flex-shrink: 0; border-radius: 14px; background: #dcdde2; transition: background .2s; }
+.switch-mark::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); transition: left .2s; }
+[aria-checked="true"] > .switch-mark { background: var(--blue); }
+[aria-checked="true"] > .switch-mark::after { left: 23px; }
+.days-card { padding: 20px 18px; border-radius: 24px; background: #fff; box-shadow: 0 6px 20px rgba(10, 30, 70, .09); text-align: center; font-size: 24px; font-weight: 900; line-height: 1.9; }
+.days-card .hint { margin-top: 4px; font-size: 12px; font-weight: 400; }
+.days-pick { display: inline-flex; min-height: var(--touch); padding: 0 14px; border: 0; border-radius: 14px; background: #e8f1ff; box-shadow: none; color: var(--blue); font-size: 24px; font-weight: 900; vertical-align: middle; }
+.days-options { display: flex; flex-direction: column; margin-bottom: 8px; }
+.days-options button { display: flex; justify-content: space-between; min-height: 50px; padding: 0 2px; border: 0; border-bottom: 1px solid #e8e9ee; border-radius: 0; background: none; box-shadow: none; color: var(--text); font-size: 16px; font-weight: 700; }
+.days-options button[aria-pressed="true"] { color: var(--blue); }
+.days-options button[aria-pressed="true"]::after { content: '✓'; }
+.inbox-group .hint { text-align: left; }
+.inbox-item > button.expiry-row { min-height: var(--button-small); padding: 0 14px; border: 0; border-radius: 999px; }

@@ -1,6 +1,10 @@
 package com.chakchak.controller;
 
 import com.chakchak.domain.InvalidNotifyDaysException;
+import com.chakchak.domain.Screenshot;
+import com.chakchak.dto.NotificationSettings;
+import jakarta.servlet.http.HttpSession;
+import java.time.LocalDate;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.NotificationSettingsService;
 import lombok.RequiredArgsConstructor;
@@ -22,11 +26,24 @@ public class NotificationSettingsController {
 
     private static final String REDIRECT = "redirect:/settings/notifications";
 
+    private static final String FROM = "notifySettingsFrom";
+
     private final NotificationSettingsService settingsService;
 
     @GetMapping
-    public String page(@AuthenticationPrincipal LoginUser loginUser, Model model) {
-        model.addAttribute("settings", settingsService.view(loginUser.getId()));
+    public String page(@AuthenticationPrincipal LoginUser loginUser,
+                       @RequestParam(required = false) String from, HttpSession session, Model model) {
+        // 뒤로 가기와 선택한 탭은 열어 온 곳을 따른다. 저장한 뒤에는 주소에 from이 없어 세션에 둔다.
+        if (from != null) {
+            session.setAttribute(FROM, from);
+        }
+        model.addAttribute("fromInbox", "notifications".equals(session.getAttribute(FROM)));
+        NotificationSettings settings = settingsService.view(loginUser.getId());
+        model.addAttribute("settings", settings);
+        // 예시는 12월 31일에 만료되는 것으로 계산한다.
+        LocalDate example = LocalDate.of(LocalDate.now(Screenshot.ZONE).getYear(), 12, 31);
+        model.addAttribute("exampleExpiry", example);
+        model.addAttribute("exampleAlert", example.minusDays(settings.notifyDays()));
         return "notify-settings";
     }
 

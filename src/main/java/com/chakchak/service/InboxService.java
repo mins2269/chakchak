@@ -2,11 +2,14 @@ package com.chakchak.service;
 
 import com.chakchak.domain.AnalysisResult;
 import com.chakchak.domain.Screenshot;
+import com.chakchak.domain.User;
 import com.chakchak.dto.AlertItem;
 import com.chakchak.dto.ConfirmItem;
 import com.chakchak.dto.Inbox;
 import com.chakchak.dto.InboxSection;
+import com.chakchak.dto.ScreenshotName;
 import com.chakchak.repository.ScreenshotRepository;
+import com.chakchak.repository.UserRepository;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -29,25 +32,27 @@ public class InboxService {
     public static final String UPCOMING = "upcoming";
     public static final String EXPIRED = "expired";
     private static final DateTimeFormatter FULL = DateTimeFormatter.ofPattern("yyyy.MM.dd");
-    private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("MM.dd");
 
     private final ScreenshotRepository screenshotRepository;
     private final ExpirySuggestions expirySuggestions;
+    private final UserRepository userRepository;
 
     /** @param expanded 전체를 보여줄 구역: {@value #CONFIRM}, {@value #UPCOMING}, {@value #EXPIRED} */
     public Inbox open(Long userId, Set<String> expanded, LocalDate today) {
         List<Screenshot> listed = screenshotRepository.findAlertListed(userId);
-        List<Screenshot> unconfirmed = listed.stream().filter(Screenshot::needsExpiryCheck).toList();
+        int notifyDays = userRepository.findById(userId).map(User::getNotifyDays).orElse(0);
+        // 확인 필요는 최근에 저장한 것부터
+        List<Screenshot> unconfirmed = listed.stream().filter(Screenshot::needsExpiryCheck)
+                .sorted(Comparator.comparing(InboxService::savedAt).thenComparing(Screenshot::getId).reversed())
+                .toList();
         Map<Long, AnalysisResult> suggestions =
                 expirySuggestions.find(userId, unconfirmed.stream().map(Screenshot::getId).toList());
-        // AI가 읽은 만료일이 이른 것부터, 날짜가 없으면 뒤에 둔다. 같으면 최근에 올린 순서를 유지한다.
         List<ConfirmItem> toConfirm = unconfirmed.stream()
-                .sorted(Comparator.comparing((Screenshot screenshot) -> aiDate(suggestions.get(screenshot.getId())),
-                        Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(screenshot -> {
-                    LocalDate date = aiDate(suggestions.get(screenshot.getId()));
-                    return new ConfirmItem(screenshot.getId(), folderName(screenshot), screenshot.getTakenOn(),
-                            date == null ? null : shortDate(date, today));
+                    AnalysisResult result = suggestions.get(screenshot.getId());
+                    boolean suggested = result != null && !result.isFailure();
+                    return new ConfirmItem(screenshot.getId(), title(screenshot), ScreenshotName.of(screenshot),
+                            suggested ? result.getExpiryDate() : null, suggested ? result.getEvidence() : null);
                 })
                 .toList();
 
@@ -55,15 +60,17 @@ public class InboxService {
         List<AlertItem> upcoming = listed.stream()
                 .filter(screenshot -> screenshot.isAlertTarget(today))
                 .sorted(byExpiry)
-                .map(screenshot -> new AlertItem(screenshot.getId(), folderName(screenshot),
-                        dday(screenshot.getExpiryDate(), today), screenshot.getExpiryDate().format(FULL)))
+                .map(screenshot -> {
+                    long days = ChronoUnit.DAYS.between(today, screenshot.getExpiryDate());
+                    return new AlertItem(screenshot.getId(), title(screenshot),
+                            days == 0 ? "오늘 만료" : "D-" + days, days <= notifyDays);
+                })
                 .toList();
         // 최근에 만료된 것부터
         List<AlertItem> expired = listed.stream()
                 .filter(screenshot -> screenshot.isExpired(today))
                 .sorted(byExpiry.reversed())
-                .map(screenshot -> new AlertItem(screenshot.getId(), folderName(screenshot), null,
-                        shortDate(screenshot.getExpiryDate(), today)))
+                .map(screenshot -> new AlertItem(screenshot.getId(), title(screenshot), "만료됨", false))
                 .toList();
         return new Inbox(InboxSection.of(CONFIRM, toConfirm, expanded),
                 InboxSection.of(UPCOMING, upcoming, expanded),
@@ -75,8 +82,12 @@ public class InboxService {
         return screenshot.getCategory().getName();
     }
 
-    private static LocalDate aiDate(AnalysisResult result) {
-        return result == null || result.isFailure() ? null : result.getExpiryDate();
+    private static String title(Screenshot screenshot) {
+        return screenshot.getTitle() != null ? screenshot.getTitle() : ScreenshotName.of(screenshot);
+    }
+
+    private static Instant savedAt(Screenshot screenshot) {
+        return screenshot.getOrganizedAt() != null ? screenshot.getOrganizedAt() : screenshot.getUploadedAt();
     }
 
     /** 사용 완료를 확인할 항목 */
@@ -97,15 +108,5 @@ public class InboxService {
             throw new NotUsableException();
         }
         screenshot.markUsed(today, Instant.now());
-    }
-
-    private static String dday(LocalDate expiry, LocalDate today) {
-        long days = ChronoUnit.DAYS.between(today, expiry);
-        return days == 0 ? "D-day" : "D-" + days;
-    }
-
-    /** 올해의 날짜는 연도를 뺀다. */
-    private static String shortDate(LocalDate date, LocalDate today) {
-        return date.format(date.getYear() == today.getYear() ? SHORT : FULL);
     }
 }

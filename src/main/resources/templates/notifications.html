@@ -3,62 +3,113 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('알림 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar inbox" th:attr="inert=${guide != null} ? 'inert' : null">
-    <div class="title-row topbar">
+    <div class="title-row">
         <h1 class="title">알림</h1>
-        <a class="btn btn-secondary btn-small" th:href="@{/settings/notifications}">알림 설정</a>
+        <a class="btn btn-secondary btn-small" th:href="@{/settings/notifications(from='notifications')}">편집</a>
     </div>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
 
-    <h2 id="confirm" class="section" th:text="|확인 필요 ${inbox.toConfirm.total}|">확인 필요</h2>
-    <p class="sub" th:if="${inbox.toConfirm.total == 0}">확인할 항목이 없어요.</p>
-    <a class="inbox-confirm" th:each="item : ${inbox.toConfirm.items}" th:href="@{/notifications/{id}/expiry(id=${item.id})}">
-        <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
-        <span class="inbox-text">
-            <span class="inbox-title"><b class="list-folder" th:text="${item.folder}"></b> <span class="list-date" th:text="|· 촬영일 ${item.takenOn}|"></span></span>
-            <span th:text="${item.aiDate != null} ? |AI 제안 ${item.aiDate}| : '날짜를 입력해 주세요'"></span></span>
-        <span aria-hidden="true">›</span>
-    </a>
-    <th:block th:replace="~{:: more(${inbox.toConfirm}, 'confirm', '가까운 3개만 보기')}"></th:block>
-
-    <h2 id="upcoming" class="section" th:text="|다가오는 알림 ${inbox.upcoming.total}|">다가오는 알림</h2>
-    <p class="sub" th:if="${inbox.upcoming.total == 0}">다가오는 알림이 없어요.</p>
-    <div class="box inbox-item" th:each="item : ${inbox.upcoming.items}">
-        <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
-            <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
-            <span class="inbox-text"><span class="inbox-title"><b class="list-folder" th:text="${item.dday}"></b> · <b class="list-folder" th:text="${item.name}"></b></span>
-                <span th:text="|${item.date} 만료|"></span></span>
-        </a>
-        <a class="btn btn-secondary btn-small" th:href="@{/notifications/{id}/used(id=${item.id})}">사용 완료</a>
+    <!--/* 가장 가까운 만료일이 알림 시점 안이면 퍼키가 놀라고 빨간 !가 뛴다. */-->
+    <div class="inbox-banner" th:with="near=${inbox.upcoming.total > 0 ? inbox.upcoming.items[0] : null}">
+        <span class="inbox-perky" th:attr="data-mood=${near != null and near.urgent} ? 'wow' : null">
+            <svg class="bang" th:if="${near != null and near.urgent}" aria-hidden="true" width="16" height="30" viewBox="0 0 16 30"><path d="M8 4v14" stroke="#e5252f" stroke-width="7" stroke-linecap="round"/><circle cx="8" cy="26" r="3.8" fill="#e5252f"/></svg>
+            <svg th:replace="~{fragments/perky :: perky(66, 'inbox')}"></svg>
+        </span>
+        <p th:if="${near != null}"><span th:classappend="${near.urgent} ? 'danger-text'" th:text="${near.dday}"></span> 쿠폰이 있어요. 잊기 전에 사용하세요!</p>
+        <p th:if="${near == null}">곧 만료되는 항목이 없어요.</p>
     </div>
-    <th:block th:replace="~{:: more(${inbox.upcoming}, 'upcoming', '가까운 3개만 보기')}"></th:block>
 
-    <h2 id="expired" class="section" th:text="|만료된 항목 ${inbox.expired.total}|">만료된 항목</h2>
-    <p class="sub" th:if="${inbox.expired.total == 0}">만료된 항목이 없어요.</p>
-    <div class="box inbox-item" th:each="item : ${inbox.expired.items}">
-        <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
-            <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
-            <span class="inbox-text"><b class="list-folder" th:text="${item.name}"></b>
-                <span th:text="|${item.date} 만료 · 삭제를 권해요|"></span></span>
-        </a>
-        <a class="btn btn-danger btn-small" th:href="@{/archive/screenshots/{id}/delete(id=${item.id},from='notifications')}">삭제</a>
-    </div>
-    <th:block th:replace="~{:: more(${inbox.expired}, 'expired', '최근 3개만 보기')}"></th:block>
+    <section id="upcoming" class="inbox-group" th:if="${inbox.upcoming.total > 0}">
+        <h2>다가오는 알림</h2>
+        <p class="hint">만료일이 가까운 <b>4개</b>를 먼저 보여 드려요. 사용하셨다면 <b>‘사용 완료’</b>를 눌러 주세요.</p>
+        <div class="inbox-item glass" th:each="item : ${inbox.upcoming.items}">
+            <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
+                <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+                <span class="inbox-text"><b th:classappend="${item.urgent} ? 'danger-text'" th:text="${item.dday}"></b>
+                    <span th:text="${item.name}"></span></span>
+            </a>
+            <button type="button" class="btn-secondary btn-small" data-sheet-open="used-sheet" aria-haspopup="dialog"
+                    th:attr="data-action=@{/notifications/{id}/used(id=${item.id})}">사용 완료</button>
+        </div>
+        <th:block th:replace="~{:: more(${inbox.upcoming}, 'upcoming')}"></th:block>
+    </section>
+
+    <section id="confirm" class="inbox-group" th:if="${inbox.toConfirm.total > 0}">
+        <h2>확인 필요</h2>
+        <p class="hint">만료일이 없는 것 중 최근에 저장한 <b>4개</b>를 먼저 보여 드려요. <b>‘날짜 입력’</b>을 해야 알림을 받아요.</p>
+        <div class="inbox-item glass" th:each="item : ${inbox.toConfirm.items}">
+            <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
+                <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+                <span class="inbox-text"><span th:text="${item.name}"></span></span>
+            </a>
+            <button type="button" class="btn-secondary btn-small expiry-row" data-sheet-open="expiry-sheet" aria-haspopup="dialog"
+                    data-saved="UNCONFIRMED"
+                    th:attr="data-action=@{/notifications/{id}/expiry(id=${item.id})},data-name=${item.sheetName},data-evidence=${item.evidence},data-ai-date=${item.aiDate}">날짜 입력</button>
+        </div>
+        <th:block th:replace="~{:: more(${inbox.toConfirm}, 'confirm')}"></th:block>
+    </section>
+
+    <section id="expired" class="inbox-group" th:if="${inbox.expired.total > 0}">
+        <h2>만료된 항목</h2>
+        <p class="hint">최근에 만료된 <b>4개</b>를 먼저 보여 드려요.</p>
+        <div class="inbox-item glass" th:each="item : ${inbox.expired.items}">
+            <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
+                <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+                <span class="inbox-text"><b th:text="${item.dday}"></b><span th:text="${item.name}"></span></span>
+            </a>
+            <button type="button" class="btn-secondary btn-small text-danger" data-sheet-open="delete-sheet" aria-haspopup="dialog"
+                    th:attr="data-action=@{/archive/screenshots/{id}/delete(id=${item.id})}">삭제</button>
+        </div>
+        <th:block th:replace="~{:: more(${inbox.expired}, 'expired')}"></th:block>
+    </section>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('notifications')}"></nav>
 <div th:replace="~{fragments/layout :: tabGuide(${guide})}"></div>
+
+<div id="used-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="used-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="used-heading" class="sheet-heading">사용하셨나요?</h2>
+        <p class="sheet-text">사용하셨다면 아래 버튼을 눌러 주세요. 알림이 멈추고 되돌릴 수 없어요.</p>
+        <form class="actions" th:action="@{/notifications}" method="post">
+            <button type="submit">사용 완료</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </form>
+    </div>
+</div>
+<div id="delete-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="delete-heading" class="sheet-heading">삭제하시겠어요?</h2>
+        <p class="sheet-text">퍼키에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+        <form class="actions" th:action="@{/notifications}" method="post">
+            <input type="hidden" name="from" value="notifications">
+            <button type="submit" class="btn-danger btn-no-icon">삭제</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </form>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: expirySheet(@{/notifications})}"></div>
 <!--/* 처리 결과는 겹쳐 띄워, 보던 위치로 돌아와도 보이게 한다. */-->
 <div th:if="${message}" class="toast" role="status" data-timeout="4000" th:text="${message}"></div>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/inbox.js}"></script>
+<script th:src="@{/js/expiry.js}"></script>
+<script th:src="@{/js/perky.js}"></script>
 <script th:src="@{/js/toast.js}"></script>
 <script th:src="@{/js/keep-scroll.js}"></script>
 
-<!--/* 구역의 '전체 보기'와 접기. 누른 뒤에도 그 구역이 보이도록 제목 위치로 연다. */-->
-<th:block th:if="${section != null}" th:fragment="more(section, key, foldText)">
-    <a class="btn btn-text btn-mid inbox-more" th:if="${section.foldable()}"
+<!--/* 더보기와 접기. 접기는 아래에 붙어 있고, 누른 뒤에도 그 구역이 보이도록 제목 위치로 연다. */-->
+<th:block th:if="${section != null}" th:fragment="more(section, key)">
+    <a class="btn btn-secondary btn-mid inbox-more" th:if="${section.foldable()}"
+       th:classappend="${section.all} ? 'open'"
        th:href="@{/notifications(all=${section.toggled})} + '#' + ${key}"
-       th:text="${section.all} ? ${foldText} : |전체 보기 (${section.total})|"></a>
+       th:text="${section.all} ? '접기' : '더보기'"></a>
 </th:block>
 </body>
 </html>

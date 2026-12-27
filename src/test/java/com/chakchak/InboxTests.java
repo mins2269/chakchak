@@ -80,12 +80,12 @@ class InboxTests extends IntegrationTest {
 
         assertThat(inbox.toConfirm().items()).extracting(ConfirmItem::id).containsExactly(unconfirmed.getId());
         assertThat(inbox.upcoming().items()).extracting(AlertItem::id).containsExactly(onDay.getId(), later.getId());
-        assertThat(inbox.upcoming().items()).extracting(AlertItem::dday).containsExactly("D-day", "D-10");
+        assertThat(inbox.upcoming().items()).extracting(AlertItem::dday).containsExactly("오늘 만료", "D-10");
         assertThat(inbox.expired().items()).extracting(AlertItem::id).containsExactly(expired.getId(), longExpired.getId());
     }
 
     @Test
-    void 세_구역은_3개까지_보여주고_전체_수를_제목에_쓴다() throws Exception {
+    void 세_구역은_4개까지_보여주고_더보기로_펼친다() throws Exception {
         for (int days = 5; days >= 1; days--) {
             confirmed(today.plusDays(days));
             confirmed(today.minusDays(days));
@@ -93,77 +93,70 @@ class InboxTests extends IntegrationTest {
         }
 
         Inbox folded = inboxService.open(me.getId(), Set.of(), today);
-        assertThat(folded.upcoming().items()).extracting(AlertItem::dday).containsExactly("D-1", "D-2", "D-3");
+        assertThat(folded.upcoming().items()).extracting(AlertItem::dday).containsExactly("D-1", "D-2", "D-3", "D-4");
         assertThat(List.of(folded.toConfirm(), folded.upcoming(), folded.expired())).allSatisfy(section -> {
-            assertThat(section.items()).hasSize(3);
+            assertThat(section.items()).hasSize(4);
             assertThat(section.total()).isEqualTo(5);
         });
         Inbox opened = inboxService.open(me.getId(), Set.of("expired"), today);
         assertThat(opened.expired().items()).hasSize(5);
-        assertThat(opened.upcoming().items()).hasSize(3);
+        assertThat(opened.upcoming().items()).hasSize(4);
         assertThat(opened.expired().toggled()).isEmpty();
         assertThat(opened.upcoming().toggled()).containsExactly("expired", "upcoming");
 
         mockMvc.perform(get("/notifications").with(user(me)))
-                .andExpect(content().string(containsString("확인 필요 5")))
-                .andExpect(content().string(containsString("다가오는 알림 5")))
-                .andExpect(content().string(containsString("만료된 항목 5")))
+                .andExpect(content().string(containsString("<h2>다가오는 알림</h2>")))
                 .andExpect(content().string(containsString("href=\"/notifications?all=confirm#confirm\"")))
-                .andExpect(content().string(containsString("전체 보기 (5)")))
-                .andExpect(content().string(not(containsString("3개만 보기"))));
+                .andExpect(content().string(containsString("더보기")))
+                .andExpect(content().string(not(containsString("접기</a>"))));
         mockMvc.perform(get("/notifications").param("all", "expired").with(user(me)))
-                .andExpect(content().string(containsString("최근 3개만 보기")))
+                .andExpect(content().string(containsString("접기</a>")))
                 .andExpect(content().string(containsString("href=\"/notifications?all=expired&amp;all=upcoming#upcoming\"")));
     }
 
     @Test
-    void 제목_대신_폴더_이름과_작은_사진을_보여준다() throws Exception {
+    void 제목이_있으면_제목을_없으면_폴더와_촬영일을_보여준다() throws Exception {
         Screenshot unconfirmed = organized(me, "쿠폰");
-        unconfirmed.rename("숨은 제목 하나");
         Screenshot upcoming = confirmed(today.plusDays(3));
-        upcoming.rename("숨은 제목 둘");
-        Screenshot expired = confirmed(today.minusDays(3));
+        upcoming.rename("치킨 쿠폰");
 
         Inbox inbox = inboxService.open(me.getId(), Set.of(), today);
 
-        assertThat(inbox.toConfirm().items()).extracting(ConfirmItem::folder, ConfirmItem::takenOn)
-                .containsExactly(tuple("쿠폰", unconfirmed.getTakenOn()));
-        assertThat(inbox.upcoming().items()).extracting(AlertItem::name).containsExactly("쿠폰");
-        assertThat(inbox.expired().items()).extracting(AlertItem::name).containsExactly("쿠폰");
+        assertThat(inbox.toConfirm().items().getFirst().name()).isEqualTo("쿠폰 · 촬영일 " + unconfirmed.getTakenOn());
+        assertThat(inbox.upcoming().items()).extracting(AlertItem::name, AlertItem::urgent)
+                .containsExactly(tuple("치킨 쿠폰", true));
         String full = today.plusDays(3).format(java.time.format.DateTimeFormatter.ofPattern("yyyy.MM.dd"));
         assertThat(inboxService.usableName(me.getId(), upcoming.getId(), today)).isEqualTo("쿠폰 · " + full + " 만료");
-        String html = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .get("/notifications").with(org.springframework.security.test.web.servlet.request
-                                .SecurityMockMvcRequestPostProcessors.user(me)))
-                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        assertThat(html).doesNotContain("숨은 제목");
-        for (Screenshot screenshot : List.of(unconfirmed, upcoming, expired)) {
-            assertThat(html).contains("class=\"thumb\" src=\"/screenshots/" + screenshot.getId() + "/image\"");
-        }
+        mockMvc.perform(get("/notifications").with(user(me)))
+                .andExpect(content().string(containsString("쿠폰이 있어요. 잊기 전에 사용하세요!")))
+                .andExpect(content().string(containsString("data-mood=\"wow\"")))
+                .andExpect(content().string(containsString("data-action=\"/notifications/" + upcoming.getId() + "/used\"")))
+                .andExpect(content().string(containsString(
+                        "data-action=\"/notifications/" + unconfirmed.getId() + "/expiry\"")));
     }
 
     @Test
-    void 구역에_3개_이하면_전체_보기가_없다() throws Exception {
-        for (int days = 1; days <= 3; days++) {
+    void 다가오는_알림이_없거나_4개_이하면_알맞게_보여준다() throws Exception {
+        mockMvc.perform(get("/notifications").with(user(me)))
+                .andExpect(content().string(containsString("곧 만료되는 항목이 없어요.")))
+                .andExpect(content().string(not(containsString("data-mood"))));
+        for (int days = 10; days <= 13; days++) {
             confirmed(today.plusDays(days));
         }
 
         mockMvc.perform(get("/notifications").with(user(me)))
-                .andExpect(content().string(containsString("다가오는 알림 3")))
-                .andExpect(content().string(not(containsString("전체 보기"))));
+                .andExpect(content().string(not(containsString("data-mood"))))
+                .andExpect(content().string(not(containsString("더보기"))));
     }
 
     @Test
-    void 확인_필요는_AI가_읽은_만료일이_가까운_순이고_날짜가_없으면_뒤다() {
-        userRepository.findById(me.getId()).orElseThrow().agreeToAi(BASE);
-        Screenshot far = suggested(LocalDate.of(2099, 12, 20));
-        Screenshot none = organized(me, "쿠폰");
-        Screenshot near = suggested(LocalDate.of(2099, 1, 5));
-        Screenshot newestNone = organized(me, "쿠폰");
+    void 확인_필요는_최근에_저장한_순이다() {
+        Screenshot first = organized(me, "쿠폰");
+        Screenshot second = organized(me, "쿠폰");
 
-        assertThat(inboxService.open(me.getId(), Set.of("confirm"), today).toConfirm().items())
+        assertThat(inboxService.open(me.getId(), Set.of(), today).toConfirm().items())
                 .extracting(ConfirmItem::id)
-                .containsExactly(near.getId(), far.getId(), newestNone.getId(), none.getId());
+                .containsExactly(second.getId(), first.getId());
     }
 
     @Test
@@ -173,7 +166,7 @@ class InboxTests extends IntegrationTest {
         userRepository.findById(me.getId()).orElseThrow().agreeToAi(BASE);
 
         assertThat(inboxService.open(me.getId(), Set.of(), today).toConfirm().items().getFirst().aiDate())
-                .isEqualTo("2099.12.20");
+                .isEqualTo(LocalDate.of(2099, 12, 20));
         mockMvc.perform(get("/notifications/{id}/expiry", screenshot.getId()).with(user(me)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("value=\"2099-12-20\"")))

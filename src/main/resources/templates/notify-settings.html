@@ -1,37 +1,37 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('알림 설정 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('알림 편집 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page has-tabbar">
-    <a class="back topbar" th:href="@{/settings}">‹ 설정</a>
-    <h1 class="title">알림 설정</h1>
-    <p class="sub">알림받을 폴더를 켜 주세요.</p>
+<main class="page has-tabbar notify">
+    <header class="bar">
+        <a class="chevron" th:if="${fromInbox}" th:href="@{/notifications}" aria-label="알림으로">‹</a>
+        <a class="chevron" th:unless="${fromInbox}" th:href="@{/settings}" aria-label="설정으로">‹</a>
+        <h1>알림 편집</h1>
+    </header>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
+
+    <h2 class="group-title">알림 받을 폴더</h2>
     <p class="box" th:if="${#lists.isEmpty(settings.folders)}">폴더가 없습니다. 보관함의 '편집'에서 추가해 주세요.</p>
-    <ul class="stack">
+    <ul class="card-list" th:unless="${#lists.isEmpty(settings.folders)}">
         <li th:each="folder : ${settings.folders}">
             <form th:action="@{/settings/notifications/folders/{id}(id=${folder.id})}" method="post">
                 <input type="hidden" name="enabled" th:value="${!folder.enabled}">
-                <button type="submit" class="row toggle" th:attr="aria-pressed=${folder.enabled}">
+                <button type="submit" class="list-row" role="switch" th:attr="aria-checked=${folder.enabled}">
                     <span th:text="${folder.name}"></span>
-                    <span class="toggle-state" th:text="${folder.enabled} ? '알림 켜짐' : '꺼짐'"></span>
+                    <span class="switch-mark" aria-hidden="true"></span>
                 </button>
             </form>
         </li>
     </ul>
-    <p class="box" th:if="${notice}" role="status"><span th:text="${notice}"></span> <a th:href="@{/notifications}">알림 탭 보기</a></p>
 
-    <form class="stack" th:action="@{/settings/notifications/days}" method="post">
-        <label class="field" for="notify-days">만료 며칠 전에 받을까요? (1~30일)</label>
-        <div class="inline-form">
-            <input type="number" id="notify-days" name="days" min="1" max="30" inputmode="numeric" required th:value="${settings.notifyDays}">
-            <button type="submit" class="btn-secondary btn-small">저장</button>
-        </div>
-    </form>
-    <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
+    <h2 class="group-title">알림 시점</h2>
+    <div class="days-card">
+        <p>만료 <button type="button" class="days-pick" data-sheet-open="days-sheet" aria-haspopup="dialog"><span th:text="|${settings.notifyDays}일|"></span> ⌄</button> 전에<br>알려 드릴게요.</p>
+        <p class="hint" th:text="|예) ${exampleExpiry.monthValue}월 ${exampleExpiry.dayOfMonth}일에 만료되면 ${exampleAlert.monthValue}월 ${exampleAlert.dayOfMonth}일에 알림이 와요.|"></p>
+    </div>
 
     <p th:unless="${settings.push.configured}" class="alert" role="alert">서버에 알림 설정이 아직 없습니다.</p>
     <div th:if="${settings.push.configured}" id="push" class="actions" th:data-public-key="${settings.push.publicKey}">
@@ -46,7 +46,23 @@
     </div>
     <noscript><p class="alert">알림 허용에는 JavaScript가 필요해요.</p></noscript>
 </main>
-<nav th:replace="~{fragments/layout :: tabbar('settings')}"></nav>
+<nav th:replace="~{fragments/layout :: tabbar(${fromInbox} ? 'notifications' : 'settings')}"></nav>
+<div id="days-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="days-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="days-heading" class="sheet-heading">언제 알려 드릴까요?</h2>
+        <form class="days-options" th:action="@{/settings/notifications/days}" method="post">
+            <button type="submit" name="days" th:each="day : ${ {1, 3, 7, 14} }" th:value="${day}"
+                    th:attr="aria-pressed=${day == settings.notifyDays}" th:text="|${day}일 전|"></button>
+        </form>
+        <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+    </div>
+</div>
+<div th:if="${notice}" class="toast" role="status" data-timeout="5000"><span th:text="${notice}"></span></div>
+<div th:if="${message}" class="toast" role="status" data-timeout="4000" th:text="${message}"></div>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/toast.js}"></script>
 <script th:src="@{/js/push.js}"></script>
 </body>
 </html>

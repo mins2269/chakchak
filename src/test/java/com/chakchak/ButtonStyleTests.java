@@ -36,7 +36,7 @@ class ButtonStyleTests {
                 String attributes = matcher.group(2);
                 if (matcher.group(3).equals("삭제")) {
                     deletes++;
-                    assertThat(attributes).as(file + " 삭제").containsPattern("btn-danger|act-danger|btn-text text-danger");
+                    assertThat(attributes).as(file + " 삭제").containsPattern("btn-danger|act-danger|text-danger");
                 }
                 if (matcher.group(3).equals("취소") && !attributes.contains("search-cancel")) {
                     cancels++;
@@ -48,7 +48,7 @@ class ButtonStyleTests {
             }
         }
         assertThat(deletes).isGreaterThanOrEqualTo(6);
-        assertThat(cancels).isEqualTo(20);
+        assertThat(cancels).isEqualTo(23);
     }
 
     @Test
@@ -68,7 +68,7 @@ class ButtonStyleTests {
                 .contains(".list-folder { font-size: 16px; font-weight: 700; }")
                 .contains(".list-date { color: var(--sub); font-size: 12px; font-weight: 400; }");
         assertThat(css("pages.css")).contains(".detail-folder { font-size: 17px; font-weight: 700; }");
-        for (String name : List.of("notifications.html", "sort-result.html", "ai-review.html")) {
+        for (String name : List.of("sort-result.html", "ai-review.html")) {
             assertThat(Files.readString(RESOURCES.resolve("templates/" + name))).as(name).contains("list-folder");
         }
         assertThat(Files.readString(RESOURCES.resolve("templates/sort-result.html")))

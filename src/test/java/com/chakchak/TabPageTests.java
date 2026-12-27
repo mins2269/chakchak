@@ -26,7 +26,7 @@ class TabPageTests extends IntegrationTest {
             mockMvc.perform(get(url)).andExpect(redirectedUrl("/login"));
         }
         mockMvc.perform(get("/notifications").with(user(ME))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("만료된 항목")))
+                .andExpect(content().string(containsString("<h1 class=\"title\">알림</h1>")))
                 .andExpect(content().string(containsString("class=\"top-fill\"")));
         userService.signUp("tab@example.com", "password1");
         mockMvc.perform(get("/settings").with(user(userDetailsService.loadUserByUsername("tab@example.com")))).andExpect(status().isOk())

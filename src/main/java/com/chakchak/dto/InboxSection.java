@@ -14,7 +14,7 @@ import java.util.Set;
  */
 public record InboxSection<T>(List<T> items, int total, boolean all, List<String> toggled) {
 
-    public static final int PREVIEW = 3;
+    public static final int PREVIEW = 4;
 
     public static <T> InboxSection<T> of(String key, List<T> found, Set<String> expanded) {
         boolean all = expanded.contains(key);

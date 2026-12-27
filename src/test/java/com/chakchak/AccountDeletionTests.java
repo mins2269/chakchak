@@ -2,6 +2,7 @@ package com.chakchak;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -139,6 +140,12 @@ class AccountDeletionTests extends IntegrationTest {
                 .andExpect(content().string(containsString("되돌릴 수 없어요")));
         mockMvc.perform(get("/settings").with(user(me)))
                 .andExpect(content().string(containsString("action=\"/settings/withdraw\"")));
+        // 비밀번호 칸은 두 화면 모두 로그인 화면과 같은 모양이다.
+        for (String url : List.of("/settings", "/settings/withdraw")) {
+            mockMvc.perform(get(url).with(user(me)))
+                    .andExpect(content().string(matchesPattern(
+                            "(?s).*<label class=\"auth-field\">[^<]*<input type=\"password\" name=\"password\".*")));
+        }
         assertThat(userRepository.findById(me.getId())).isPresent();
     }
 

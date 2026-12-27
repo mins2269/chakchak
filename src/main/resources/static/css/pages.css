@@ -209,7 +209,7 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 /* 보관함: 맨 위의 미정리 줄, 폴더 카드 두 칸 */
 .archive-summary { margin: -6px 0 2px; color: var(--muted); font-size: 13px; }
 .folder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.folder-grid li { display: grid; min-width: 0; }
+.folder-grid li { position: relative; display: grid; min-width: 0; }
 .folder-grid .folder-wide { grid-column: 1 / -1; }
 .unsorted-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 18px; border-radius: 28px; color: var(--text); font-size: 15px; text-decoration: none; }
 .unsorted-row strong { flex: 1; font-weight: 900; }
@@ -219,7 +219,15 @@ body.fit-screen > main.page.sort:last-of-type { padding-bottom: 4px; }
 .folder-tile > span { max-width: 100%; }
 .folder-name { display: block; overflow: hidden; font-size: 17px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .folder-count { font-size: 13px; color: var(--muted); }
-.folder-bell { position: absolute; top: 16px; right: 16px; color: var(--blue); }
+.folder-bell { position: absolute; z-index: 1; top: 2px; right: 2px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--blue); }
+/* 누를 때만 잠깐 보이는 옅은 파란 원 */
+.folder-bell::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: var(--blue); opacity: 0; }
+.folder-bell:active::before, .folder-bell.tapped::before { opacity: .14; }
+.folder-bell svg { position: relative; }
+.bell-note { position: fixed; z-index: 20; left: 50%; translate: -50% 0; bottom: calc(var(--tabbar-space) + 12px); display: flex; align-items: center; gap: 10px; width: calc(100% - 32px); max-width: calc(var(--column) - 32px); padding: 10px 10px 10px 18px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: 0 10px 28px rgba(20, 30, 60, .18); }
+.bell-note[hidden] { display: none; }
+.bell-note p { flex: 1; min-width: 0; margin: 0; }
+.bell-note .btn { flex-shrink: 0; min-height: 44px; }
 .folder-new { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 130px; border: 1.5px dashed #a9b4c8; border-radius: 24px; background: none; box-shadow: none; color: var(--text); font-size: 14px; }
 
 /* 폴더 편집 */

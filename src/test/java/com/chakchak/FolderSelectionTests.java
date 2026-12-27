@@ -234,13 +234,15 @@ class FolderSelectionTests extends IntegrationTest {
         String page = mockMvc.perform(get("/archive").with(user(me)))
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(page).containsOnlyOnce("aria-label=\"알림 켜짐\"");
-        assertThat(page.indexOf("aria-label=\"알림 켜짐\""))
-                .isLessThan(page.indexOf(">" + folder.getName() + "</strong>"));
+        assertThat(page).containsOnlyOnce("aria-label=\"알림 안내\"")
+                .contains("data-folder=\"" + folder.getName() + "\"");
+        // 종은 폴더를 여는 링크 밖에 있다.
+        int bell = page.indexOf("aria-label=\"알림 안내\"");
+        assertThat(page.substring(page.lastIndexOf("class=\"folder-tile", bell), bell)).contains("</a>");
         folder.disableAlert();
         categoryRepository.flush();
         mockMvc.perform(get("/archive").with(user(me)))
-                .andExpect(content().string(not(containsString("folder-bell"))));
+                .andExpect(content().string(not(containsString("class=\"folder-bell\""))));
     }
 
     private Category folder(LoginUser owner, int index) {

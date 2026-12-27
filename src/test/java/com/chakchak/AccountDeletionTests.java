@@ -144,7 +144,7 @@ class AccountDeletionTests extends IntegrationTest {
         for (String url : List.of("/settings", "/settings/withdraw")) {
             mockMvc.perform(get(url).with(user(me)))
                     .andExpect(content().string(matchesPattern(
-                            "(?s).*<label class=\"auth-field\">[^<]*<input type=\"password\" name=\"password\".*")));
+                            "(?s).*<label class=\"auth-field\">[^<]*<input type=\"password\" name=\"password\"[^>]*placeholder=\"비밀번호 입력\".*")));
         }
         assertThat(userRepository.findById(me.getId())).isPresent();
     }

@@ -56,6 +56,20 @@ class AuthFlowTests extends IntegrationTest {
     }
 
     @Test
+    void 입력칸에는_안내_문구를_두고_비밀번호_조건은_가입에만_보여준다() throws Exception {
+        for (String url : new String[] {"/login", "/signup"}) {
+            mockMvc.perform(get(url))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString("placeholder=\"이메일 입력\"")))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString("placeholder=\"비밀번호 입력\"")));
+        }
+        mockMvc.perform(get("/signup"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"password-rule\"")));
+        mockMvc.perform(get("/login"))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("password-rule"))));
+    }
+
+    @Test
     void 가입하면_바로_로그인하고_30일_자동_로그인한다() throws Exception {
         MvcResult result = mockMvc.perform(signup("  Tester@Example.COM ", PASSWORD).param(COOKIE, "on"))
                 .andExpect(redirectedUrl("/welcome"))

@@ -18,9 +18,10 @@
         <ul th:if="${#fields.hasErrors('*')}" class="alert" role="alert">
             <li th:each="error : ${#fields.errors('*')}" th:text="${error}"></li>
         </ul>
-        <label class="auth-field">이메일 <input type="email" th:field="*{email}" maxlength="254" autocomplete="username" placeholder="name@example.com" required></label>
+        <label class="auth-field">이메일 <input type="email" th:field="*{email}" maxlength="254" autocomplete="username" placeholder="이메일 입력" required></label>
         <label class="auth-field">비밀번호
-            <input type="password" th:field="*{password}" minlength="8" maxlength="64" autocomplete="new-password" placeholder="영문과 숫자 8자 이상" required></label>
+            <input type="password" th:field="*{password}" minlength="8" maxlength="64" autocomplete="new-password" placeholder="비밀번호 입력" aria-describedby="password-rule" required></label>
+        <p id="password-rule" class="explain"><b>영문과 숫자</b>를 포함해 <b>8~64자</b></p>
         <label class="check check-round"><input type="checkbox" class="agree" th:field="*{storageAgreed}" required> 이미지 저장에 동의 (필수)</label>
         <label class="check check-round"><input type="checkbox" name="remember-me" th:checked="${rememberMeChecked}"> 자동 로그인 (30일)</label>
         <button type="submit">가입하기</button>

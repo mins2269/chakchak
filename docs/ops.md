@@ -243,7 +243,8 @@ df -h /                    # 디스크
 free -h                    # 메모리와 스왑
 docker stats --no-stream   # 컨테이너별 메모리
 docker system df           # 이미지·볼륨이 쓰는 공간
-curl -sI https://chakchakstudio.com/login | head -1
+curl -sI https://perky.chakchakstudio.com/login | head -1    # 앱
+curl -sI https://chakchakstudio.com/ | head -1               # 통합 페이지
 ```
 - 메모리 한도(`compose.prod.yaml`): app 700MB, mysql 600MB, caddy 128MB.
 - 디스크가 차면 업로드, MySQL 쓰기, 인증서 갱신이 실패할 수 있다. 부족하면 `docker image prune`(이름 없는 이전 이미지)을 먼저 쓴다. 볼륨은 지우지 않는다.

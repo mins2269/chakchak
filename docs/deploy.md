@@ -1,6 +1,6 @@
 # 배포 절차 (EC2 한 대, Docker Compose, HTTPS)
 
-서버: Ubuntu 24.04 x86, 서울. 도메인: `chakchakstudio.com`, `www` → 탄력적 IP.
+서버: Ubuntu 24.04 x86, 서울. 도메인: `chakchakstudio.com`(통합 페이지), `perky.chakchakstudio.com`(퍼키 앱), `www` → 탄력적 IP. (9절)
 컨테이너는 `caddy`(80·443), `app`, `mysql` 세 개이고 구성은 `compose.prod.yaml`에 있다.
 
 ## 주의
@@ -122,7 +122,7 @@ docker compose up -d                # mysql과 caddy 이미지는 이때 받는�
 docker compose ps                   # 세 컨테이너, 서버에 연 포트는 caddy의 80·443만
 docker compose logs caddy | grep -E "certificate obtained|\"error\""
 docker compose logs app | grep -E "Started|ERROR"
-curl -skI https://chakchakstudio.com/login | head -1
+curl -skI https://perky.chakchakstudio.com/login | head -1
 ```
 - `No such image: chakchak-app:amd64`가 나오면 4-6이 끝나지 않은 것이다. `docker compose build`는 쓰지 않는다.
 - 스테이징 인증서는 브라우저가 믿지 않는다. 경고가 나오는 것이 정상이며, 이 상태에서 가입하거나 홈 화면에 추가하지 않는다.
@@ -134,7 +134,7 @@ DNS와 80·443이 확인되면 바꾼다.
 sed -i 's|^ACME_CA=.*|ACME_CA=|' .env
 docker compose up -d caddy
 docker compose logs caddy | grep "certificate obtained" | tail -2
-curl -sI https://chakchakstudio.com/login | head -1     # -k 없이 성공해야 한다
+curl -sI https://perky.chakchakstudio.com/login | head -1     # -k 없이 성공해야 한다
 ```
 - 인증서는 `caddy-data` 볼륨에 남아 재시작·재배포에도 다시 발급받지 않는다.
 - Let's Encrypt는 같은 도메인의 발급과 실패 횟수를 제한한다. 발급이 안 되면 `ACME_CA`를 스테이징 주소로 되돌려 원인을 찾는다.
@@ -213,7 +213,7 @@ ERD 자체를 바꿔야 할 때만 한다.
 `compose.prod.yaml`이 바뀐 갱신이므로 서버에서 `git pull`을 먼저 한다(5의 1번).
 
 아이폰(iOS 16.4+):
-1. Safari로 `https://chakchakstudio.com`을 열고 공유 → '홈 화면에 추가'.
+1. Safari로 `https://perky.chakchakstudio.com`을 열고 공유 → '홈 화면에 추가'.
 2. 홈 화면의 착착을 연다. iOS 버전에 따라 로그인이 이어질 수도, 다시 로그인해야 할 수도 있다(iOS 27.01에서는 이어졌다).
 3. 홈 → '알림 시험' → '이 기기에서 알림 허용' → 허용.
 4. '내 기기로 테스트 알림 보내기'를 누르고 알림이 오는지 본다. 앱을 닫은 상태에서도 확인하려면 누른 직후 홈 화면으로 나간다.
@@ -227,7 +227,7 @@ ERD 자체를 바꿔야 할 때만 한다.
 ### 배포 뒤 옛 파일이 남지 않았는지 확인
 Mac의 저장소 폴더에서, 배포한 커밋을 checkout한 상태로 실행한다. `SITE`는 배포 주소다.
 ```bash
-SITE=https://chakchakstudio.com
+SITE=https://perky.chakchakstudio.com
 curl -s "$SITE/login" | grep -oE '/(css|js|icons)/[^"]+-[0-9a-f]{32}\.[a-z]+' | sort -u | while read -r u; do
     h=$(echo "$u" | grep -oE '[0-9a-f]{32}')
     f="src/main/resources/static$(echo "$u" | sed "s/-$h//")"
@@ -274,10 +274,21 @@ docker system df
 
 ### 2단계: 기존 주소를 통합 페이지로 (1단계를 확인하고 사용자에게 안내한 뒤)
 - 배포 전에 안내: 주소가 바뀜, 비밀번호 확인(찾기 기능 없음), 옛 홈 화면 아이콘 삭제, 새 주소를 홈 화면에 추가, 다시 로그인하고 알림 허용.
-- `compose.prod.yaml`의 caddy에 `./site:/srv/site:ro`를 추가한다.
-- `{$SITE_DOMAIN}` 블록: `/srv/site`를 정적 파일로 내려주고, 앱의 옛 주소(`/login` `/signup` `/privacy` `/terms` `/archive` `/notifications` `/settings` `/screenshots` `/search` `/pick` `/organize` `/ai` `/categories` `/welcome` `/guide` `/push`와 그 아래)는 perky의 같은 주소로 **302**. `/sw.js`는 넘기지 않고 `site/sw.js`를 내려준다(service worker는 리다이렉트로 갱신되지 않는다). HSTS 헤더를 유지한다.
-- `scripts/deploy.sh`의 `SITE`를 perky 주소로 바꾼다.
-- 되돌리기: `{$SITE_DOMAIN}` 블록만 `import perky_app`으로 되돌린다. **perky 블록은 남긴다**(이미 옮긴 사용자). 인증서 볼륨과 DNS 레코드는 지우지 않는다.
+- `compose.prod.yaml`의 caddy가 `./site:/srv/site:ro`를 읽는다. `deploy/Caddyfile`의 `{$SITE_DOMAIN}` 블록은 `site/`를 내려주고, 앱의 옛 주소(`/login` `/signup` `/logout` `/privacy` `/terms` `/ai` `/archive` `/categories` `/guide` `/notifications` `/organize` `/pick` `/push` `/screenshots` `/search` `/settings` `/welcome`와 그 아래)는 perky의 같은 주소로 **302**. `/sw.js`는 넘기지 않고 `site/sw.js`를 내려준다(service worker는 리다이렉트로 갱신되지 않는다). HSTS를 유지한다.
+- `./scripts/deploy.sh`는 앱을 perky 주소로, 통합 페이지·옛 주소 이동·`sw.js`를 기본 주소로 확인한다. 서버 `.env`, VAPID 키, DB는 바꾸지 않는다.
+- `site/`의 파일만 바꾼 갱신도 `./scripts/deploy.sh`로 올린다(서버가 `git pull`하면 바로 반영된다).
+
+#### 2단계 되돌리기
+기본 주소를 다시 앱으로 연결한다. **perky 블록은 남긴다**(이미 옮긴 사용자). 인증서 볼륨과 DNS 레코드는 지우지 않는다. 앱의 `sw.js`가 다시 내려가 임시 파일을 덮는다.
+
+급하면 **서버의** `~/chakchak`에서 1단계 설정을 잠시 되살린다. (DB와 앱 이미지는 그대로다)
+```bash
+git show 584c6c0:deploy/Caddyfile > deploy/Caddyfile
+docker compose up -d --force-recreate caddy
+curl -sI https://chakchakstudio.com/login | head -1     # 200이면 앱
+git checkout deploy/Caddyfile                           # 바로 정리한다. 남기면 다음 git pull이 멈춘다
+```
+`git checkout`은 파일만 되돌리고 실행 중인 caddy는 바꾸지 않는다. 그 뒤 **caddy를 다시 만들면 2단계 설정이 돌아오므로**, Mac에서 2단계 커밋을 `git revert`해 push하고 `./scripts/deploy.sh`로 확정한다. 이때 `deploy.sh`의 확인 주소도 함께 되돌아간다.
 
 ### 3단계: 2~4주 뒤
 `site/sw.js`를 스스로 해제(`self.registration.unregister()`)하는 것으로 바꾼다.

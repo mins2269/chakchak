@@ -23,6 +23,8 @@ services:
       ACME_CA: ${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # 통합 페이지(정적 파일). 앱 이미지에는 들어가지 않는다.
+      - ./site:/srv/site:ro
       # 인증서와 계정 키. 지우면 다시 발급받아 발급 횟수 제한에 걸릴 수 있다.
       - caddy-data:/data
       - caddy-config:/config

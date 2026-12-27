@@ -237,6 +237,7 @@ docker compose up -d     # MySQL, 127.0.0.1:3307 (테스트에도 필요)
 - 푸시 시험 기기: 아이폰
 
 ## Chakchak Studio 통합 페이지 (`site/`)
+- `chakchakstudio.com`은 이 정적 파일, `perky.chakchakstudio.com`은 퍼키 앱이다(2단계). 앱의 옛 주소는 perky로 302.
 - 앱과 별개인 정적 파일이다. `/`(통합 페이지), `/projects/perky/`(소개 6장), `/moved/`(이사 안내), `sw.js`(옛 주소용 임시). 문구·연락처·QR은 사용자의 시안을 따른다.
 - 글꼴(Pretendard)은 `site/fonts/`의 파일을 쓰고 외부 CDN을 쓰지 않는다. 탭 아이콘은 검은 사각형의 흰 C, 앱 아이콘은 퍼키다. 여기의 퍼키 그림은 시안의 PNG다.
 - 주소 이전은 `docs/deploy.md` 9절의 단계를 따른다. (2026-12-27 결정)

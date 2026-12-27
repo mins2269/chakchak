@@ -69,7 +69,7 @@ docker compose up -d     # MySQL, 127.0.0.1:3307 (테스트에도 필요)
 ## 서비스 요구사항
 **디자인 기준은 `docs/handoff/퍼키_작업지시/`(작업지시.md, design, screens)다.** (2026-12-26 리뉴얼, 서비스 이름 '착착' → '퍼키') 이 폴더는 저장소에 커밋하지 않는다(`.git/info/exclude`). 값과 문구를 Thymeleaf와 공통 CSS(`static/css/`)로 옮긴 것이며, 화면 동작은 아래를 따른다.
 - 색은 `static/css/tokens.css`의 변수를 쓴다. head·하단 탭바·만료일 창·AI 안내는 `templates/fragments/layout.html`을 쓴다.
-- 마스코트 '퍼키'는 `fragments/perky.html` 하나만 쓴다. 표정(웃음, 깜빡임, 윙크, 놀람)은 `perky.js`가 돌린다. 앱 아이콘도 이 그림이다(`static/icons/*-v3.png`).
+- 마스코트 '퍼키'는 `fragments/perky.html` 하나만 쓴다. 표정(웃음, 깜빡임, 윙크, 놀람)은 `perky.js`가 돌린다. 앱 아이콘도 이 그림이다(`static/icons/*-v4.png`, 윙크 표정, 흰색→연파랑 정사각 배경).
 - 공통 틀: 배경 `body.glow`, 탭바 없는 흐름 화면 `.page.flow`, 머리 `header.bar`(‹ + 제목), 아래에서 올라오는 창 `.sheet-layer`(`sheet.js`), 잠깐 뜨는 알림 `.toast`.
 - 애니메이션: 퍼키 둥실, 사진 카드, 올리기 버튼, 느낌표, 분석 중 화면. '어떻게 정리할까요?' 창은 말풍선·맡기기·직접 정리가 차례로 한 번만 올라오고, 열려 있는 동안 계속 움직이는 것은 퍼키뿐이다. `prefers-reduced-motion`이면 끈다.
 - 안내·설명 문장은 `.explain`(회색, `--note-size` 11px)을 쓰고 핵심 단어·숫자 1~2개만 `<b>`로 강조한다. 약관·방침 본문, 버튼, 링크, 빨간 D-day는 제외한다. (2026-12-27)

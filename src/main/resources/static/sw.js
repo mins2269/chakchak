@@ -8,7 +8,7 @@ self.addEventListener('push', event => {
     }
     event.waitUntil(self.registration.showNotification(message.title || '퍼키', {
         body: message.body || '',
-        icon: '/icons/icon-192-v3.png',
+        icon: '/icons/icon-192-v4.png',
         data: {url: message.url || '/'}
     }));
 });

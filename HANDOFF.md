@@ -1,73 +1,72 @@
-# 퍼키 리뉴얼 인수인계 (1일차, 2026-12-26)
+# 퍼키 리뉴얼 인수인계 (2일차까지, 2026-12-27)
 
-2일차는 이 파일부터 읽는다. 브랜치는 `feat/perky-renewal`이며 `main`에 합치지 않았고 배포하지 않았다.
+브랜치는 `feat/perky-renewal`. **`main`에 합치지 않았고 push·배포하지 않았다.** 배포는 사용자의 승인 뒤에 한다.
 
 ## 1. 끝낸 것
+- 1일차: 서버 준비(컬럼 2개), 공통 요소, 홈, 직접 정리, 보관함·폴더, 검색
+- 2일차: 알림 꺼진 폴더로 옮길 때 안내, 사진 정보, 알림 탭·알림 편집, 설정·방침·약관·로그아웃·탈퇴·5단계 안내,
+  첫 화면·로그인·가입, AI 정리(선택·동의·분석 중·취소·실패·제안 목록·고치기·완료), 예전 '사용자 모드' 삭제, 이름·아이콘 '퍼키'
+- `./gradlew test` 통과. `deploy/compare-schema.sh` 차이는 원래 있던 `link` 테이블뿐.
+- PC의 헤드리스 Chrome(390×844, 375×667)에서 가짜 AI로 동의부터 적용까지, 20장 초과, 하루 한도 부족, 취소를 눌러 확인했다.
+- 예전 앱(main)이 새 컬럼이 있는 DB에서 `validate`로 시작하는 것을 로컬에서 확인했다. (DB를 되돌리지 않고 앱만 롤백할 수 있다)
 
-| 커밋 | 내용 |
-|---|---|
-| 서버 준비 | `category.icon`, `screenshot.organized_at`, 한 장 저장·여러 장 이동·삭제, '나중에'를 '미정리'에 합침, 폴더 이름 10자 |
-| 공통 요소 | 색·글꼴, 버튼, 바텀시트, 탭바, 사진 타일, 퍼키(`fragments/perky.html`, `perky.js`), Google Fonts 제거 |
-| 홈 | 퍼키와 떠다니는 사진, 정리 방법 창, 아래에서 올리는 패널, 처음 한 번의 손잡이 안내 |
-| 직접 정리하기 | 고르기 `/pick`, 정리 `/organize`, 결과 `/organize/done` |
-| 보관함·폴더 | 보관함, 폴더 만들기·고치기 창, 폴더 편집, 폴더 안 선택(이동·빼기·삭제), 미정리 `/archive/unsorted`, 검색 |
+## 2. 확인하지 못한 것
+- 아이폰 실기기(Safari, 홈 화면 앱, 새 아이콘), 웹 푸시, 서버의 실제 Gemini 분석
+- 패널을 손가락으로 끌기, 화면 낭독기, '동작 줄이기', 50장 초과, AI 분석 시간 초과 화면
 
-- `./gradlew test`: 통과.
-- `deploy/compare-schema.sh`: 차이는 원래 있던 `link` 테이블뿐.
-- 390×844 모바일 화면(PC의 헤드리스 Chrome)에서 주요 흐름을 눌러 보고 캡처와 비교했다.
-- 기존 테스트 중 화면 구조나 승인된 동작('나중에' 합치기, 10자 제한)을 확인하던 것은 새 기준으로 고쳤다.
+## 3. 알아 둘 것
+- 취소해도 **AI에 이미 보낸 사진은 오늘 한도에서 빠진 채**다. 아직 보내지 않은 사진은 세지 않는다. 같은 사진을 다시 보내도 또 세지 않는다.
+- '다시 시도' 중에 취소하면 그 사진의 재분석 1회를 쓴 것으로 남는다. (직접 정리는 가능)
+- AI 응답의 태그는 `analysis_result`에는 남지만 사진에는 저장하지 않는다.
+- 로컬 `.env`에는 VAPID 키가 없어 "서버에 알림 설정이 아직 없습니다"가 뜬다. 서버 `.env`는 배포 전에 확인한다.
+- `landing.css`, `landing.js`는 더 쓰지 않는다. 지우기 전에 확인받는다.
+- 링크 없는 예전 화면(`/notifications/{id}/expiry`·`used`, `/archive/screenshots/{id}/delete`)은 남아 있다.
+- `CLAUDE.md`의 화면 설명은 예전 디자인 기준이라 고쳐야 한다.
 
-### 캡처와 다른 점
-- 홈의 선택 창 뒤에 탭바가 어둡게 비친다. 캡처에는 탭바가 없다.
-- 보관함의 알림 켜진 폴더에 종 표시를 남겼다.
-- 낮은 화면(높이 700px 이하)에서는 퍼키와 큰 문구를 줄였다.
+### 방침·약관과 코드가 다른 곳 (고치지 않음)
+1. 방침: 푸시 내용이 "스크린샷 이름, 만료일"이라고 되어 있으나 실제로는 **폴더 이름**과 만료일이다.
+2. 방침: 쿠키만 적었지만 손잡이 안내를 봤는지는 브라우저 저장소(localStorage)에도 남긴다.
+3. 방침: AI에게 태그도 제안받아 저장하는데(사진에는 반영 안 함) "AI 제안"으로만 적혀 있다.
+4. 방침·약관의 기준일이 2026년 12월 4일이다. 배포일로 바꾼다.
 
-### 확인하지 못한 것
-- 아이폰 실기기(Safari, 홈 화면 앱), 웹 푸시
-- 패널을 손가락으로 끌어 여닫기(누르기만 확인), 화면 낭독기, '동작 줄이기'
-- '퍼키에게 맡기기'는 동의 화면까지만 확인. 20장 초과·하루 한도 안내는 화면에서 띄워 보지 못함
-- 50장 초과, 미정리의 '분석 중' 사진 표시
+## 4. 배포 순서 (승인 뒤)
+스키마가 바뀌어 `scripts/deploy.sh`는 거절한다. `docs/deploy.md` 4~6절의 수동 절차를 쓴다.
 
-## 2. 남은 것 (2일차)
-1. 사진 정보 (지금은 뒤로 가기 문구만 고쳤고 예전 모양. 태그도 아직 보인다)
-2. 알림 탭, 알림 편집 (알림 허용·테스트 버튼은 알림 편집 맨 아래)
-3. 설정, 방침, 약관, 로그아웃, 탈퇴, 사용 안내 5단계
-4. 첫 화면, 가입, 로그인
-5. AI 정리 흐름 (선택·동의·분석 중·최종 확인은 아직 예전 모양이고 '사용자 모드' 문구가 남아 있다. '직접 정리' 링크만 새 화면으로 바꿈)
-6. 애니메이션, 착착 → 퍼키 이름 변경
-7. 전체 점검 후 승인받아 배포
+실행할 SQL: `deploy/sql/2026-12-26-folder-icon-organized-at.sql` (한 번만)
 
-알아 둘 것
-- 가입 직후의 탭 안내 말풍선 문구가 새 홈과 맞지 않는다('정리하기', 폴더 카드). 5단계 안내로 바꿀 때 해결한다.
-- 방침에는 태그 보관 문장이 이미 있다. 기준일은 배포일로 바꾼다.
-- 예전 사용자 모드(`/sort`, `/sort/result`, `/sort/apply`)는 링크 없이 코드와 테스트가 남아 있다. 지울지는 아래 3번.
-- `/archive/later`는 미정리 화면으로 넘긴다.
-- **배포할 때:** 서버 DB를 백업한 뒤 `deploy/sql/2026-12-26-folder-icon-organized-at.sql`을 적용한다(`docs/deploy.md` 6절). 로컬 개발 DB에는 적용했다.
-- `CLAUDE.md`의 화면 설명은 예전 디자인 기준이다. 리뉴얼이 끝나면 고쳐야 한다.
+1. Mac: 방침·약관의 기준일 수정 → `main`에 병합 → push. 추적하지 않는 `docs/handoff/`, `docs/chakchak-prototype.html` 때문에
+   `git status --short`가 비지 않으므로 커밋할지 `.git/info/exclude`에 넣을지 정한다.
+2. 서버: `.env`의 VAPID 3개가 (설정됨)인지 본다. `sed -E 's/=.+/=(설정됨)/' .env`
+3. 서버: `cd ~/chakchak && git pull && docker tag chakchak-app:amd64 chakchak-app:previous`
+4. Mac: `deploy.md` 4-1~4-6 (이미지 빌드·전송·불러오기. 실행 중인 앱은 그대로)
+5. 서버: 앱을 멈추고 백업
+   ```bash
+   docker compose stop app
+   mkdir -p ~/backup && chmod 700 ~/backup
+   FILE=~/backup/chakchak-$(date +%Y%m%d-%H%M).sql
+   (umask 077; docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --no-tablespaces "$MYSQL_DATABASE"' > "$FILE")
+   ls -l "$FILE" && tail -1 "$FILE"     # 0바이트가 아니고 '-- Dump completed'
+   ```
+6. 서버: SQL 적용
+   ```bash
+   docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"' < deploy/sql/2026-12-26-folder-icon-organized-at.sql
+   ```
+7. 서버: `docker compose up -d` → `docker compose logs --since 2m app | grep -E "Started|ERROR"`
+8. 확인: `/login` 200, `deploy.md`의 정적 파일 확인, 아이폰(홈 화면 앱을 지웠다가 다시 추가해야 새 이름·아이콘이 보인다. 다시 로그인하고 알림을 다시 허용해야 할 수 있다)
 
-## 3. 결정한 것 (2026-12-27)
-1. 폴더 선택 모드의 '전체 선택'은 뺀 채로 둔다.
-2. '폴더에서 빼기'는 항상 확인창을 띄운다.
-3. 직접 정리 화면은 AI가 읽은 만료일을 미리 채우지 않는다.
-4. 만료일이 있는 사진을 알림이 꺼진 폴더로 옮기면 알림을 받지 못한다고 알려 준다.
-5. 예전 '사용자 모드' 코드는 AI 화면을 새로 만든 뒤 지운다.
+### 되돌리기
+- 앱만: `APP_TAG=previous docker compose up -d app`. 새 컬럼은 그대로 둔다. 이 상태에서 `APP_TAG` 없이 `docker compose up -d`를 하면 새 앱이 다시 올라온다.
+- DB까지(SQL 적용이 잘못됐을 때만, **백업 뒤의 데이터가 사라지므로 확인받고**):
+  ```bash
+  docker compose stop app
+  docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"' < "$FILE"
+  APP_TAG=previous docker compose up -d app
+  ```
 
-### 2일차 AI 흐름
-- AI 만료일: 최종 확인 목록에 날짜를 보여 주고 [이대로 정리하기]를 누르면 등록한다. '확인 필요'인 날짜는 자동 등록하지 않는다.
-- AI가 제안한 태그는 저장하지 않는다.
-- AI 취소 요청을 추가한다. (서버 변경 승인) 취소해도 하루 사용량이 차감되는지 확인해 알려 준다.
-- 사용 안내 5단계용 서버 수정 승인.
-- '퍼키에게 맡기기'는 동의 화면부터 적용까지, 20장 초과와 하루 한도 부족도 가짜 AI로 눌러 보고 테스트한다.
-
-### 그 밖
-- 로컬에서 "서버에 알림 설정이 아직 없습니다"가 뜨는 것은 로컬 `.env`에 VAPID 키가 없어서다. 서버 `.env`는 배포 전에 확인한다.
-- 병합, push, 배포는 승인 전에는 하지 않는다.
-
-## 4. 실행 방법
+## 5. 로컬 실행
 ```bash
 docker compose up -d     # MySQL, 127.0.0.1:3307
 ./gradlew test
 ./gradlew bootRun        # http://localhost:8080
 ```
-- 다른 컴퓨터나 새 DB라면 `ddl-auto=update`가 컬럼을 만든다. 기존 개발 DB에 SQL을 직접 적용할 때만 `deploy/sql`을 쓴다.
-- 테스트는 `chakchak_test` DB의 테이블을 지웠다가 만든다. 미리보기 서버가 그 DB를 쓰고 있으면 테스트 뒤에 다시 켜야 한다.
+- 테스트는 `chakchak_test` DB의 테이블을 지웠다가 만든다.

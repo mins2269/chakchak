@@ -474,8 +474,15 @@ body:has(.guide-at-drawer) > .drawer-handle span { background: var(--blue); }
 .viewer[hidden] { display: none; }
 .viewer:focus { outline: none; }
 .viewer-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.viewer-stage img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-.viewer-close { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 12px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 22px; background: rgba(60, 60, 60, .7); box-shadow: none; color: #fff; }
+/* 처음에는 여백 안에 사진 전체가 보인다. 위 여백에 닫기 버튼, 아래 여백에 안내 글이 들어간다. 확대하면 화면 전체를 쓴다. */
+.viewer-stage img {
+    --top: calc(env(safe-area-inset-top) + 56px);
+    --bottom: calc(env(safe-area-inset-bottom) + 56px);
+    position: absolute; display: block; top: var(--top); left: 16px;
+    width: calc(100% - 32px); height: calc(100% - var(--top) - var(--bottom));
+    object-fit: contain; pointer-events: none;
+}
+.viewer-close { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: 12px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 22px; background: rgba(60, 60, 60, .7); box-shadow: none; color: #fff; }
 .viewer-status { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 20px); color: #fff; font-size: 13px; text-align: center; pointer-events: none; }
 html.viewer-open { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {

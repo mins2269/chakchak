@@ -29,24 +29,30 @@
         viewer.style.setProperty('--dim', scale === 1 ? Math.max(0.3, 1 - Math.max(0, y) / 400) : 1);
     };
 
-    // 사진의 가장자리가 화면 안쪽으로 들어오지 않게 한다.
+    // 확대·이동의 기준점: 여백을 뺀 사진 영역의 가운데
+    const center = () => ({
+        x: image.offsetLeft + image.offsetWidth / 2,
+        y: image.offsetTop + image.offsetHeight / 2
+    });
+
+    // 화면보다 커진 방향은 사진의 가장자리가 화면 안쪽으로 들어오지 않게 하고, 아니면 가운데에 둔다.
+    const within = (offset, size, mid, screen) => size <= screen
+        ? 0
+        : Math.min(size / 2 - mid, Math.max(screen - size / 2 - mid, offset));
+
     const clamp = () => {
-        const width = stage.clientWidth;
-        const height = stage.clientHeight;
         const ratio = image.naturalWidth / image.naturalHeight || 1;
-        const fitWidth = Math.min(width, height * ratio);
-        const maxX = Math.max(0, (fitWidth * scale - width) / 2);
-        const maxY = Math.max(0, (fitWidth / ratio * scale - height) / 2);
-        x = Math.min(maxX, Math.max(-maxX, x));
-        y = Math.min(maxY, Math.max(-maxY, y));
+        const fitWidth = Math.min(image.offsetWidth, image.offsetHeight * ratio);
+        const mid = center();
+        x = within(x, fitWidth * scale, mid.x, stage.clientWidth);
+        y = within(y, fitWidth / ratio * scale, mid.y, stage.clientHeight);
     };
 
     // 화면의 (px, py)에 있던 곳이 그대로 있게 배율을 바꾼다.
     const zoomTo = (next, px, py) => {
-        const cx = stage.clientWidth / 2;
-        const cy = stage.clientHeight / 2;
-        x = px - cx - (px - cx - x) * next / scale;
-        y = py - cy - (py - cy - y) * next / scale;
+        const mid = center();
+        x = px - mid.x - (px - mid.x - x) * next / scale;
+        y = py - mid.y - (py - mid.y - y) * next / scale;
         scale = next;
     };
 
@@ -160,10 +166,9 @@
         if (pointers.size >= 2 && pinch) {
             const now = middle();
             const next = Math.min(MAX_SCALE, Math.max(1, pinch.scale * now.distance / pinch.distance));
-            const cx = stage.clientWidth / 2;
-            const cy = stage.clientHeight / 2;
-            x = now.x - cx - (pinch.x - cx - pinch.tx) * next / pinch.scale;
-            y = now.y - cy - (pinch.y - cy - pinch.ty) * next / pinch.scale;
+            const mid = center();
+            x = now.x - mid.x - (pinch.x - mid.x - pinch.tx) * next / pinch.scale;
+            y = now.y - mid.y - (pinch.y - mid.y - pinch.ty) * next / pinch.scale;
             scale = next;
             clamp();
         } else if (start) {

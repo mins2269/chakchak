@@ -107,7 +107,7 @@ class LegacyDataTests extends IntegrationTest {
         mockMvc.perform(get("/archive").with(user(me)))
                 .andExpect(content().string(containsString("<span id=\"unsorted-count\">1</span>")));
         mockMvc.perform(get("/archive/unsorted").with(user(me)))
-                .andExpect(content().string(containsString("/screenshots/" + later.getId() + "/image")));
+                .andExpect(content().string(containsString("/screenshots/" + later.getId() + "/thumbnail")));
         mockMvc.perform(get("/archive/later").with(user(me))).andExpect(redirectedUrl("/archive/unsorted"));
 
         mockMvc.perform(post("/organize/{id}", later.getId()).with(user(me)).with(csrf())

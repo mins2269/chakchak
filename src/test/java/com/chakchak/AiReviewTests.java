@@ -109,7 +109,7 @@ class AiReviewTests extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("카페 쿠폰")))
                 .andExpect(content().string(containsString("쿠폰 · 2026-12-31 만료")))
-                .andExpect(content().string(containsString("/screenshots/" + reviewing.getId() + "/image")))
+                .andExpect(content().string(containsString("/screenshots/" + reviewing.getId() + "/thumbnail")))
                 .andExpect(content().string(containsString("href=\"/ai/review/" + reviewing.getId() + "\"")))
                 .andExpect(content().string(containsString("이대로 정리하기")))
                 // 태그는 화면에 없다.

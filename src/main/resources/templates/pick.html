@@ -25,7 +25,7 @@
                     <label th:attr="aria-label=|사진 ${photoStat.count}, 촬영일 ${photo.takenOn}|">
                         <input type="checkbox" name="pick" th:value="${photo.id}" th:disabled="${photo.analyzing}"
                                th:attr="data-pending=${photo.expiryPending}">
-                        <img th:src="@{/screenshots/{id}/image(id=${photo.id})}" alt="" loading="lazy">
+                        <img th:src="@{/screenshots/{id}/thumbnail(id=${photo.id})}" alt="" loading="lazy">
                         <span class="mark" th:unless="${photo.analyzing}" aria-hidden="true"></span>
                         <span class="state" th:if="${photo.analyzing}">분석 중</span>
                     </label>

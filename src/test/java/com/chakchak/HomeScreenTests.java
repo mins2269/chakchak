@@ -80,12 +80,12 @@ class HomeScreenTests extends IntegrationTest {
         Screenshot c = upload(me, 1);
         Screenshot theirs = upload(other, 0);
 
-        home(me).andExpect(content().string(containsString("/screenshots/" + a.getId() + "/image")))
-                .andExpect(content().string(containsString("/screenshots/" + b.getId() + "/image")))
-                .andExpect(content().string(containsString("/screenshots/" + c.getId() + "/image")))
+        home(me).andExpect(content().string(containsString("/screenshots/" + a.getId() + "/thumbnail")))
+                .andExpect(content().string(containsString("/screenshots/" + b.getId() + "/thumbnail")))
+                .andExpect(content().string(containsString("/screenshots/" + c.getId() + "/thumbnail")))
                 .andExpect(content().string(containsString(">+1</a>")))
-                .andExpect(content().string(not(containsString("/screenshots/" + oldest.getId() + "/image"))))
-                .andExpect(content().string(not(containsString("/screenshots/" + theirs.getId() + "/image"))));
+                .andExpect(content().string(not(containsString("/screenshots/" + oldest.getId() + "/"))))
+                .andExpect(content().string(not(containsString("/screenshots/" + theirs.getId() + "/"))));
     }
 
     @Test

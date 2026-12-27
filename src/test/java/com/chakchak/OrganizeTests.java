@@ -419,8 +419,8 @@ class OrganizeTests extends IntegrationTest {
         mockMvc.perform(get("/pick").with(user(me)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("value=\"" + mine.getId() + "\"")))
-                .andExpect(content().string(not(containsString("/screenshots/" + organized.getId() + "/image"))))
-                .andExpect(content().string(not(containsString("/screenshots/" + notMine.getId() + "/image"))));
+                .andExpect(content().string(not(containsString("/screenshots/" + organized.getId() + "/"))))
+                .andExpect(content().string(not(containsString("/screenshots/" + notMine.getId() + "/"))));
     }
 
     @Test

@@ -21,7 +21,7 @@
         <ul class="done-list">
             <li th:each="item : ${review.items}">
                 <a class="glass" th:href="@{/ai/review/{id}(id=${item.id})}">
-                    <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="">
+                    <img th:src="@{/screenshots/{id}/thumbnail(id=${item.id})}" alt="">
                     <span>
                         <strong th:text="${item.title == ''} ? '제목 없음' : ${item.title}"></strong>
                         <small th:if="${item.later()}">나중에 · 미정리에 남아요</small>

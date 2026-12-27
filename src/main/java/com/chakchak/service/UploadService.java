@@ -66,7 +66,7 @@ public class UploadService {
         // 롤백(커밋 실패 포함)하면 저장한 파일도 지운다.
         List<String> writtenFiles = new ArrayList<>(1);
         try {
-            return transactionTemplate.execute(status -> {
+            boolean stored = transactionTemplate.execute(status -> {
                 User user = userRepository.findByIdForUpdate(userId).orElseThrow();
                 if (screenshotRepository.existsByUserIdAndFileHash(userId, hash)) {
                     return false;
@@ -81,6 +81,11 @@ public class UploadService {
                         user, fileName, format.contentType, hash, file.lastModified(), Instant.now()));
                 return true;
             });
+            // 저장이 끝난 뒤에 만든다. 실패해도 업로드는 성공이고, 처음 볼 때 다시 만든다.
+            if (stored) {
+                writtenFiles.forEach(fileStorage::thumbnail);
+            }
+            return stored;
         } catch (RuntimeException e) {
             writtenFiles.forEach(fileStorage::delete);
             throw e;

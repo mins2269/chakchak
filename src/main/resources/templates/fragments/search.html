@@ -16,7 +16,7 @@
             <li class="shot" th:each="item : ${result.items}">
                 <a th:href="@{/archive/screenshots/{id}(id=${item.id},from='search')}"
                    th:attr="aria-label=|${item.folder} 폴더, 촬영일 ${item.takenOn} 스크린샷|">
-                    <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy"></a>
+                    <img th:src="@{/screenshots/{id}/thumbnail(id=${item.id})}" alt="" loading="lazy"></a>
             </li>
         </ul>
     </th:block>

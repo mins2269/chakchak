@@ -18,7 +18,7 @@
         <!--/* 떠다니는 미정리 사진. 누르면 사진 정보로, +n은 미정리로 간다. */-->
         <a th:each="id, at : ${home.cards}" th:class="|float-card glass float-${at.index}|"
            th:href="@{/archive/screenshots/{id}(id=${id},from='home')}" aria-label="미정리 사진 보기">
-            <img th:src="@{/screenshots/{id}/image(id=${id})}" alt=""></a>
+            <img th:src="@{/screenshots/{id}/thumbnail(id=${id})}" alt=""></a>
         <a class="float-card float-more glass" th:if="${home.unsorted > 3}" th:href="@{/archive/unsorted}"
            th:aria-label="|미정리 ${home.unsorted - 3}장 더 보기|" th:text="|+${home.unsorted - 3}|"></a>
         <button type="button" id="perky" class="perky-button" aria-label="퍼키 누르기"
@@ -55,13 +55,13 @@
         <p class="drawer-empty explain" th:if="${#lists.isEmpty(home.recent)}">아직 <b>정리한</b> 스크린샷이 없어요.</p>
         <ul class="shots">
             <li class="shot" th:each="id : ${home.recent}"><a th:href="@{/archive/screenshots/{id}(id=${id})}">
-                <img th:src="@{/screenshots/{id}/image(id=${id})}" alt="최근 정리한 스크린샷" loading="lazy"></a></li>
+                <img th:src="@{/screenshots/{id}/thumbnail(id=${id})}" alt="최근 정리한 스크린샷" loading="lazy"></a></li>
         </ul>
         <div class="drawer-title"><h2>곧 만료돼요</h2><a th:href="@{/notifications}" aria-label="곧 만료되는 항목 전체">전체 ›</a></div>
         <p class="drawer-empty explain" th:if="${#lists.isEmpty(home.expiring)}">곧 <b>만료</b>되는 항목이 없어요.</p>
         <ul class="shots">
             <li class="shot" th:each="id : ${home.expiring}"><a th:href="@{/archive/screenshots/{id}(id=${id})}">
-                <img th:src="@{/screenshots/{id}/image(id=${id})}" alt="곧 만료되는 스크린샷" loading="lazy"></a></li>
+                <img th:src="@{/screenshots/{id}/thumbnail(id=${id})}" alt="곧 만료되는 스크린샷" loading="lazy"></a></li>
         </ul>
     </div>
 </section>

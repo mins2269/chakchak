@@ -14,7 +14,7 @@
     <ul class="done-list">
         <li th:each="item : ${result.items}">
             <a class="glass" th:href="@{/archive/screenshots/{id}(id=${item.id},from='done')}">
-                <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="">
+                <img th:src="@{/screenshots/{id}/thumbnail(id=${item.id})}" alt="">
                 <span><strong th:text="${item.title}"></strong><small th:text="${item.folder}"></small></span>
                 <i aria-hidden="true">›</i>
             </a>

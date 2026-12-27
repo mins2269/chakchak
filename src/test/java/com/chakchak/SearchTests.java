@@ -171,7 +171,7 @@ class SearchTests extends IntegrationTest {
         assertThat(item.tags()).isEmpty();
         results(me, "치킨", null)
                 .andExpect(content().string(containsString("class=\"shots\"")))
-                .andExpect(content().string(containsString("/screenshots/" + screenshot.getId() + "/image")))
+                .andExpect(content().string(containsString("/screenshots/" + screenshot.getId() + "/thumbnail")))
                 .andExpect(content().string(containsString("?from=search")))
                 .andExpect(content().string(not(containsString("치킨나"))))
                 .andExpect(content().string(not(containsString("숨은 제목"))));

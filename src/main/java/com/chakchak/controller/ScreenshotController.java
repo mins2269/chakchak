@@ -7,10 +7,12 @@ import com.chakchak.dto.UploadResult;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.ScreenshotService;
 import com.chakchak.service.UploadService;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -57,10 +59,22 @@ public class ScreenshotController {
         return new UploadResponse(result, screenshotService.summarize(loginUser.getId()));
     }
 
+    /** 사진은 바뀌지 않으므로 이 기기의 브라우저에만 하루 보관한다. */
+    private static final CacheControl IMAGE_CACHE = CacheControl.maxAge(Duration.ofDays(1)).cachePrivate();
+
     @GetMapping("/{id}/image")
     public ResponseEntity<Resource> image(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id) {
-        ScreenshotImage image = screenshotService.findImage(loginUser.getId(), id);
+        return cached(screenshotService.findImage(loginUser.getId(), id));
+    }
+
+    @GetMapping("/{id}/thumbnail")
+    public ResponseEntity<Resource> thumbnail(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id) {
+        return cached(screenshotService.findThumbnail(loginUser.getId(), id));
+    }
+
+    private static ResponseEntity<Resource> cached(ScreenshotImage image) {
         return ResponseEntity.ok()
+                .cacheControl(IMAGE_CACHE)
                 .contentType(MediaType.parseMediaType(image.contentType()))
                 .body(image.resource());
     }

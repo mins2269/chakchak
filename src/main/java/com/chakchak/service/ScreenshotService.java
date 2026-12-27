@@ -9,6 +9,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -40,6 +41,16 @@ public class ScreenshotService {
                         userId, true, ScreenshotStatus.ORGANIZED)
                 : screenshotRepository.findAllByUserIdAndStatusNotOrderByUploadedAtAscIdAsc(
                         userId, ScreenshotStatus.ORGANIZED);
+    }
+
+    /** 썸네일을 만들 수 없으면 원본을 준다. 만드는 동안 DB 연결을 잡지 않는다. */
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public ScreenshotImage findThumbnail(Long userId, Long screenshotId) {
+        Screenshot screenshot = screenshotRepository.findByIdAndUserId(screenshotId, userId)
+                .orElseThrow(ScreenshotNotFoundException::new);
+        return fileStorage.thumbnail(screenshot.getFilePath())
+                .map(thumbnail -> new ScreenshotImage(thumbnail, "image/jpeg"))
+                .orElseGet(() -> findImage(userId, screenshotId));
     }
 
     public ScreenshotImage findImage(Long userId, Long screenshotId) {

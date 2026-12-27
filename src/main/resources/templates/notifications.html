@@ -29,7 +29,7 @@
         <p class="explain" th:if="${inbox.upcoming.total > 0 and !inbox.upcoming.foldable()}">사용하셨다면 <b>‘사용 완료’</b>를 눌러 주세요.</p>
         <div class="inbox-item glass" th:each="item : ${inbox.upcoming.items}">
             <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
-                <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+                <img class="thumb" th:src="@{/screenshots/{id}/thumbnail(id=${item.id})}" alt="" loading="lazy">
                 <span class="inbox-text"><b th:classappend="${item.urgent} ? 'danger-text'" th:text="${item.dday}"></b>
                     <span th:text="${item.name}"></span></span>
             </a>
@@ -46,7 +46,7 @@
         <p class="explain" th:if="${inbox.toConfirm.total > 0 and !inbox.toConfirm.foldable()}"><b>‘날짜 입력’</b>을 해야 알림을 받아요.</p>
         <div class="inbox-item glass" th:each="item : ${inbox.toConfirm.items}">
             <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
-                <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+                <img class="thumb" th:src="@{/screenshots/{id}/thumbnail(id=${item.id})}" alt="" loading="lazy">
                 <span class="inbox-text"><span th:text="${item.name}"></span></span>
             </a>
             <button type="button" class="btn-secondary btn-small expiry-row" data-sheet-open="expiry-sheet" aria-haspopup="dialog"
@@ -63,7 +63,7 @@
         <p class="explain" th:if="${inbox.expired.total > 0 and !inbox.expired.foldable()}"><b>만료일</b>이 지난 항목이에요.</p>
         <div class="inbox-item glass" th:each="item : ${inbox.expired.items}">
             <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
-                <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+                <img class="thumb" th:src="@{/screenshots/{id}/thumbnail(id=${item.id})}" alt="" loading="lazy">
                 <span class="inbox-text"><b th:text="${item.dday}"></b><span th:text="${item.name}"></span></span>
             </a>
             <button type="button" class="btn-secondary btn-small text-danger" data-sheet-open="delete-sheet" aria-haspopup="dialog"

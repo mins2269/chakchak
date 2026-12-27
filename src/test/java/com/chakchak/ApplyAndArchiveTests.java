@@ -92,10 +92,10 @@ class ApplyAndArchiveTests extends IntegrationTest {
                 .andExpect(content().string(containsString("<strong class=\"folder-name\">" + category.getName() + "</strong>")))
                 .andExpect(content().string(containsString("<span class=\"folder-count\">1장</span>")))
                 .andExpect(content().string(containsString("class=\"folder-svg\"")))
-                .andExpect(content().string(not(containsString("/screenshots/" + screenshot.getId() + "/image"))))
+                .andExpect(content().string(not(containsString("/screenshots/" + screenshot.getId() + "/"))))
                 .andExpect(content().string(containsString("<span id=\"unsorted-count\">0</span>")));
         mockMvc.perform(get("/archive/categories/{id}", category.getId()).with(user(me)))
-                .andExpect(content().string(containsString("/screenshots/" + screenshot.getId() + "/image")));
+                .andExpect(content().string(containsString("/screenshots/" + screenshot.getId() + "/thumbnail")));
         mockMvc.perform(get("/archive/screenshots/{id}", screenshot.getId()).with(user(me)))
                 .andExpect(content().string(containsString("<strong class=\"detail-folder\">" + category.getName() + "</strong>")))
                 .andExpect(content().string(not(containsString("태그1"))))

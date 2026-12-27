@@ -362,7 +362,8 @@ class UploadTests extends IntegrationTest {
             return List.of();
         }
         try (Stream<Path> paths = Files.list(uploadDir)) {
-            return paths.toList();
+            // 썸네일 폴더는 세지 않는다. (ThumbnailTests)
+            return paths.filter(Files::isRegularFile).toList();
         }
     }
 

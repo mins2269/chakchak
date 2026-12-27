@@ -65,7 +65,7 @@ public class PushService {
         List<PushDevice> devices = subscriptionRepository.findByUserIdOrderById(userId).stream()
                 .map(PushSubscription::device).toList();
         String payload = MAPPER.writeValueAsString(
-                Map.of("title", "착착", "body", "테스트 알림이 도착했어요.", "url", "/"));
+                Map.of("title", "퍼키", "body", "테스트 알림이 도착했어요.", "url", "/"));
         int sent = 0;
         int expired = 0;
         int failed = 0;

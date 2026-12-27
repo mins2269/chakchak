@@ -186,7 +186,7 @@ public class ExpiryNotificationService {
         long days = ChronoUnit.DAYS.between(today, screenshot.getExpiryDate());
         String when = days == 0 ? " 오늘 만료돼요" : " 만료 " + days + "일 전이에요";
         return MAPPER.writeValueAsString(Map.of(
-                "title", "착착",
+                "title", "퍼키",
                 "body", screenshot.getCategory().getName() + when
                         + " (" + screenshot.getExpiryDate().format(MONTH_DAY) + ")",
                 "url", "/archive/screenshots/" + screenshot.getId()));

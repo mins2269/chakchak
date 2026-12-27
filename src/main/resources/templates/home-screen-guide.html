@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('홈 화면 추가 안내 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('홈 화면 추가 안내 - 퍼키', '#ffffff')}"></th:block>
 </head>
 <body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page">
     <a class="back topbar" th:unless="${welcome}" th:href="@{/settings}">‹ 설정</a>
-    <p class="guide-brand">착착</p>
+    <p class="guide-brand">퍼키</p>
     <h1 class="title">홈 화면에 아이콘<br>추가를 추천해요</h1>
     <p class="sub">아이콘을 누르면 바로 접속할 수 있어요.</p>
     <div class="box box-blue">

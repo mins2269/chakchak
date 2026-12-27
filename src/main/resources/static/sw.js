@@ -6,9 +6,9 @@ self.addEventListener('push', event => {
     } catch (error) {
         // 읽지 못해도 알림은 보여준다. (아이폰은 알림 없는 푸시를 허용하지 않는다)
     }
-    event.waitUntil(self.registration.showNotification(message.title || '착착', {
+    event.waitUntil(self.registration.showNotification(message.title || '퍼키', {
         body: message.body || '',
-        icon: '/icons/icon-192-v2.png',
+        icon: '/icons/icon-192-v3.png',
         data: {url: message.url || '/'}
     }));
 });

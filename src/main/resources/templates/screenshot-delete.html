@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('스크린샷 삭제 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('스크린샷 삭제 - 퍼키', '#ffffff')}"></th:block>
 </head>
 <body>
 <div th:replace="~{fragments/layout :: topFill}"></div>
@@ -9,7 +9,7 @@
     <h1 class="title">스크린샷 삭제</h1>
     <img class="photo" th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷">
     <div class="box box-danger">
-        <p>착착에 저장한 이미지와 정보를 삭제할까요?</p>
+        <p>퍼키에 저장한 이미지와 정보를 삭제할까요?</p>
         <p>사진의 원본은 남아 있어요.</p>
         <p class="expiry-warning" th:if="${screenshot.deleteWarning != null}" th:text="${screenshot.deleteWarning}"></p>
     </div>

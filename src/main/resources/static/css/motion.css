@@ -47,9 +47,15 @@
     .upload-button { animation: upload-call 1.3s ease-in-out infinite; }
     @keyframes upload-call { 0%, 100% { scale: 1; translate: 0 0; } 50% { scale: 1.06; translate: 0 -3px; } }
 
-    /* '퍼키에게 맡기기'와 '직접 정리하기'는 올리기 버튼처럼, 번갈아 움직인다. */
-    .ask .ask-button, #ask-ai, #ask-manual { animation: upload-call 1.3s ease-in-out infinite; }
-    .ask .ask-button + .ask-button, #ask-manual { animation-delay: .65s; }
+    /* '어떻게 정리할까요?' 창: 말풍선(제목), 맡기기, 직접 정리의 순서로 한 번만 올라오고 멈춘다. 누를 때의 눌림은 위의 :active다. */
+    .sheet-layer:not([hidden]) :is(.ask-bubble, .ask-button), #ask-sheet:not([hidden]) :is(#ask-heading, #ask-ai, #ask-manual) {
+        animation: ask-rise .35s ease-out both;
+    }
+    .sheet-layer:not([hidden]) .ask-button, #ask-sheet:not([hidden]) #ask-ai { animation-delay: .15s; }
+    .sheet-layer:not([hidden]) .ask-button + .ask-button, #ask-sheet:not([hidden]) #ask-manual { animation-delay: .3s; }
+    @keyframes ask-rise { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+    /* 창이 열려 있는 동안 계속 움직이는 것은 퍼키뿐이다. */
+    body:has(#ask:not([hidden])) :is(.float-card, .upload-button) { animation-play-state: paused; }
 
     /* AI 분석 중: 퍼키가 통통 뛰고 사진이 날아 들어간다. */
     .jp { animation: jp .95s ease-in-out infinite; transform-origin: 50% 100%; }

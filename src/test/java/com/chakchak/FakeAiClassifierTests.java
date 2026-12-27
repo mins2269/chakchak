@@ -48,6 +48,14 @@ class FakeAiClassifierTests {
     }
 
     @Test
+    void 연도_없는_범위는_끝_날짜를_만료일로_본다() {
+        for (String line : List.of("신청기간 12/20~12/31", "접수 12.20~31", "12/20~12/31")) {
+            assertThat(suggest(line, CATEGORIES).expiryDate()).as(line).isEqualTo(LocalDate.of(2026, 12, 31));
+        }
+        assertThat(suggest("결제일 12/20", CATEGORIES).expiryDate()).isNull();
+    }
+
+    @Test
     void 맞는_카테고리가_없으면_해당_없음이다() {
         assertThat(suggest("그냥 메모입니다", CATEGORIES).categoryName()).isNull();
         // 사용자가 '쿠폰' 카테고리를 지웠거나 이름을 바꾼 경우

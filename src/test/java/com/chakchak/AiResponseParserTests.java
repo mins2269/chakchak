@@ -49,6 +49,31 @@ class AiResponseParserTests {
         assertThat(suggestion.expiryDate()).isEqualTo(LocalDate.of(2026, 12, 31));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"사용기한 2026.12.31", "사용 기한: 2026년 12월 31일", "유효기간 2026-12-31", "2026.12.31 만료",
+            "만료일 12/31", "접수 마감 12월 31일", "12월 31일까지", "12월 31일(목) 오후 6시까지", "12/31 자정까지",
+            "신청기간 12/20~12/31", "접수 기간: 2026.12.20 ~ 2026.12.31", "신청·접수 12.20(일) ~ 12.31(목)",
+            "12/20~12/31", "12/20~31", "12월 20일 ~ 31일", "12월 20일부터 12월 31일까지", "유효기간: 발급일 ~ 2026.12.31",
+            "결제 기한 2026.12.31", "신청 기간\n12/20~12/31"})
+    void 만료를_뜻하는_표현과_범위의_끝_날짜는_제안한다(String text) {
+        assertThat(suggested(text, "2026-12-31")).isEqualTo(LocalDate.of(2026, 12, 31));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"개설일 2026.12.20", "발급일 2026-12-20", "결제일 12/20", "결제일: 2026년 12월 20일",
+            "결제 일시 2026.12.20 14:30", "카드 발급 12.20", "개설일\n2026.12.20", "신청기간 12/20~12/31",
+            "12/20~31", "12월 20일부터 12월 31일까지"})
+    void 개설일_발급일_결제일과_범위의_시작_날짜는_제안하지_않는다(String text) {
+        assertThat(suggested(text, "2026-12-20")).isNull();
+    }
+
+    /** 근거가 마지막 줄인 응답 */
+    private static LocalDate suggested(String text, String date) {
+        String evidence = text.substring(text.indexOf('\n') + 1);
+        return AiResponseParser.parse("{\"expiryDate\":\"%s\",\"evidence\":\"%s\"}".formatted(date, evidence),
+                text, CATEGORIES).expiryDate();
+    }
+
     @Test
     void 코드_블록으로_감싼_응답도_읽는다() {
         AiSuggestion suggestion = AiResponseParser.parse("```json\n{\"category\":\"공부\"}\n```", TEXT, CATEGORIES);

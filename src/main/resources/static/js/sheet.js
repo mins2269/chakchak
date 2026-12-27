@@ -1,5 +1,8 @@
 // 아래에서 올라오는 선택 창. data-sheet-open 버튼이 연다. 바깥을 누르거나 Esc로 닫고, 닫으면 연 버튼으로 포커스를 돌려준다.
 (() => {
+    // 아이폰은 touchstart를 듣는 곳이 있어야 누를 때의 눌림(:active)을 보여준다.
+    document.addEventListener('touchstart', () => {}, {passive: true});
+
     document.querySelectorAll('.sheet-layer').forEach(layer => {
         const sheet = layer.querySelector('[role="dialog"]');
         let opener = null;

@@ -6,8 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
@@ -21,8 +19,6 @@ import tools.jackson.databind.json.JsonMapper;
 public class FakeAiClassifier implements AiClassifier {
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
-    private static final Pattern FULL_DATE = Pattern.compile("(20\\d{2})[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})");
-    private static final Pattern KOREAN_DATE = Pattern.compile("(\\d{1,2})월\\s?(\\d{1,2})일");
     private static final Map<String, List<String>> KEYWORDS = new LinkedHashMap<>();
 
     static {
@@ -58,9 +54,7 @@ public class FakeAiClassifier implements AiClassifier {
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
             String previous = i == 0 ? null : lines.get(i - 1);
-            Optional<LocalDate> date = findDates(line, request.today()).stream()
-                    .filter(found -> ExpiryEvidence.supports(line, found, previous))
-                    .findFirst();
+            Optional<LocalDate> date = ExpiryEvidence.find(line, request.today(), previous);
             if (date.isPresent()) {
                 response.put("expiryDate", date.get().toString());
                 response.put("evidence", line);
@@ -68,26 +62,5 @@ public class FakeAiClassifier implements AiClassifier {
             }
         }
         return MAPPER.writeValueAsString(response);
-    }
-
-    private static List<LocalDate> findDates(String line, LocalDate today) {
-        List<LocalDate> dates = new ArrayList<>();
-        Matcher full = FULL_DATE.matcher(line);
-        while (full.find()) {
-            add(dates, Integer.parseInt(full.group(1)), full.group(2), full.group(3));
-        }
-        Matcher korean = KOREAN_DATE.matcher(line);
-        while (korean.find()) {
-            add(dates, today.getYear(), korean.group(1), korean.group(2));
-        }
-        return dates;
-    }
-
-    private static void add(List<LocalDate> dates, int year, String month, String day) {
-        try {
-            dates.add(LocalDate.of(year, Integer.parseInt(month), Integer.parseInt(day)));
-        } catch (java.time.DateTimeException e) {
-            // 달력에 없는 날짜는 건너뛴다.
-        }
     }
 }

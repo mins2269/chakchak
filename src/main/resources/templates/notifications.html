@@ -56,10 +56,11 @@
         <th:block th:replace="~{:: more(${inbox.toConfirm}, 'confirm')}"></th:block>
     </section>
 
-    <section id="expired" class="inbox-group" th:if="${inbox.expired.total > 0}">
+    <section id="expired" class="inbox-group">
         <h2>만료된 항목</h2>
         <p class="explain" th:if="${inbox.expired.foldable()}">최근에 만료된 <b>4개</b>를 먼저 보여 드려요.</p>
-        <p class="explain" th:unless="${inbox.expired.foldable()}"><b>만료일</b>이 지난 항목이에요.</p>
+        <p class="explain" th:if="${inbox.expired.total == 0}">아직 없어요. <b>만료일</b>이 지나면 여기에 모여요.</p>
+        <p class="explain" th:if="${inbox.expired.total > 0 and !inbox.expired.foldable()}"><b>만료일</b>이 지난 항목이에요.</p>
         <div class="inbox-item glass" th:each="item : ${inbox.expired.items}">
             <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
                 <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">

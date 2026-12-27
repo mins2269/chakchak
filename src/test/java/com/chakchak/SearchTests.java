@@ -254,7 +254,7 @@ class SearchTests extends IntegrationTest {
         mockMvc.perform(post("/search/results").with(user(me)).param("q", "쿠폰")).andExpect(status().isForbidden());
         mockMvc.perform(get("/search").with(user(me))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("폴더, 제목, 메모로 찾아요.")))
-                .andExpect(content().string(containsString("사진 속 글자 검색은 AI 모드로 정리한 사진만 돼요")))
+                .andExpect(content().string(containsString("사진 속 글자 검색은 퍼키에게 맡겨 정리한 사진만 돼요")))
                 .andExpect(content().string(containsString("폴더, 제목, 메모로 검색")))
                 .andExpect(content().string(containsString("class=\"top-fill\"")))
                 .andExpect(content().string(containsString("class=\"tabbar\"")))

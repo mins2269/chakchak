@@ -71,3 +71,4 @@ docker compose up -d     # MySQL, 127.0.0.1:3307
 ./gradlew bootRun        # http://localhost:8080
 ```
 - 테스트는 `chakchak_test` DB의 테이블을 지웠다가 만든다.
+- 눌러 보는 서버는 `DB_NAME=chakchak_preview APP_AI_PROVIDER=fake ./gradlew bootRun`으로 띄운다. 테스트가 이 DB를 건드리지 않는다. (2026-12-27에 로컬에만 만듦)

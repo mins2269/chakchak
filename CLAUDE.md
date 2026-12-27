@@ -31,7 +31,7 @@ docker compose up -d     # MySQL, 127.0.0.1:3307 (테스트에도 필요)
 ./gradlew bootRun
 ```
 - `application.properties`가 프로젝트 최상위의 `.env`를 읽는다.
-- `./gradlew test`는 `chakchak_test`의 테이블을 지운다. 이 DB로 미리보기 서버를 띄웠다면 사용자가 눌러 보는 동안 테스트를 돌리지 않는다.
+- `./gradlew test`는 `chakchak_test`의 테이블을 지운다. 눌러 보는 미리보기 서버는 로컬의 `chakchak_preview`를 쓴다(`DB_NAME=chakchak_preview`, 가짜 AI).
 - 설정 키는 해당 기능을 구현할 때 추가한다.
 - `spring.jpa.open-in-view=false`(개발·배포 공통): 서비스에서 필요한 데이터를 조회해 DTO로 반환한다.
 

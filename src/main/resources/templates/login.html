@@ -3,10 +3,11 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('로그인 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page auth">
-    <h1 class="title">로그인</h1>
+<main class="page flow auth">
+    <header class="bar"><a class="chevron" th:href="@{/}" aria-label="처음으로">‹</a><h1>로그인</h1></header>
+    <div class="auth-perky"><svg th:replace="~{fragments/perky :: perky(110, 'auth')}"></svg></div>
     <p th:if="${param.error}" class="alert" role="alert">이메일 또는 비밀번호가 맞지 않습니다.</p>
     <p th:if="${param.blocked}" class="alert" role="alert">로그인 시도가 많아 잠시 막았습니다. 5분 뒤에 다시 시도해 주세요.</p>
     <p th:if="${param.logout}" class="status">로그아웃했습니다.</p>
@@ -14,12 +15,13 @@
     <p th:if="${param.relogin}" class="alert" role="alert">다시 로그인해 주세요.</p>
     <p th:if="${param.signup}" class="status" role="status">가입은 완료됐습니다. 로그인해 주세요.</p>
     <form class="actions" th:action="@{/login}" method="post">
-        <label class="field">이메일 <input type="email" name="email" autocomplete="username" placeholder="name@example.com" required></label>
-        <label class="field">비밀번호 <input type="password" name="password" autocomplete="current-password" placeholder="비밀번호" required></label>
-        <label class="check"><input type="checkbox" name="remember-me" checked> 자동 로그인 (30일)</label>
-        <button type="submit" class="btn-mid">로그인</button>
+        <label class="auth-field">이메일 <input type="email" name="email" autocomplete="username" placeholder="name@example.com" required></label>
+        <label class="auth-field">비밀번호 <input type="password" name="password" autocomplete="current-password" placeholder="영문과 숫자 8자 이상" required></label>
+        <label class="check check-round"><input type="checkbox" name="remember-me" checked> 자동 로그인 (30일)</label>
+        <button type="submit">로그인</button>
     </form>
-    <a class="btn btn-secondary btn-mid" th:href="@{/signup}">회원가입</a>
+    <a class="btn btn-text" th:href="@{/signup}">회원가입</a>
 </main>
+<script th:src="@{/js/perky.js}"></script>
 </body>
 </html>

@@ -388,3 +388,21 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .policy-notice { color: #6e6e73; font-size: 12px; }
 .policy-card { flex-shrink: 0; padding: 8px 18px; border-radius: 24px; background: #fff; box-shadow: 0 6px 20px rgba(10, 30, 70, .09); }
 .policy-card p { margin: 8px 0; color: #3a3a3f; font-size: 13px; line-height: 1.65; }
+/* ---- 첫 화면, 로그인, 가입 ---- */
+.welcome { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--top-fill) + 56px); text-align: center; }
+.welcome > * { flex-shrink: 0; }
+.welcome-brand { color: var(--blue); font-size: 18px; font-weight: 900; }
+.welcome-title { font-size: clamp(30px, 9.7vw, 38px); line-height: 1.25; font-weight: 900; letter-spacing: -1.6px; }
+.welcome-lead { color: #5b6472; font-size: 15px; line-height: 1.6; }
+.welcome-perky { margin: auto; }
+.welcome-perky .perky { display: block; margin: 0 auto 14px; max-height: 26dvh; }
+.welcome-perky p { color: #5b6472; font-size: 13px; }
+.welcome-perky b { color: var(--blue); }
+.welcome > .btn:not(.btn-text) { align-self: stretch; }
+.welcome-links { font-size: 12px; color: var(--sub); }
+.welcome-links a { display: inline-block; min-height: var(--touch); line-height: var(--touch); color: inherit; }
+.auth-perky { display: flex; justify-content: center; }
+.auth-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; }
+.auth-field input[type] { height: 48px; padding: 0 18px; border: 1px solid var(--glass-edge); border-radius: 24px; background: var(--glass); box-shadow: var(--glass-shadow); font-size: 16px; font-weight: 400; }
+.check-round input { width: 22px; height: 22px; flex-shrink: 0; margin: 0; border: 1.5px solid #c9ccd3; border-radius: 50%; background: #fff center / 14px no-repeat; -webkit-appearance: none; appearance: none; }
+.check-round input:checked { border-color: var(--blue); background-color: var(--blue); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5'/%3E%3C/svg%3E"); }

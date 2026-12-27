@@ -30,14 +30,11 @@ class LandingTests extends IntegrationTest {
 
         assertThat(result.getRequest().getSession(false)).isNull();
         assertThat(page)
-                .contains("href=\"#cta\"", "id=\"cta\"", "href=\"#intro\"", "id=\"intro\"")
-                .contains("이미 계정이 있어요", "href=\"/login\"", "href=\"/signup\"",
+                .contains("퍼키가 정리해 드려요", "AI가 폴더를 제안하면 확인만 하세요.", "30일 동안 바로 들어와요")
+                .contains("시작하기", "이미 계정이 있어요", "href=\"/login\"", "href=\"/signup\"",
                         "href=\"/privacy?from=landing\"", "href=\"/terms?from=landing\"")
-                .contains("폴더, 태그, 메모로 바로 찾아요", "홈 화면에 추가하면")
-                .contains("AI가 폴더를 제안하고, 확인만 하면 끝나요", "AI에 보내요. <span class=\"keep\">다만 완벽하지는 않아요.</span>")
-                .contains("<b>쿠폰 만료 3일 전이에요 (12/08)</b>").doesNotContain("폴더로 나누", "12/8에 만료")
-                .contains("/js/standalone", "/js/landing", "/css/landing")
-                .doesNotContain("무료", "링크", "사진 속 글자", "class=\"tabbar\"", "_csrf");
+                .contains("/js/standalone", "data-perky")
+                .doesNotContain("무료", "class=\"tabbar\"", "_csrf");
         assertThat(result.getResponse().getHeader("Cache-Control")).contains("no-store");
     }
 
@@ -54,7 +51,7 @@ class LandingTests extends IntegrationTest {
                 get("/").with(user(me)), get("/").cookie(remember)}) {
             assertThat(mockMvc.perform(request).andExpect(status().isOk()).andReturn()
                     .getResponse().getContentAsString(StandardCharsets.UTF_8))
-                    .contains("class=\"tabbar\"").doesNotContain("id=\"cta\"");
+                    .contains("class=\"tabbar\"").doesNotContain("welcome-title");
         }
     }
 

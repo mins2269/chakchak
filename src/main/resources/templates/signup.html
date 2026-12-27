@@ -3,11 +3,11 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('회원가입 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page">
-    <a class="back topbar" th:href="@{/login}">‹ 로그인</a>
-    <h1 class="title">회원가입</h1>
+<main class="page flow auth">
+    <header class="bar"><a class="chevron" th:href="@{/}" aria-label="처음으로">‹</a><h1>회원가입</h1></header>
+    <div class="auth-perky"><svg th:replace="~{fragments/perky :: perky(110, 'auth')}"></svg></div>
     <p th:if="${param.blocked}" class="alert" role="alert">가입 시도가 많아 잠시 막았습니다. 1시간 안에 다시 시도해 주세요.</p>
     <!--/* 가입 인원이 가득 차면 입력칸 대신 안내만 둔다. */-->
     <th:block th:if="${full}">
@@ -18,16 +18,16 @@
         <ul th:if="${#fields.hasErrors('*')}" class="alert" role="alert">
             <li th:each="error : ${#fields.errors('*')}" th:text="${error}"></li>
         </ul>
-        <label class="field">이메일 <input type="email" th:field="*{email}" maxlength="254" autocomplete="username" placeholder="name@example.com" required></label>
-        <label class="field">비밀번호
-            <input type="password" th:field="*{password}" minlength="8" maxlength="64" autocomplete="new-password" placeholder="비밀번호" required></label>
-        <p class="sub">비밀번호는 8~64자, 영문과 숫자를 포함해요.</p>
-        <label class="check"><input type="checkbox" name="remember-me" th:checked="${rememberMeChecked}"> 자동 로그인 (30일)</label>
-        <label class="check"><input type="checkbox" class="agree" th:field="*{storageAgreed}" required> 이미지 저장에 동의 (필수)</label>
-        <p class="sub">올린 스크린샷은 서비스에 저장되고, 삭제하거나 탈퇴하면 지워져요.</p>
+        <label class="auth-field">이메일 <input type="email" th:field="*{email}" maxlength="254" autocomplete="username" placeholder="name@example.com" required></label>
+        <label class="auth-field">비밀번호
+            <input type="password" th:field="*{password}" minlength="8" maxlength="64" autocomplete="new-password" placeholder="영문과 숫자 8자 이상" required></label>
+        <label class="check check-round"><input type="checkbox" class="agree" th:field="*{storageAgreed}" required> 이미지 저장에 동의 (필수)</label>
+        <label class="check check-round"><input type="checkbox" name="remember-me" th:checked="${rememberMeChecked}"> 자동 로그인 (30일)</label>
+        <button type="submit">가입하기</button>
         <p class="sub inline-links"><a th:href="@{/privacy}">개인정보처리방침</a> · <a th:href="@{/terms}">이용약관</a></p>
-        <button type="submit" class="btn-mid">가입하기</button>
     </form>
+    <a class="btn btn-text" th:unless="${full}" th:href="@{/login}">이미 계정이 있어요</a>
 </main>
+<script th:src="@{/js/perky.js}"></script>
 </body>
 </html>

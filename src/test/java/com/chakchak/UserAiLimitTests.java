@@ -125,7 +125,7 @@ class UserAiLimitTests extends IntegrationTest {
         }
         Screenshot suggested = screenshots(1).getFirst();
         analysisResultRepository.saveAndFlush(
-                AnalysisResult.suggested(suggested, null, "제목", null, null, null, Instant.now()));
+                AnalysisResult.suggested(suggested, null, "제목", null, null, Instant.now()));
         Screenshot fresh = screenshots(1).getFirst();
 
         assertThat(remaining()).isZero();

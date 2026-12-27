@@ -17,25 +17,22 @@
 ## 3. 알아 둘 것
 - 취소해도 **AI에 이미 보낸 사진은 오늘 한도에서 빠진 채**다. 아직 보내지 않은 사진은 세지 않는다. 같은 사진을 다시 보내도 또 세지 않는다.
 - '다시 시도' 중에 취소하면 그 사진의 재분석 1회를 쓴 것으로 남는다. (직접 정리는 가능)
-- AI 응답의 태그는 `analysis_result`에는 남지만 사진에는 저장하지 않는다.
+- AI가 제안한 태그는 사진에도 `analysis_result`에도 저장하지 않는다. 예전에 저장한 값은 남겨 두고 방침에 적었다. DB 구조는 바꾸지 않았다. (AI 요청·응답 형식의 태그 항목은 그대로이고 받은 값을 버린다)
 - 로컬 `.env`에는 VAPID 키가 없어 "서버에 알림 설정이 아직 없습니다"가 뜬다. 서버 `.env`는 배포 전에 확인한다.
-- `landing.css`, `landing.js`는 더 쓰지 않는다. 지우기 전에 확인받는다.
+- `landing.css`, `landing.js`는 참조가 없는 것을 확인하고 지웠다.
 - 링크 없는 예전 화면(`/notifications/{id}/expiry`·`used`, `/archive/screenshots/{id}/delete`)은 남아 있다.
-- `CLAUDE.md`의 화면 설명은 예전 디자인 기준이라 고쳐야 한다.
+- `docs/handoff/`와 `docs/chakchak-prototype.html`은 `.git/info/exclude`로 제외했다(이 Mac에만 적용).
 
-### 방침·약관과 코드가 다른 곳 (고치지 않음)
-1. 방침: 푸시 내용이 "스크린샷 이름, 만료일"이라고 되어 있으나 실제로는 **폴더 이름**과 만료일이다.
-2. 방침: 쿠키만 적었지만 손잡이 안내를 봤는지는 브라우저 저장소(localStorage)에도 남긴다.
-3. 방침: AI에게 태그도 제안받아 저장하는데(사진에는 반영 안 함) "AI 제안"으로만 적혀 있다.
-4. 방침·약관의 기준일이 2026년 12월 4일이다. 배포일로 바꾼다.
+### 방침·약관
+- 푸시에 담기는 폴더 이름, 브라우저 저장소 사용, 남아 있는 예전 AI 태그를 방침에 반영했다.
+- 기준일은 2026년 12월 27일이다. **배포하는 날이 다르면** `privacy.html`, `terms.html`의 날짜를 그날로 바꾼 뒤 배포한다.
 
 ## 4. 배포 순서 (승인 뒤)
 스키마가 바뀌어 `scripts/deploy.sh`는 거절한다. `docs/deploy.md` 4~6절의 수동 절차를 쓴다.
 
 실행할 SQL: `deploy/sql/2026-12-26-folder-icon-organized-at.sql` (한 번만)
 
-1. Mac: 방침·약관의 기준일 수정 → `main`에 병합 → push. 추적하지 않는 `docs/handoff/`, `docs/chakchak-prototype.html` 때문에
-   `git status --short`가 비지 않으므로 커밋할지 `.git/info/exclude`에 넣을지 정한다.
+1. Mac: 방침·약관의 기준일이 배포일인지 확인 → `main`에 병합 → push.
 2. 서버: `.env`의 VAPID 3개가 (설정됨)인지 본다. `sed -E 's/=.+/=(설정됨)/' .env`
 3. 서버: `cd ~/chakchak && git pull && docker tag chakchak-app:amd64 chakchak-app:previous`
 4. Mac: `deploy.md` 4-1~4-6 (이미지 빌드·전송·불러오기. 실행 중인 앱은 그대로)

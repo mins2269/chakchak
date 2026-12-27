@@ -14,7 +14,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -53,7 +52,7 @@ public class AnalysisResult {
     @Column(length = TITLE_MAX_LENGTH)
     private String title;
 
-    /** 쉼표로 이은 태그 이름 */
+    /** 예전에 AI가 제안한 태그(쉼표로 이음). 지금은 저장하지 않으며, 이미 저장된 값은 바꾸거나 지우지 않는다. */
     @Column(length = 500)
     private String tags;
 
@@ -82,12 +81,11 @@ public class AnalysisResult {
      * AI 제안을 만든다.
      *
      * @param category 제안한 카테고리. 맞는 것이 없으면 null('해당 없음')
-     * @param tagInput 쉼표로 구분한 태그
      */
     public static AnalysisResult suggested(Screenshot screenshot, Category category, String title,
-                                           String tagInput, LocalDate expiryDate, String evidence, Instant now) {
+                                           LocalDate expiryDate, String evidence, Instant now) {
         AnalysisResult result = new AnalysisResult(screenshot);
-        result.suggest(category, title, tagInput, expiryDate, evidence, now);
+        result.suggest(category, title, expiryDate, evidence, now);
         return result;
     }
 
@@ -98,7 +96,7 @@ public class AnalysisResult {
     }
 
     /** 이전 결과(실패 기록 포함)를 새 제안으로 바꾼다. 규칙에 어긋나면 아무것도 바꾸지 않는다. */
-    public void suggest(Category newCategory, String newTitle, String tagInput, LocalDate newExpiryDate,
+    public void suggest(Category newCategory, String newTitle, LocalDate newExpiryDate,
                         String newEvidence, Instant now) {
         requireNotOrganized();
         if (newCategory != null && !newCategory.getUser().getId().equals(screenshot.getUser().getId())) {
@@ -109,11 +107,9 @@ public class AnalysisResult {
         if (newExpiryDate != null && validEvidence == null) {
             throw new IllegalArgumentException("만료일에는 근거 문장이 필요합니다.");
         }
-        String validTags = String.join(",", TagNames.parse(tagInput));
 
         this.category = newCategory;
         this.title = validTitle;
-        this.tags = validTags.isEmpty() ? null : validTags;
         this.expiryDate = newExpiryDate;
         this.evidence = validEvidence;
         this.failureReason = null;
@@ -126,7 +122,6 @@ public class AnalysisResult {
         requireNotOrganized();
         this.category = null;
         this.title = null;
-        this.tags = null;
         this.expiryDate = null;
         this.evidence = null;
         this.failureReason = reason;
@@ -173,10 +168,6 @@ public class AnalysisResult {
     /** 화면에 보여준 제안이 그대로인지 확인하는 값. 다시 분석하면 바뀐다. */
     public long versionToken() {
         return ChronoUnit.MICROS.between(Instant.EPOCH, createdAt);
-    }
-
-    public List<String> tagNames() {
-        return TagNames.parse(tags);
     }
 
     /** 정리 완료된 스크린샷의 기록은 바꾸지 않는다. 미정리로 돌아온 항목의 옛 기록은 새 분석이 대체한다. */

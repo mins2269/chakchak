@@ -7,7 +7,6 @@ import com.chakchak.domain.AnalysisFailureReason;
 import com.chakchak.domain.AnalysisResult;
 import com.chakchak.domain.AnalysisRetryNotAllowedException;
 import com.chakchak.domain.Category;
-import com.chakchak.domain.InvalidDraftException;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.ScreenshotStatus;
 import com.chakchak.domain.User;
@@ -290,20 +289,30 @@ class AnalysisDomainTests extends IntegrationTest {
     void 제안은_규칙에_맞게_정리해서_저장한다() {
         Screenshot screenshot = screenshot(me);
 
-        AnalysisResult result = AnalysisResult.suggested(screenshot, category(me), "  카페 쿠폰  ",
-                " 할인, ,Sale,sale ,커피 ", LocalDate.of(2026, 12, 31), " 12월 31일까지 사용 ", NOW);
+        AnalysisResult result = AnalysisResult.suggested(screenshot, category(me), "  카페 쿠폰  ", LocalDate.of(2026, 12, 31), " 12월 31일까지 사용 ", NOW);
 
         assertThat(result.getTitle()).isEqualTo("카페 쿠폰");
-        assertThat(result.getTags()).isEqualTo("할인,Sale,커피");
-        assertThat(result.tagNames()).containsExactly("할인", "Sale", "커피");
+        // AI 태그는 저장하지 않는다.
+        assertThat(result.getTags()).isNull();
         assertThat(result.getEvidence()).isEqualTo("12월 31일까지 사용");
         assertThat(result.getExpiryDate()).isEqualTo(LocalDate.of(2026, 12, 31));
         assertThat(result.isFailure()).isFalse();
 
-        AnalysisResult empty = AnalysisResult.suggested(screenshot(me), null, " ", null, null, null, NOW);
+        AnalysisResult empty = AnalysisResult.suggested(screenshot(me), null, " ", null, null, NOW);
         assertThat(empty.getTitle()).isNull();
-        assertThat(empty.getTags()).isNull();
-        assertThat(empty.tagNames()).isEmpty();
+    }
+
+    @Test
+    void 예전에_저장한_제안_태그는_다시_분석하거나_실패해도_지우지_않는다() {
+        Screenshot screenshot = screenshot(me);
+        AnalysisResult result = analysisResultRepository.saveAndFlush(suggestion(screenshot, category(me)));
+        jdbcTemplate.update("update analysis_result set tags = '예전,태그' where screenshot_id = ?", screenshot.getId());
+        entityManager.refresh(result);
+
+        result.suggest(null, "새 제목", null, null, NOW);
+        assertThat(result.getTags()).isEqualTo("예전,태그");
+        result.fail(AnalysisFailureReason.AI_FAILED, NOW);
+        assertThat(result.getTags()).isEqualTo("예전,태그");
     }
 
     @Test
@@ -311,15 +320,13 @@ class AnalysisDomainTests extends IntegrationTest {
         Screenshot screenshot = screenshot(me);
         AnalysisResult result = suggestion(screenshot, category(me));
 
-        assertThatThrownBy(() -> result.suggest(category(me), "새 제목", null, LocalDate.of(2026, 12, 31), null, NOW))
+        assertThatThrownBy(() -> result.suggest(category(me), "새 제목", LocalDate.of(2026, 12, 31), null, NOW))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> result.suggest(category(me), "가".repeat(201), null, null, null, NOW))
+        assertThatThrownBy(() -> result.suggest(category(me), "가".repeat(201), null, null, NOW))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> result.suggest(category(me), "제목", null, null, "가".repeat(1001), NOW))
+        assertThatThrownBy(() -> result.suggest(category(me), "제목", null, "가".repeat(1001), NOW))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> result.suggest(category(me), "제목", "a,b,c,d,e,f,g,h", null, null, NOW))
-                .isInstanceOf(InvalidDraftException.class);
-        assertThatThrownBy(() -> result.suggest(category(other), "제목", null, null, null, NOW))
+        assertThatThrownBy(() -> result.suggest(category(other), "제목", null, null, NOW))
                 .isInstanceOf(IllegalArgumentException.class);
 
         assertThat(result.getTitle()).isEqualTo("기존 제목");
@@ -354,7 +361,7 @@ class AnalysisDomainTests extends IntegrationTest {
     @Test
     void 분석_결과를_저장하고_다시_읽는다() {
         Screenshot screenshot = screenshot(me);
-        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(screenshot, category(me), "제목", "태그",
+        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(screenshot, category(me), "제목",
                 LocalDate.of(2026, 12, 31), "근거", NOW));
         flushAndClear();
 
@@ -383,7 +390,7 @@ class AnalysisDomainTests extends IntegrationTest {
     void 카테고리를_삭제하면_제안은_해당_없음이_되고_결과는_남는다() {
         Category category = categoryRepository.findAllByUserIdOrderById(me.getId()).get(1);
         Screenshot screenshot = screenshot(me);
-        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(screenshot, category, "제목", null, null, null, NOW));
+        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(screenshot, category, "제목", null, null, NOW));
         flushAndClear();
 
         categoryService.delete(me.getId(), category.getId());
@@ -414,7 +421,7 @@ class AnalysisDomainTests extends IntegrationTest {
     }
 
     private AnalysisResult suggestion(Screenshot screenshot, Category category) {
-        return AnalysisResult.suggested(screenshot, category, "기존 제목", "태그", null, null, NOW);
+        return AnalysisResult.suggested(screenshot, category, "기존 제목", null, null, NOW);
     }
 
     private void flushAndClear() {

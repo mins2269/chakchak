@@ -428,7 +428,7 @@ class AnalysisRequestTests extends IntegrationTest {
 
     private Screenshot withSuggestion(Screenshot screenshot) {
         analysisResultRepository.saveAndFlush(
-                AnalysisResult.suggested(screenshot, category(me), "제목", "태그", null, null, BASE));
+                AnalysisResult.suggested(screenshot, category(me), "제목", null, null, BASE));
         return screenshot;
     }
 

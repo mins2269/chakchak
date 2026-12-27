@@ -114,7 +114,8 @@ class AnalysisProcessTests extends IntegrationTest {
         assertThat(result.isReusable()).isTrue();
         assertThat(result.getCategory().getName()).isEqualTo("쿠폰");
         assertThat(result.getTitle()).isEqualTo("카페 할인 쿠폰");
-        assertThat(result.getTags()).isEqualTo("카페,할인");
+        // AI 태그는 저장하지 않는다.
+        assertThat(result.getTags()).isNull();
         assertThat(result.getExpiryDate()).isEqualTo(LocalDate.of(2026, 12, 31));
         assertThat(result.getEvidence()).isEqualTo("유효기간 2026-12-31 까지");
 
@@ -284,7 +285,7 @@ class AnalysisProcessTests extends IntegrationTest {
         Screenshot first = screenshot(me);
         Screenshot second = screenshot(me);
         Screenshot reusable = screenshot(me);
-        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(reusable, null, "제목", null, null, null, BASE));
+        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(reusable, null, "제목", null, null, BASE));
         doReturn(1).when(aiCallBudget).remaining();
 
         assertThatThrownBy(() -> analysisRequestService.request(me.getId(),
@@ -510,7 +511,7 @@ class AnalysisProcessTests extends IntegrationTest {
     void 분석_상태는_본인의_항목만_순서대로_보여준다() throws Exception {
         Screenshot analyzing = analyzing(me);
         Screenshot reviewing = screenshot(me);
-        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(reviewing, null, "제목", null, null, null, BASE));
+        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(reviewing, null, "제목", null, null, BASE));
         reviewing.reviewExisting(analysisResultRepository.findById(reviewing.getId()).orElseThrow());
         Screenshot failed = analyzing(me);
         analysisResultRepository.saveAndFlush(AnalysisResult.failed(failed, AnalysisFailureReason.AI_FAILED, BASE));

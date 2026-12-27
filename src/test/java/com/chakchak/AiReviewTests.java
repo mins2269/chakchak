@@ -395,7 +395,7 @@ class AiReviewTests extends IntegrationTest {
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
         // 다른 탭에서 제안이 바뀌었다.
         analysisResultRepository.findById(screenshot.getId()).orElseThrow()
-                .suggest(null, "새 제목", null, null, null, BASE.plusSeconds(60));
+                .suggest(null, "새 제목", null, null, BASE.plusSeconds(60));
 
         assertThatThrownBy(() -> reviewService.apply(me.getId(), List.of(
                 decision(item, DraftAction.ORGANIZE, item.categoryId(), ""))))
@@ -589,7 +589,7 @@ class AiReviewTests extends IntegrationTest {
         Screenshot screenshot = screenshot(owner);
         Category category = categoryName == null ? null : category(owner, categoryName);
         AnalysisResult result = analysisResultRepository.saveAndFlush(AnalysisResult.suggested(
-                screenshot, category, title, tags, expiry, evidence, BASE.plusSeconds(sequence)));
+                screenshot, category, title, expiry, evidence, BASE.plusSeconds(sequence)));
         screenshot.reviewExisting(result);
         return screenshot;
     }

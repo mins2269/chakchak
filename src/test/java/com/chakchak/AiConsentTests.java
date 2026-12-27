@@ -194,7 +194,7 @@ class AiConsentTests extends IntegrationTest {
     }
 
     private void suggest(Screenshot screenshot) {
-        resultRepository.saveAndFlush(AnalysisResult.suggested(screenshot, null, "교환권", null, EXPIRY,
+        resultRepository.saveAndFlush(AnalysisResult.suggested(screenshot, null, "교환권", EXPIRY,
                 "유효기간 2099-12-31 까지", BASE));
     }
 

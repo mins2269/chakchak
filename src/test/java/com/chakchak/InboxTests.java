@@ -276,7 +276,7 @@ class InboxTests extends IntegrationTest {
     /** AI가 만료일을 읽었지만 확인하지 않은 알림 폴더의 항목 */
     private Screenshot suggested(LocalDate aiDate) {
         Screenshot screenshot = uploaded(me);
-        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(screenshot, null, "교환권", null,
+        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(screenshot, null, "교환권",
                 aiDate, "유효기간 " + aiDate.toString().replace('-', '.'), BASE));
         screenshot.organize(category(me, "쿠폰"));
         return screenshot;

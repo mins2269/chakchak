@@ -182,7 +182,7 @@ class ExpiryTests extends IntegrationTest {
     private void suggest(Screenshot screenshot) {
         User owner = screenshot.getUser();
         Category coupon = categoryRepository.findAllByUserIdOrderById(owner.getId()).getFirst();
-        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(screenshot, coupon, "교환권", null, AI_DATE,
+        analysisResultRepository.saveAndFlush(AnalysisResult.suggested(screenshot, coupon, "교환권", AI_DATE,
                 "유효기간 2099.12.31", BASE.plusSeconds(sequence)));
     }
 

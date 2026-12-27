@@ -118,7 +118,7 @@ class UnorganizedTests extends IntegrationTest {
     private Screenshot reviewPending() {
         Screenshot screenshot = screenshot();
         AnalysisResult result = analysisResultRepository.saveAndFlush(AnalysisResult.suggested(
-                screenshot, categories().get(0), "AI가 붙인 제목", "AI가 붙인 태그", null, null, BASE));
+                screenshot, categories().get(0), "AI가 붙인 제목", null, null, BASE));
         screenshot.reviewExisting(result);
         return screenshot;
     }

@@ -155,7 +155,7 @@ class AccountDeletionTests extends IntegrationTest {
 
         Screenshot organized = screenshot(found, paths);
         organized.recordExtractedText("카페 할인 쿠폰 유효기간");
-        resultRepository.saveAndFlush(AnalysisResult.suggested(organized, category, "교환권", null,
+        resultRepository.saveAndFlush(AnalysisResult.suggested(organized, category, "교환권",
                 LocalDate.of(2099, 1, 1), "유효기간", BASE));
         organized.organize(category);
         organized.describe("메모", List.of(tag));

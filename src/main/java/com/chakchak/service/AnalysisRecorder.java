@@ -21,12 +21,11 @@ class AnalysisRecorder {
 
     @Transactional(propagation = Propagation.MANDATORY)
     void suggestion(Screenshot screenshot, Category category, AiSuggestion suggestion, Instant now) {
-        String tags = String.join(",", suggestion.tags());
         analysisResultRepository.findById(screenshot.getId()).ifPresentOrElse(
-                result -> result.suggest(category, suggestion.title(), tags, suggestion.expiryDate(),
+                result -> result.suggest(category, suggestion.title(), suggestion.expiryDate(),
                         suggestion.evidence(), now),
                 () -> analysisResultRepository.save(AnalysisResult.suggested(screenshot, category,
-                        suggestion.title(), tags, suggestion.expiryDate(), suggestion.evidence(), now)));
+                        suggestion.title(), suggestion.expiryDate(), suggestion.evidence(), now)));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

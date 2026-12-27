@@ -85,7 +85,7 @@ class LandingTests extends IntegrationTest {
 
     @Test
     void 첫_화면의_파일은_로그인_없이_받는다() throws Exception {
-        for (String url : new String[] {"/js/standalone.js", "/js/landing.js", "/css/landing.css"}) {
+        for (String url : new String[] {"/js/standalone.js", "/css/pages.css"}) {
             mockMvc.perform(get(url)).andExpect(status().isOk());
         }
     }

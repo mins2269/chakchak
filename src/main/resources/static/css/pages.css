@@ -7,11 +7,10 @@
 
 /* ---- 홈 ---- */
 /* 위에서부터 이름과 검색, 큰 문구, 퍼키가 있는 무대, 올리기 버튼. 무대가 남는 높이를 쓰고, 낮은 화면에서는 가운데가 스크롤된다. */
-body.home-page { --tabbar-height: 84px; }
 body.home-page .top-fill { z-index: 7; }
-body.home-page .tabbar { padding-top: 22px; }
 .page.home { gap: 0; }
-body:has(> .tabbar) > main.page.home { padding-bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) + 14px); }
+/* 탭바 위의 손잡이(24px) 자리를 비운다. */
+body:has(> .tabbar) > main.page.home { padding-bottom: calc(var(--tabbar-space) + 28px); }
 .home-top { display: flex; align-items: center; justify-content: space-between; }
 .home-brand { color: #5b6472; font-size: 15px; font-weight: 900; }
 .round { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; color: var(--text); }
@@ -27,6 +26,13 @@ body:has(> .tabbar) > main.page.home > .stage { flex: 1 0 auto; }
 .float-1 { right: 7%; top: 5%; rotate: 12deg; }
 .float-2 { left: 7%; bottom: 4%; rotate: 9deg; }
 .float-more { display: flex; align-items: center; justify-content: center; right: 7%; bottom: 5%; height: 92px; border-radius: 16px; font-size: 21px; font-weight: 900; rotate: -10deg; color: var(--text); text-decoration: none; }
+/* 좁은 화면에서는 아래 카드가 안내 문구를 덮지 않게 줄여서 바깥으로 둔다. */
+@media (max-width: 359px) {
+    .float-card { width: 54px; }
+    .float-more { height: 76px; }
+    .float-2 { left: 3%; bottom: 0; }
+    .float-more { right: 3%; bottom: 0; }
+}
 .home-upload { display: flex; justify-content: center; padding-top: 10px; }
 .upload-button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 166px; height: 44px; padding: 0 20px; border-radius: 22px; font-size: 13px; font-weight: 700; cursor: pointer; }
 .upload-button i { color: #1667ff; font-size: 17px; font-style: normal; }
@@ -51,15 +57,17 @@ body:has(> .tabbar) > main.page.home > .stage { flex: 1 0 auto; }
 /* 창의 퍼키와 겹치지 않게 홈의 퍼키는 잠시 감춘다. */
 body:has(#ask:not([hidden])) .perky-button { visibility: hidden; }
 
-/* 탭바의 손잡이와 패널 */
+/* 탭바 위의 손잡이와 패널. 둘 다 탭바 윗선이 바닥이라 탭바 뒤나 아래에는 나오지 않는다. */
 .drawer-handle, .drawer-grab { display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; touch-action: none; }
-.drawer-handle { position: fixed; z-index: 11; bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) - 24px); left: 50%; translate: -50% 0; width: 120px; height: 24px; }
+.drawer-handle { position: fixed; z-index: 11; bottom: var(--tabbar-space); left: 50%; translate: -50% 0; width: 120px; height: 24px; }
 .drawer-handle span, .drawer-grab span { display: block; width: 36px; height: 4px; margin: 9px auto 0; border-radius: 2px; background: #b4b8c2; }
 body:has(> .guide) > .drawer-handle { z-index: 27; }
 .drawer-open > .drawer-handle { visibility: hidden; }
+/* 끄는 동안에는 패널의 손잡이만 보인다. 누르고 있는 손잡이는 끌기를 이어받도록 감추지 않고 투명하게 둔다. */
+.drawer-dragging > .drawer-handle { opacity: 0; }
 .drawer-dim { position: fixed; inset: 0; z-index: 8; background: rgba(10, 20, 40, .25); }
 .drawer {
-    position: fixed; z-index: 9; top: calc(var(--top-fill) + 50px); bottom: 8px; display: flex; flex-direction: column; overflow: hidden;
+    position: fixed; z-index: 9; top: calc(var(--top-fill) + 50px); bottom: calc(var(--tabbar-space) + 6px); display: flex; flex-direction: column; overflow: hidden;
     left: calc(max(0px, (100% - var(--column)) / 2) + 8px); right: calc(max(0px, (100% - var(--column)) / 2) + 8px);
     border: 1px solid #fff; border-radius: 32px; background: #fff; box-shadow: 0 -10px 40px rgba(10, 30, 70, .18);
 }
@@ -68,7 +76,7 @@ body:has(> .guide) > .drawer-handle { z-index: 27; }
 .drawer-grab:focus-visible { outline: none; }
 .drawer-grab:focus-visible span { outline: 3px solid var(--blue-dark); outline-offset: 4px; }
 .drawer-grab { width: 100%; height: 28px; flex-shrink: 0; }
-.drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px calc(var(--tabbar-space) + 8px); }
+.drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 16px; }
 .drawer-body h2 { font-size: 14px; font-weight: 900; }
 .drawer-body > h2 { margin: 4px 0 12px; }
 .drawer-title { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 6px; }
@@ -79,7 +87,7 @@ body:has(> .guide) > .drawer-handle { z-index: 27; }
 
 /* 처음 한 번의 안내 */
 .coach-dim { position: fixed; inset: 0; z-index: 12; width: 100%; min-height: 0; border: 0; border-radius: 0; background: rgba(10, 20, 40, .45); box-shadow: none; }
-.coach-bubble { position: fixed; z-index: 13; left: 50%; bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) + 26px); translate: -50% 0; width: 300px; max-width: calc(100% - 32px); padding: 16px 8px; border-radius: 24px; background: #fff; text-align: center; pointer-events: none; }
+.coach-bubble { position: fixed; z-index: 13; left: 50%; bottom: calc(var(--tabbar-space) + 30px); translate: -50% 0; width: 300px; max-width: calc(100% - 32px); padding: 16px 8px; border-radius: 24px; background: #fff; text-align: center; pointer-events: none; }
 .coach-bubble strong { display: block; font-size: 18px; font-weight: 900; }
 .coach-bubble span { display: block; margin-top: 4px; color: #5b6472; font-size: 13px; }
 .coach-bubble::after { content: ''; position: absolute; left: calc(50% - 8px); bottom: -8px; width: 16px; height: 16px; background: #fff; rotate: 45deg; }
@@ -437,6 +445,7 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .flow-bottom form > button { width: 100%; }
 
 /* 탭바의 손잡이를 가리키는 안내: 꼬리는 가운데, 손잡이는 탭바보다 앞에서 파랗게 */
+.guide-bubble.guide-at-drawer { bottom: calc(var(--tabbar-space) + 32px); }
 .guide-bubble.guide-at-drawer::after { left: 50%; }
 body:has(.guide-at-drawer) > .drawer-handle { z-index: 28; }
 body:has(.guide-at-drawer) > .drawer-handle span { width: 52px; height: 6px; border-radius: 3px; background: var(--blue); }

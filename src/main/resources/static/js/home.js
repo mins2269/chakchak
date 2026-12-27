@@ -7,13 +7,14 @@
     const body = drawer.querySelector('.drawer-body');
     const behind = () => [document.querySelector('main'), open];
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    // 닫힌 패널이 화면 아래로 완전히 내려가는 거리
-    const distance = () => drawer.offsetHeight + 8;
+    // 닫힌 패널이 바닥선(탭바 윗선) 아래로 완전히 내려가는 거리
+    const distance = () => drawer.offsetHeight;
 
     // keyboard: 키보드로 연 경우에만 버튼에 포커스를 둔다. 손으로 연 때에 두면 포커스 테두리가 선으로 남는다.
     function show(on, keyboard) {
         drawer.hidden = dim.hidden = !on;
-        drawer.style.transform = dim.style.opacity = '';
+        drawer.style.transform = drawer.style.clipPath = dim.style.opacity = '';
+        document.body.classList.remove('drawer-dragging');
         document.body.classList.toggle('drawer-open', on);
         open.setAttribute('aria-expanded', String(on));
         behind().forEach(element => element.inert = on);
@@ -24,9 +25,11 @@
         }
     }
 
-    // 패널을 offset만큼 내린 곳에 둔다. 0이면 다 열린 모습이다.
+    // 패널을 offset만큼 내린 곳에 둔다. 0이면 다 열린 모습이다. 바닥선 아래로 내려간 만큼은 잘라 낸다.
+    // 잘라 내는 값은 위의 그림자가 남도록 위쪽을 넉넉히 둔다.
     function place(offset) {
         drawer.style.transform = `translateY(${offset}px)`;
+        drawer.style.clipPath = `inset(-60px 0 ${offset}px 0 round 32px)`;
         dim.style.opacity = String(1 - offset / distance());
     }
 
@@ -38,7 +41,7 @@
             return;
         }
         settling = true;
-        drawer.style.transition = 'transform .22s ease-out';
+        drawer.style.transition = 'transform .22s ease-out, clip-path .22s ease-out';
         dim.style.transition = 'opacity .22s ease-out';
         place(on ? 0 : distance());
         setTimeout(() => {
@@ -65,6 +68,7 @@
             }
             gesture.moved = true;
             drawer.hidden = dim.hidden = false;
+            document.body.classList.add('drawer-dragging');
         }
         gesture.speed = (y - gesture.y) / Math.max(1, time - gesture.time);
         gesture.y = y;

@@ -1,6 +1,7 @@
 package com.chakchak;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -41,5 +42,17 @@ class PolicyPageTests extends IntegrationTest {
                 .andExpect(content().string(containsString("href=\"/terms\"")));
         mockMvc.perform(get("/terms").with(user(ME)))
                 .andExpect(content().string(containsString("href=\"/settings\"")));
+    }
+
+    @Test
+    void 탭바는_로그인한_사람에게만_보인다() throws Exception {
+        for (String url : new String[] {"/privacy", "/terms"}) {
+            mockMvc.perform(get(url)).andExpect(status().isOk())
+                    .andExpect(content().string(not(containsString("class=\"tabbar\""))));
+            mockMvc.perform(get(url).param("from", "landing"))
+                    .andExpect(content().string(not(containsString("class=\"tabbar\""))));
+            mockMvc.perform(get(url).with(user(ME))).andExpect(status().isOk())
+                    .andExpect(content().string(containsString("class=\"tabbar\"")));
+        }
     }
 }

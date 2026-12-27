@@ -53,6 +53,7 @@
         <p>김민섭 (kimsupmin2269@naver.com)</p>
     </div>
 </main>
-<nav th:if="${signedIn}" th:replace="~{fragments/layout :: tabbar('settings')}"></nav>
+<!--/* th:replace가 th:if보다 먼저 처리되므로 조건은 바깥에 둔다. */-->
+<th:block th:if="${signedIn}"><nav th:replace="~{fragments/layout :: tabbar('settings')}"></nav></th:block>
 </body>
 </html>

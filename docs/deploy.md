@@ -262,3 +262,28 @@ df -h /
 docker system df
 ```
 - 디스크가 부족하면 `docker image prune`(이름 없는 이전 이미지)을 먼저 쓴다. 볼륨은 지우지 않는다.
+
+## 9. 주소 이전 (퍼키 → perky.chakchakstudio.com)
+`chakchakstudio.com`은 통합 페이지(`site/`, 정적 파일), `perky.chakchakstudio.com`은 퍼키 앱이 된다. 두 번에 나눠 옮긴다.
+
+### 1단계: 새 주소 추가 (두 주소 모두 퍼키)
+1. **DNS 먼저:** 가비아에 `A` 레코드 `perky` → `43.200.238.6`. `dig +short perky.chakchakstudio.com`이 이 주소를 낸 **뒤에** 배포한다. 먼저 배포하면 인증서 발급이 실패하고, Let's Encrypt의 실패 횟수 제한에 걸릴 수 있다.
+2. 배포하면 `deploy/Caddyfile`이 바뀌었으므로 caddy를 다시 만든다(`docker compose up -d --force-recreate caddy`). `.env`, VAPID 키, DB는 바꾸지 않는다.
+3. 확인: `curl -sI https://perky.chakchakstudio.com/login | head -1`, 아이폰에서 새 주소의 로그인·홈 화면 추가·알림 허용·테스트 알림.
+4. 되돌리기: Caddyfile을 이전 커밋으로 되돌리고 caddy를 다시 만든다.
+
+### 2단계: 기존 주소를 통합 페이지로 (1단계를 확인하고 사용자에게 안내한 뒤)
+- 배포 전에 안내: 주소가 바뀜, 비밀번호 확인(찾기 기능 없음), 옛 홈 화면 아이콘 삭제, 새 주소를 홈 화면에 추가, 다시 로그인하고 알림 허용.
+- `compose.prod.yaml`의 caddy에 `./site:/srv/site:ro`를 추가한다.
+- `{$SITE_DOMAIN}` 블록: `/srv/site`를 정적 파일로 내려주고, 앱의 옛 주소(`/login` `/signup` `/privacy` `/terms` `/archive` `/notifications` `/settings` `/screenshots` `/search` `/pick` `/organize` `/ai` `/categories` `/welcome` `/guide` `/push`와 그 아래)는 perky의 같은 주소로 **302**. `/sw.js`는 넘기지 않고 `site/sw.js`를 내려준다(service worker는 리다이렉트로 갱신되지 않는다). HSTS 헤더를 유지한다.
+- `scripts/deploy.sh`의 `SITE`를 perky 주소로 바꾼다.
+- 되돌리기: `{$SITE_DOMAIN}` 블록만 `import perky_app`으로 되돌린다. **perky 블록은 남긴다**(이미 옮긴 사용자). 인증서 볼륨과 DNS 레코드는 지우지 않는다.
+
+### 3단계: 2~4주 뒤
+`site/sw.js`를 스스로 해제(`self.registration.unregister()`)하는 것으로 바꾼다.
+
+### 통합 페이지 로컬 미리보기
+```bash
+python3 -m http.server 8090 --bind 127.0.0.1 --directory site
+```
+'퍼키 시작하기'는 실제 주소(`https://perky.chakchakstudio.com/`)로 간다.

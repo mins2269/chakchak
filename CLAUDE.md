@@ -236,6 +236,11 @@ docker compose up -d     # MySQL, 127.0.0.1:3307 (테스트에도 필요)
 - 설치: manifest, service worker, HTTPS
 - 푸시 시험 기기: 아이폰
 
+## Chakchak Studio 통합 페이지 (`site/`)
+- 앱과 별개인 정적 파일이다. `/`(통합 페이지), `/projects/perky/`(소개 6장), `/moved/`(이사 안내), `sw.js`(옛 주소용 임시). 문구·연락처·QR은 사용자의 시안을 따른다.
+- 글꼴(Pretendard)은 `site/fonts/`의 파일을 쓰고 외부 CDN을 쓰지 않는다. 탭 아이콘은 검은 사각형의 흰 C, 앱 아이콘은 퍼키다. 여기의 퍼키 그림은 시안의 PNG다.
+- 주소 이전은 `docs/deploy.md` 9절의 단계를 따른다. (2026-12-27 결정)
+
 ## 배포
 - 부트캠프 지원 AWS를 쓴다.
 - 절차는 `docs/deploy.md`, 구성은 `Dockerfile`·`compose.prod.yaml`·`deploy/Caddyfile`·`application-prod.properties`다. 개발용 `compose.yaml`과 볼륨을 함께 쓰지 않는다.

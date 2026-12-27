@@ -7,13 +7,23 @@
 	}
 }
 
-{$SITE_DOMAIN} {
+# 퍼키 앱
+(perky_app) {
 	# 앱의 업로드 요청 한도(60MB)보다 조금 크게 둔다.
 	request_body {
 		max_size 62MB
 	}
 	# 밖에서 보낸 X-Forwarded-For는 버리고 접속한 주소로 새로 채운다. (trusted_proxies를 설정하지 않은 기본 동작)
 	reverse_proxy app:8080
+}
+
+# 주소 이전 1단계: 두 주소 모두 퍼키다. 2단계에서 {$SITE_DOMAIN}만 통합 페이지(site/)로 바꾼다. (docs/deploy.md 9절)
+{$SITE_DOMAIN} {
+	import perky_app
+}
+
+perky.{$SITE_DOMAIN} {
+	import perky_app
 }
 
 www.{$SITE_DOMAIN} {

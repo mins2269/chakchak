@@ -1,0 +1,28 @@
+*{box-sizing:border-box;margin:0}button{font-family:inherit}html{scroll-behavior:smooth}body{font-family:'Pretendard Variable',-apple-system,'Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;background:#fff;color:#111;word-break:keep-all}
+.w{max-width:1040px;margin:0 auto;padding:0 24px}header{display:flex;justify-content:space-between;align-items:center;height:64px;font-weight:800;gap:8px}nav{display:flex;gap:20px;font-size:14px;font-weight:600}nav a{color:#555;text-decoration:none}
+.hero{padding:96px 0 72px}h1{font-size:clamp(36px,7vw,68px);line-height:1.2;letter-spacing:-.03em;font-weight:900}.sub{margin-top:20px;color:#666;font-size:16px}em{font-style:normal;color:#111;font-weight:800}
+h3{font-size:22px;margin:0 0 20px}.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}.pj{border:0;text-align:left;font-size:16px;border-radius:28px;background:#eef3ff;padding:32px;min-height:380px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:transform .25s,box-shadow .25s;color:#111;text-decoration:none}
+.pj:hover{transform:translateY(-6px);box-shadow:0 20px 44px #2f6bf630}.pj small{font-weight:800;color:#2f6bf6}.pj b{display:block;font-size:34px;margin:8px 0}.pj img{width:190px;align-self:flex-end;animation:f 3.2s ease-in-out infinite}.pj .go{font-weight:800}
+.pj.off{background:#f4f4f6;cursor:default;color:#999;justify-content:center;align-items:center;text-align:center}.pj.off:hover{transform:none;box-shadow:none}
+section{padding:40px 0}.about{display:grid;grid-template-columns:1fr 1fr;gap:20px}.nm{display:block;font-size:20px;color:#111;margin-bottom:10px}dl{display:grid;grid-template-columns:44px 1fr;gap:8px 12px;margin-top:18px;font-size:14px}dt{font-weight:800;color:#111}.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{background:#fff;border-radius:20px;padding:6px 14px;font-size:14px;font-weight:700;color:#111}
+.contact{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.contact a{background:#f6f6f8;border-radius:24px;padding:24px;color:#111;text-decoration:none;font-weight:800;overflow-wrap:anywhere}.contact small{display:block;color:#888;font-weight:600;margin-bottom:8px}
+.box{background:#f6f6f8;border-radius:24px;padding:28px;line-height:1.8;color:#555}footer{padding:48px 0;color:#999;font-size:13px}
+#perky{display:flex;position:fixed;inset:0;background:linear-gradient(#fff,#e8eefb 60%,#f3f4f6);flex-direction:column}.top{display:flex;justify-content:space-between;padding:18px 24px;font-weight:800}.top a{color:#111;text-decoration:none;border:0;background:#fff;border-radius:20px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #0001}
+.rail{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.sl{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:16px;overflow:hidden}
+.sl h2{font-size:clamp(30px,6vw,52px);line-height:1.25;font-weight:900;letter-spacing:-.02em}.sl p{color:#666;line-height:1.8}.pk{width:min(230px,32vh);animation:f 3.2s ease-in-out infinite}
+.ctl{display:flex;justify-content:center;align-items:center;gap:14px;padding:20px}.ctl button{border:0;cursor:pointer}.arr{width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px;box-shadow:0 4px 14px #0001}.dot{width:8px;height:8px;border-radius:4px;background:#c9cbd3;transition:.25s;padding:0}.dot.on{width:24px;background:#2f6bf6}
+.cta{border:0;border-radius:32px;background:#3d7bf2;color:#fff;font-size:17px;font-weight:800;padding:18px 48px;cursor:pointer;animation:f 2.6s ease-in-out infinite;text-decoration:none}
+.pile{display:flex;gap:10px}.mini{width:70px;height:120px;background:#fff;border-radius:16px;display:grid;place-items:center;font-size:30px;box-shadow:0 10px 24px #0001;animation:f 2.8s ease-in-out var(--d) infinite}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles span{background:#fff;border-radius:22px;padding:28px 34px;font-weight:800;box-shadow:0 8px 20px #0001}
+.noti{background:#fff;border-radius:20px;padding:16px 22px;box-shadow:0 10px 30px #0001}.noti b{color:#c33}.load{width:180px;height:6px;background:#dde3f3;border-radius:3px;overflow:hidden}.load i{display:block;width:40%;height:100%;background:#2f6bf6;animation:l 1.4s ease-in-out infinite}
+@keyframes f{50%{translate:0 -10px}}@keyframes l{from{translate:-100% 0}to{translate:260% 0}}
+@media(max-width:700px){.grid,.about,.contact{grid-template-columns:1fr}.hero{padding:56px 0 40px}header b{font-size:14px}nav{gap:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}}
+.contact a{overflow-wrap:anywhere;font-size:15px}
+/* 낮은 화면에서는 넘기는 칸 안에서 세로로도 볼 수 있게 한다. */
+.sl{justify-content:safe center;overflow-y:auto}
+/* 이사 안내 */
+.moved{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:32px 24px}.moved h1{font-size:clamp(28px,7vw,40px)}.moved ol{text-align:left;line-height:2;color:#555;padding-left:20px}.moved .addr{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+
+/* 낮은 화면: 한 장이 잘리지 않게 그림과 간격을 줄인다. */
+@media(max-height:600px){.sl{gap:10px}.pk{width:23vh}.sl h2{font-size:26px}}

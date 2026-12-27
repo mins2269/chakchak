@@ -26,3 +26,8 @@ section{padding:40px 0}.about{display:grid;grid-template-columns:1fr 1fr;gap:20p
 
 /* 낮은 화면: 한 장이 잘리지 않게 그림과 간격을 줄인다. */
 @media(max-height:600px){.sl{gap:10px}.pk{width:23vh}.sl h2{font-size:26px}}
+
+/* 퍼키 발밑 그림자: 캐릭터와 같은 박자로, 떠오르면 조금 작고 옅어진다. */
+.ch{position:relative;display:block;line-height:0}.ch img{display:block}.ch .shade{position:absolute;left:14%;width:72%;bottom:0;aspect-ratio:7/1;pointer-events:none;background:radial-gradient(closest-side,#14286459,#14286433 45%,#14286400);animation:s 3.2s ease-in-out infinite}
+.pj .ch{align-self:flex-end}
+@keyframes s{50%{scale:.84;opacity:.6}}

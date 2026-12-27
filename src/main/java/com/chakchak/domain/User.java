@@ -15,7 +15,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "users", uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email"))
+@Table(name = "users", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_users_email", columnNames = "email"),
+        @UniqueConstraint(name = "uk_users_google_sub", columnNames = "google_sub")})
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class User {
@@ -33,8 +35,9 @@ public class User {
     @Column(nullable = false, length = EMAIL_MAX_LENGTH)
     private String email;
 
-    @Column(nullable = false, length = 100)
-    private String passwordHash;
+    /** 구글 계정의 고유 번호(sub). 계정은 이 값으로 찾는다. 대소문자를 구분한다. */
+    @Column(nullable = false, updatable = false, columnDefinition = "varchar(255) character set ascii collate ascii_bin")
+    private String googleSub;
 
     @Column(nullable = false)
     private Instant storageAgreedAt;
@@ -47,17 +50,17 @@ public class User {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
-    private User(String email, String passwordHash, Instant now) {
+    private User(String googleSub, String email, Instant now) {
         this.email = email;
-        this.passwordHash = passwordHash;
+        this.googleSub = googleSub;
         this.storageAgreedAt = now;
         this.notifyDays = DEFAULT_NOTIFY_DAYS;
         this.createdAt = now;
     }
 
     /** 이미지 저장 동의를 받은 가입자를 만든다. */
-    public static User signUp(String email, String passwordHash, Instant now) {
-        return new User(normalizeEmail(email), passwordHash, now);
+    public static User signUp(String googleSub, String email, Instant now) {
+        return new User(googleSub, normalizeEmail(email), now);
     }
 
     /** 만료 며칠 전에 알릴지. 사용자당 하나다. */

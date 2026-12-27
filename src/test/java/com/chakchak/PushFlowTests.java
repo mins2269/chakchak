@@ -272,8 +272,8 @@ class PushFlowTests extends IntegrationTest {
     }
 
     private LoginUser signUp(String email) {
-        userService.signUp(email, "password1");
+        userService.signUp("sub-" + email, email);
         var saved = userRepository.findByEmail(email).orElseThrow();
-        return new LoginUser(saved.getId(), saved.getEmail(), saved.getPasswordHash());
+        return new LoginUser(saved.getId(), saved.getEmail());
     }
 }

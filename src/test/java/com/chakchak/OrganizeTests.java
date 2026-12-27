@@ -55,8 +55,8 @@ class OrganizeTests extends IntegrationTest {
 
     @BeforeEach
     void setUp() {
-        userService.signUp("me@example.com", "password1");
-        userService.signUp("other@example.com", "password1");
+        userService.signUp("sub-" + "me@example.com", "me@example.com");
+        userService.signUp("sub-" + "other@example.com", "other@example.com");
         me = (LoginUser) userDetailsService.loadUserByUsername("me@example.com");
         other = (LoginUser) userDetailsService.loadUserByUsername("other@example.com");
         coupon = folder(me, "쿠폰");

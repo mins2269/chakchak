@@ -48,7 +48,7 @@ class NotificationAsyncTests extends IntegrationTest {
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void 만료일_저장은_알림_전용_스레드의_발송과_재시도를_기다리지_않는다() throws Exception {
-        userService.signUp(EMAIL, "password1");
+        userService.signUp("sub-" + EMAIL, EMAIL);
         LoginUser me = (LoginUser) userDetailsService.loadUserByUsername(EMAIL);
         try {
             pushService.subscribe(me.getId(), "https://web.push.apple.com/async-token",
@@ -88,7 +88,7 @@ class NotificationAsyncTests extends IntegrationTest {
             }
             assertThat(status).isEqualTo(NotificationStatus.FAILED);
         } finally {
-            accountDeletionService.delete(me.getId(), "password1");
+            accountDeletionService.delete(me.getId());
         }
     }
 }

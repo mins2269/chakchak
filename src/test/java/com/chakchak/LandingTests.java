@@ -14,6 +14,7 @@ import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -31,21 +32,19 @@ class LandingTests extends IntegrationTest {
         assertThat(result.getRequest().getSession(false)).isNull();
         assertThat(page)
                 .contains("퍼키가 정리해 드려요", "AI가 폴더를 제안하면 확인만 하세요.", "30일 동안 바로 들어와요")
-                .contains("시작하기", "이미 계정이 있어요", "href=\"/login\"", "href=\"/signup\"",
+                .contains("시작하기", "href=\"/login\"",
                         "href=\"/privacy?from=landing\"", "href=\"/terms?from=landing\"")
                 .contains("/js/standalone", "data-perky")
-                .doesNotContain("무료", "class=\"tabbar\"", "_csrf");
+                .doesNotContain("무료", "class=\"tabbar\"", "_csrf", "이미 계정이 있어요", "href=\"/signup\"");
         assertThat(result.getResponse().getHeader("Cache-Control")).contains("no-store");
     }
 
     @Test
     void 로그인했거나_자동_로그인이면_홈이다() throws Exception {
-        userService.signUp("landing@example.com", "password1");
+        userService.signUp("sub-" + "landing@example.com", "landing@example.com");
         LoginUser me = (LoginUser) userDetailsService.loadUserByUsername("landing@example.com");
-        Cookie remember = mockMvc.perform(post("/login").with(csrf()).param("email", "landing@example.com")
-                        .param("password", "password1").param("remember-me", "on"))
-                .andExpect(redirectedUrl("/"))
-                .andReturn().getResponse().getCookie("remember-me");
+        Cookie remember = googleSignIn("landing@example.com", true, new MockHttpSession())
+                .getResponse().getCookie("remember-me");
 
         for (var request : new org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder[] {
                 get("/").with(user(me)), get("/").cookie(remember)}) {
@@ -64,14 +63,16 @@ class LandingTests extends IntegrationTest {
     }
 
     @Test
-    void 방침과_약관은_첫_화면에서_열면_처음으로_가입에서_열면_회원가입으로_돌아간다() throws Exception {
-        userService.signUp("policy@example.com", "password1");
+    void 방침과_약관은_첫_화면에서_열면_처음으로_그_밖에는_로그인으로_돌아간다() throws Exception {
+        userService.signUp("sub-" + "policy@example.com", "policy@example.com");
         LoginUser me = (LoginUser) userDetailsService.loadUserByUsername("policy@example.com");
         for (String url : new String[] {"/privacy", "/terms"}) {
             assertThat(page(get(url).param("from", "landing")))
-                    .contains("href=\"/\" aria-label=\"처음으로\"").doesNotContain("회원가입으로");
-            assertThat(page(get(url))).contains("href=\"/signup\" aria-label=\"회원가입으로\"");
-            assertThat(page(get(url).param("from", "elsewhere"))).contains("aria-label=\"회원가입으로\"");
+                    .contains("href=\"/\" aria-label=\"처음으로\"").doesNotContain("로그인으로");
+            assertThat(page(get(url))).contains("href=\"/login\" aria-label=\"로그인으로\"");
+            assertThat(page(get(url).param("from", "elsewhere"))).contains("aria-label=\"로그인으로\"");
+            assertThat(page(get(url).param("from", "join")))
+                    .contains("href=\"/join\" aria-label=\"가입 동의로\"");
             assertThat(page(get(url).param("from", "landing").with(user(me))))
                     .contains("href=\"/settings\" aria-label=\"설정으로\"");
         }

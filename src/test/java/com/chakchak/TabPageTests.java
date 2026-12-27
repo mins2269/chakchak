@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 class TabPageTests extends IntegrationTest {
 
-    private static final LoginUser ME = new LoginUser(1L, "me@example.com", "hash");
+    private static final LoginUser ME = new LoginUser(1L, "me@example.com");
 
     @Autowired MockMvc mockMvc;
     @Autowired UserService userService;
@@ -28,7 +28,7 @@ class TabPageTests extends IntegrationTest {
         mockMvc.perform(get("/notifications").with(user(ME))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("<h1 class=\"title\">알림</h1>")))
                 .andExpect(content().string(containsString("class=\"top-fill\"")));
-        userService.signUp("tab@example.com", "password1");
+        userService.signUp("sub-" + "tab@example.com", "tab@example.com");
         mockMvc.perform(get("/settings").with(user(userDetailsService.loadUserByUsername("tab@example.com")))).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("href=\"/categories\""))))
                 .andExpect(content().string(containsString("href=\"/settings/notifications?from=settings\"")))

@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class SignupCapacityConcurrencyTests extends IntegrationTest {
 
-    private static final int REQUESTS = 6;
+    private static final int REQUESTS = 30;
 
     @Autowired UserService userService;
     @Autowired UserRepository userRepository;
@@ -40,9 +40,9 @@ class SignupCapacityConcurrencyTests extends IntegrationTest {
     }
 
     @Test
-    void 동시에_가입해도_남은_자리만큼만_받는다() throws Exception {
-        long before = userRepository.count();
-        limit((int) before + 2);
+    void 서른_명이_동시에_가입해도_스무_명만_받는다() throws Exception {
+        assertThat(userRepository.count()).isZero();
+        limit(20);
         CyclicBarrier start = new CyclicBarrier(REQUESTS);
         ExecutorService pool = Executors.newFixedThreadPool(REQUESTS);
         try {
@@ -51,21 +51,42 @@ class SignupCapacityConcurrencyTests extends IntegrationTest {
                 String email = "cap-" + i + "@example.com";
                 results.add(pool.submit(() -> {
                     start.await(10, TimeUnit.SECONDS);
-                    userService.signUp(email, "password1");
+                    userService.signUp("sub-" + email, email);
                     return null;
                 }));
             }
             int accepted = 0;
             for (Future<Object> result : results) {
                 try {
-                    result.get(30, TimeUnit.SECONDS);
+                    result.get(60, TimeUnit.SECONDS);
                     accepted++;
                 } catch (ExecutionException e) {
                     assertThat(e.getCause()).isInstanceOf(SignupFullException.class);
                 }
             }
-            assertThat(accepted).isEqualTo(2);
-            assertThat(userRepository.count()).isEqualTo(before + 2);
+            assertThat(accepted).isEqualTo(20);
+            assertThat(userRepository.count()).isEqualTo(20);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void 같은_동의를_동시에_두_번_보내도_계정은_하나다() throws Exception {
+        CyclicBarrier start = new CyclicBarrier(2);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            List<Future<String>> results = new ArrayList<>();
+            for (int i = 0; i < 2; i++) {
+                results.add(pool.submit(() -> {
+                    start.await(10, TimeUnit.SECONDS);
+                    return userService.signUp("sub-double", "cap-double@example.com");
+                }));
+            }
+            for (Future<String> result : results) {
+                assertThat(result.get(30, TimeUnit.SECONDS)).isEqualTo("cap-double@example.com");
+            }
+            assertThat(userRepository.count()).isEqualTo(1);
         } finally {
             pool.shutdownNow();
         }

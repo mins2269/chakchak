@@ -93,7 +93,7 @@ class StaticCacheTests extends IntegrationTest {
     }
 
     private UserDetails signUp() {
-        userService.signUp("static@example.com", "password1");
+        userService.signUp("sub-" + "static@example.com", "static@example.com");
         return userDetailsService.loadUserByUsername("static@example.com");
     }
 }

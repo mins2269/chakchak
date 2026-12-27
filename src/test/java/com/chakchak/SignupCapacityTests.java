@@ -23,6 +23,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.support.PropertiesLoaderUtils;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** 가입 인원 상한(app.signup.max-users) */
@@ -41,11 +42,11 @@ class SignupCapacityTests extends IntegrationTest {
     }
 
     @Test
-    void 설정_파일의_기본_상한은_5명이다() throws IOException {
+    void 설정_파일의_기본_상한은_20명이다() throws IOException {
         // 시험용 설정이 덮어쓰기 전의 main 설정 파일. jar 안의 파일과 같다.
         var main = PropertiesLoaderUtils.loadProperties(new ClassPathResource("application.properties"));
 
-        assertThat(main.getProperty("app.signup.max-users")).isEqualTo("5");
+        assertThat(main.getProperty("app.signup.max-users")).isEqualTo("20");
     }
 
     @Test
@@ -53,40 +54,47 @@ class SignupCapacityTests extends IntegrationTest {
         long before = userRepository.count();
         limit((int) before + 1);
 
-        userService.signUp("last@example.com", "password1");
+        userService.signUp("sub-" + "last@example.com", "last@example.com");
 
         assertThat(userRepository.count()).isEqualTo(before + 1);
-        assertThatThrownBy(() -> userService.signUp("over@example.com", "password1"))
+        assertThatThrownBy(() -> userService.signUp("sub-over@example.com", "over@example.com"))
                 .isInstanceOf(SignupFullException.class);
         assertThat(userRepository.existsByEmail("over@example.com")).isFalse();
 
         LoginUser last = (LoginUser) userDetailsService.loadUserByUsername("last@example.com");
-        accountDeletionService.delete(last.getId(), "password1");
-        userService.signUp("again@example.com", "password1");
+        accountDeletionService.delete(last.getId());
+        userService.signUp("sub-" + "again@example.com", "again@example.com");
 
         assertThat(userRepository.existsByEmail("again@example.com")).isTrue();
     }
 
     @Test
-    void 가득_차면_가입_화면과_가입_요청이_같은_안내와_로그인_길을_보여준다() throws Exception {
-        mockMvc.perform(get("/signup"))
-                .andExpect(content().string(not(containsString(NOTICE))))
-                .andExpect(content().string(containsString("가입하기")));
-        limit((int) userRepository.count());
+    void 스무_명까지_가입하고_스물한_번째는_거절한다() throws Exception {
+        assertThat(userRepository.count()).isZero();
+        limit(20);
+        for (int i = 1; i <= 20; i++) {
+            userService.signUp("sub-" + i, "user" + i + "@example.com");
+        }
+        MockHttpSession session = (MockHttpSession) googleSignIn("user21@example.com", true, new MockHttpSession())
+                .getRequest().getSession(false);
 
         for (var request : new org.springframework.test.web.servlet.RequestBuilder[] {
-                get("/signup"),
-                post("/signup").with(csrf()).param("email", "over@example.com")
-                        .param("password", "password1").param("storageAgreed", "true"),
-                post("/signup").with(csrf()).param("email", "wrong")}) {
+                get("/join").session(session),
+                post("/join").with(csrf()).session(session).param("storageAgreed", "true")}) {
             mockMvc.perform(request)
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString(NOTICE)))
                     .andExpect(content().string(containsString("class=\"btn btn-mid\" href=\"/login\"")))
                     .andExpect(content().string(not(containsString("가입하기"))));
         }
-        assertThat(userRepository.existsByEmail("over@example.com")).isFalse();
+        assertThat(userRepository.count()).isEqualTo(20);
+        assertThat(userRepository.existsByEmail("user21@example.com")).isFalse();
         mockMvc.perform(get("/login")).andExpect(content().string(not(containsString(NOTICE))));
+        // 가득 차도 가입한 사람은 로그인한다. (시험에서 직접 만든 계정의 구글 번호)
+        MockHttpSession existing = new MockHttpSession();
+        mockMvc.perform(post("/auth/google").with(csrf()).session(existing));
+        assertThat(returnFromGoogle("sub-1", "user1@example.com", existing).getResponse().getRedirectedUrl())
+                .isEqualTo("/");
     }
 
     private void limit(int value) {

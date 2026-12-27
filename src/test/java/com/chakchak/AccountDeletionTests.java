@@ -2,7 +2,8 @@ package com.chakchak;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -25,6 +26,7 @@ import com.chakchak.repository.CategoryRepository;
 import com.chakchak.repository.NotificationLogRepository;
 import com.chakchak.repository.TagRepository;
 import com.chakchak.repository.UserRepository;
+import com.chakchak.security.GoogleSession;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.PushService;
 import com.chakchak.service.UserService;
@@ -44,7 +46,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.MvcResult;
 
 /** 회원 탈퇴 */
 class AccountDeletionTests extends IntegrationTest {
@@ -75,15 +77,25 @@ class AccountDeletionTests extends IntegrationTest {
     }
 
     @Test
-    void 비밀번호가_맞으면_본인의_파일과_모든_데이터를_지우고_로그인_화면으로_보낸다() throws Exception {
+    void 구글_계정을_다시_확인하면_본인의_파일과_모든_데이터를_지우고_로그인_화면으로_보낸다() throws Exception {
         List<Path> mine = fill(me);
         List<Path> theirs = fill(other);
         assertThat(counts(me)).allSatisfy(count -> assertThat(count).isPositive());
         List<Integer> others = counts(other);
-        MockHttpSession session = new MockHttpSession();
+        MockHttpSession session = signedIn(me);
 
-        mockMvc.perform(post("/settings/withdraw").with(user(me)).with(csrf()).session(session)
-                        .param("password", "password1"))
+        // 확인하기 전에는 지우지 않는다.
+        mockMvc.perform(post("/settings/withdraw").with(csrf()).session(session))
+                .andExpect(redirectedUrl("/settings/withdraw"));
+        assertThat(counts(me)).allSatisfy(count -> assertThat(count).isPositive());
+
+        confirm(session, sub(me.getUsername()), me.getUsername())
+                .andExpect("/settings/withdraw");
+        // 돌아온 것만으로는 지우지 않고, 한 번 더 눌러야 한다.
+        assertThat(userRepository.findById(me.getId())).isPresent();
+        mockMvc.perform(get("/settings/withdraw").session(session))
+                .andExpect(content().string(containsString("Google 계정을 확인했어요")));
+        mockMvc.perform(post("/settings/withdraw").with(csrf()).session(session))
                 .andExpect(redirectedUrl("/login?withdrawn"));
 
         assertThat(counts(me)).allSatisfy(count -> assertThat(count).isZero());
@@ -95,62 +107,104 @@ class AccountDeletionTests extends IntegrationTest {
     }
 
     @Test
+    void 다른_구글_계정이면_아무것도_지우지_않고_로그인도_그대로다() throws Exception {
+        List<Path> mine = fill(me);
+        List<Integer> before = counts(me);
+        MockHttpSession session = signedIn(me);
+
+        // 다른 가입자의 구글 계정과 가입하지 않은 구글 계정
+        for (String someone : List.of(sub(other.getUsername()), "stranger-sub")) {
+            confirm(session, someone, "someone@example.com").andExpect("/settings/withdraw?mismatch");
+            mockMvc.perform(post("/settings/withdraw").with(csrf()).session(session))
+                    .andExpect(redirectedUrl("/settings/withdraw"));
+        }
+
+        assertThat(counts(me)).isEqualTo(before);
+        assertThat(mine).allSatisfy(path -> assertThat(path).exists());
+        mockMvc.perform(get("/archive").session(session)).andExpect(authenticated().withUsername(me.getUsername()));
+    }
+
+    @Test
+    void 확인은_5분_동안_그_계정에서_한_번만_쓴다() throws Exception {
+        MockHttpSession session = signedIn(me);
+        for (GoogleSession.WithdrawProof proof : List.of(
+                new GoogleSession.WithdrawProof(me.getId(), Instant.now().minus(GoogleSession.PROOF_VALIDITY)),
+                new GoogleSession.WithdrawProof(other.getId(), Instant.now()))) {
+            GoogleSession.prove(session, proof);
+            mockMvc.perform(post("/settings/withdraw").with(csrf()).session(session))
+                    .andExpect(redirectedUrl("/settings/withdraw"));
+        }
+        assertThat(userRepository.findById(me.getId())).isPresent();
+    }
+
+    @Test
+    void 구글에서_취소하면_지우지_않고_알려_준다() throws Exception {
+        MockHttpSession session = signedIn(me);
+        mockMvc.perform(post("/settings/withdraw/google").with(csrf()).session(session))
+                .andExpect(redirectedUrl("/oauth2/authorization/google"));
+        String state = authorizationQuery(session).get("state");
+
+        mockMvc.perform(get("/login/oauth2/code/google").session(session)
+                        .param("error", "access_denied").param("state", state))
+                .andExpect(redirectedUrl("/settings/withdraw?failed"));
+
+        assertThat(userRepository.findById(me.getId())).isPresent();
+    }
+
+    @Test
     void 다른_기기에_남은_세션은_다음_요청에서_로그아웃한다() throws Exception {
-        withdraw("password1").andExpect(redirectedUrl("/login?withdrawn"));
+        withdraw(me);
 
         mockMvc.perform(get("/").with(user(me))).andExpect(redirectedUrl("/login?withdrawn"));
         mockMvc.perform(get("/").with(user(other))).andExpect(status().isOk());
     }
 
     @Test
-    void 탈퇴한_이메일은_로그인할_수_없고_다시_가입할_수_있다() throws Exception {
-        Cookie remember = mockMvc.perform(post("/login").with(csrf()).param("email", "leaver@example.com")
-                        .param("password", "password1").param("remember-me", "on"))
-                .andReturn().getResponse().getCookie("remember-me");
-        withdraw("password1");
+    void 탈퇴하면_자동_로그인이_끝나고_같은_구글_계정으로_다시_가입한다() throws Exception {
+        Cookie remember = googleSignIn(me.getUsername(), true, new MockHttpSession())
+                .getResponse().getCookie("remember-me");
+        withdraw(me);
 
         mockMvc.perform(get("/archive").cookie(remember)).andExpect(redirectedUrl("/login"));
-        mockMvc.perform(post("/login").with(csrf()).param("email", "leaver@example.com").param("password", "password1"))
-                .andExpect(redirectedUrl("/login?error"));
-        userService.signUp("leaver@example.com", "password1");
-        assertThat(userRepository.findByEmail("leaver@example.com").orElseThrow().getId()).isNotEqualTo(me.getId());
-    }
-
-    @Test
-    void 비밀번호가_틀리면_지우지_않고_5번_틀리면_잠시_막는다() throws Exception {
-        List<Path> mine = fill(me);
-        List<Integer> before = counts(me);
-        for (String wrong : new String[] {"", "password2", "x".repeat(200), "틀림", "nope1234"}) {
-            withdraw(wrong).andExpect(status().isOk())
-                    .andExpect(content().string(containsString("비밀번호가 맞지 않아요")));
-        }
-
-        withdraw("password1").andExpect(content().string(containsString("잠시 막았어요")));
-
-        assertThat(counts(me)).isEqualTo(before);
-        assertThat(mine).allSatisfy(path -> assertThat(path).exists());
+        MvcResult joined = googleSignUp(me.getUsername(), false);
+        assertThat(joined.getResponse().getRedirectedUrl()).isEqualTo("/welcome");
+        assertThat(userRepository.findByEmail(me.getUsername()).orElseThrow().getId()).isNotEqualTo(me.getId());
     }
 
     @Test
     void 탈퇴는_로그인과_CSRF_토큰이_필요하다() throws Exception {
         mockMvc.perform(get("/settings/withdraw")).andExpect(redirectedUrl("/login"));
-        mockMvc.perform(post("/settings/withdraw").with(user(me)).param("password", "password1"))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/settings/withdraw").with(user(me))).andExpect(status().isForbidden());
+        mockMvc.perform(post("/settings/withdraw/google").with(user(me))).andExpect(status().isForbidden());
         mockMvc.perform(get("/settings/withdraw").with(user(me)))
-                .andExpect(content().string(containsString("되돌릴 수 없어요")));
+                .andExpect(content().string(containsString("되돌릴 수 없어요")))
+                .andExpect(content().string(containsString("Google로 확인하기")));
         mockMvc.perform(get("/settings").with(user(me)))
-                .andExpect(content().string(containsString("action=\"/settings/withdraw\"")));
-        // 비밀번호 칸은 두 화면 모두 로그인 화면과 같은 모양이다.
-        for (String url : List.of("/settings", "/settings/withdraw")) {
-            mockMvc.perform(get(url).with(user(me)))
-                    .andExpect(content().string(matchesPattern(
-                            "(?s).*<label class=\"auth-field\">[^<]*<input type=\"password\" name=\"password\"[^>]*placeholder=\"비밀번호 입력\".*")));
-        }
-        assertThat(userRepository.findById(me.getId())).isPresent();
+                .andExpect(content().string(containsString("action=\"/settings/withdraw/google\"")))
+                .andExpect(content().string(not(containsString("type=\"password\""))));
     }
 
-    private ResultActions withdraw(String password) throws Exception {
-        return mockMvc.perform(post("/settings/withdraw").with(user(me)).with(csrf()).param("password", password));
+    private void withdraw(LoginUser owner) throws Exception {
+        MockHttpSession session = signedIn(owner);
+        confirm(session, sub(owner.getUsername()), owner.getUsername());
+        mockMvc.perform(post("/settings/withdraw").with(csrf()).session(session))
+                .andExpect(redirectedUrl("/login?withdrawn"));
+    }
+
+    private MockHttpSession signedIn(LoginUser owner) throws Exception {
+        return (MockHttpSession) googleSignIn(owner.getUsername(), false, new MockHttpSession())
+                .getRequest().getSession(false);
+    }
+
+    /** 탈퇴 확인을 위해 구글에 다녀온다. 돌려주는 것은 이동한 주소를 확인하는 도구다. */
+    private Confirmed confirm(MockHttpSession session, String googleSub, String email) throws Exception {
+        mockMvc.perform(post("/settings/withdraw/google").with(csrf()).session(session));
+        String url = returnFromGoogle(googleSub, email, session).getResponse().getRedirectedUrl();
+        return expected -> assertThat(url).isEqualTo(expected);
+    }
+
+    private interface Confirmed {
+        void andExpect(String url);
     }
 
     /** 정리한 항목과 미정리 항목, 태그, 임시 저장, 분석 결과, 발송 기록, 알림 기기, 자동 로그인 토큰을 만든다. */
@@ -210,7 +264,7 @@ class AccountDeletionTests extends IntegrationTest {
     }
 
     private LoginUser signUp(String email) {
-        userService.signUp(email, "password1");
+        userService.signUp("sub-" + email, email);
         return (LoginUser) userDetailsService.loadUserByUsername(email);
     }
 }

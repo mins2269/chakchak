@@ -30,7 +30,7 @@ class CategoryOwnershipTests extends IntegrationTest {
     }
 
     private Long signUp(String email) {
-        userService.signUp(email, "password1");
+        userService.signUp("sub-" + email, email);
         return userRepository.findByEmail(email).orElseThrow().getId();
     }
 }

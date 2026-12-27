@@ -5,8 +5,6 @@ import com.chakchak.security.CookieTheftRedirectFilter;
 import com.chakchak.security.DeletedAccountFilter;
 import com.chakchak.security.DeletedAccounts;
 import com.chakchak.security.DeviceRememberMeServices;
-import com.chakchak.security.LoginAttemptLimiter;
-import com.chakchak.security.LoginLimitFilter;
 import com.chakchak.security.LoginTokenRepository;
 import com.chakchak.security.PushLogoutHandler;
 import com.chakchak.security.SignupLimitFilter;
@@ -20,13 +18,18 @@ import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import com.chakchak.security.GoogleLoginHandler;
+import com.chakchak.security.GoogleTokenDiscard;
+import org.springframework.security.config.oauth2.client.CommonOAuth2Provider;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.rememberme.RememberMeAuthenticationFilter;
@@ -52,19 +55,69 @@ public class SecurityConfig {
      */
     private final String rememberMeKey = UUID.randomUUID().toString();
 
+    /** 구글에 다녀오는 두 주소 */
+    private static final String[] GOOGLE_PATHS = {"/oauth2/authorization/google", "/login/oauth2/code/google"};
+
+    /**
+     * 구글 인증만 맡는 체인. state, nonce, PKCE, ID 토큰 확인은 Spring Security가 한다.
+     * 인증 결과를 세션에 저장하지 않으므로 이것만으로는 어떤 화면도 열리지 않는다.
+     */
+    @Bean
+    @Order(1)
+    SecurityFilterChain googleFilterChain(HttpSecurity http, ClientRegistrationRepository registrations,
+                                          CsrfTokenRepository csrfTokenRepository,
+                                          GoogleLoginHandler googleLoginHandler) {
+        DefaultOAuth2AuthorizationRequestResolver resolver =
+                new DefaultOAuth2AuthorizationRequestResolver(registrations, "/oauth2/authorization");
+        // 기기에 남은 구글 계정으로 바로 넘어가지 않고 항상 고른다.
+        resolver.setAuthorizationRequestCustomizer(
+                request -> request.additionalParameters(params -> params.put("prompt", "select_account")));
+        return http
+                .securityMatcher(GOOGLE_PATHS)
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .csrf(csrf -> csrf.csrfTokenRepository(csrfTokenRepository))
+                .securityContext(context -> context
+                        .securityContextRepository(new RequestAttributeSecurityContextRepository()))
+                .requestCache(cache -> cache.disable())
+                .oauth2Login(login -> login
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login/oauth2/code/google")
+                        .authorizedClientRepository(new GoogleTokenDiscard())
+                        .authorizationEndpoint(endpoint -> endpoint.authorizationRequestResolver(resolver))
+                        .successHandler(googleLoginHandler)
+                        .failureHandler(googleLoginHandler))
+                .build();
+    }
+
+    @Bean
+    ClientRegistrationRepository clientRegistrationRepository(@Value("${app.google.client-id}") String clientId,
+                                                              @Value("${app.google.client-secret}") String secret) {
+        if (clientId.isBlank() || secret.isBlank()) {
+            throw new IllegalStateException("GOOGLE_CLIENT_ID와 GOOGLE_CLIENT_SECRET을 설정해야 합니다. 로그인 방법이 구글뿐입니다.");
+        }
+        return new InMemoryClientRegistrationRepository(CommonOAuth2Provider.GOOGLE.getBuilder("google")
+                .clientId(clientId)
+                .clientSecret(secret)
+                // 이름과 사진은 받지 않는다.
+                .scope("openid", "email")
+                .clientSettings(ClientRegistration.ClientSettings.builder().requireProofKey(true).build())
+                .build());
+    }
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http,
                                             DeviceRememberMeServices rememberMeServices,
                                             CsrfTokenRepository csrfTokenRepository,
                                             SecurityContextRepository securityContextRepository,
-                                            LoginAttemptLimiter loginAttemptLimiter,
                                             SignupLimiter signupLimiter,
                                             UserRepository userRepository,
                                             PushService pushService,
                                             DeletedAccounts deletedAccounts) {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/signup", "/login", "/error", "/privacy", "/terms").permitAll()
+                        // /join은 로그인 전의 동의 화면이다. 구글 인증을 마친 세션이 아니면 컨트롤러가 돌려보낸다.
+                        .requestMatchers("/login", "/auth/google", "/join", "/signup", "/error", "/privacy", "/terms")
+                        .permitAll()
                         // 홈 화면 추가에 필요한 파일. 브라우저가 로그인 정보 없이 읽기도 한다.
                         .requestMatchers("/manifest.json", "/sw.js", "/icons/**", "/css/**", "/js/**").permitAll()
                         // 로그인하지 않으면 첫 화면(랜딩)이다. 읽기만 연다.
@@ -72,18 +125,11 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokenRepository))
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .usernameParameter("email")
-                        .successHandler(LoginLimitFilter.successHandler("/"))
-                        .failureHandler(LoginLimitFilter.failureHandler("/login?error"))
-                        .permitAll())
+                .exceptionHandling(handling -> handling
+                        .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")))
                 .rememberMe(remember -> remember
                         .key(rememberMeKey)
                         .rememberMeServices(rememberMeServices))
-                // 로그인·가입 시도 횟수 제한. CSRF 확인 뒤, 비밀번호를 처리하기 전에 둔다.
-                .addFilterBefore(new LoginLimitFilter(loginAttemptLimiter, userRepository),
-                        UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new SignupLimitFilter(signupLimiter), UsernamePasswordAuthenticationFilter.class)
                 // 토큰이 맞지 않을 때 500 대신 로그인 화면으로 보낸다.
                 .addFilterBefore(new CookieTheftRedirectFilter(), RememberMeAuthenticationFilter.class)
@@ -93,28 +139,14 @@ public class SecurityConfig {
                 // 로그아웃하면 rememberMeServices가 이 사용자의 토큰을 모두 지우고, 현재 기기의 푸시 구독을 지운다.
                 .logout(logout -> logout
                         .addLogoutHandler(new PushLogoutHandler(pushService))
-                        .logoutSuccessUrl("/login?logout"))
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll())
                 .build();
-    }
-
-    @Bean
-    LoginAttemptLimiter loginAttemptLimiter() {
-        return new LoginAttemptLimiter(Clock.systemUTC());
     }
 
     @Bean
     SignupLimiter signupLimiter() {
         return new SignupLimiter(Clock.systemUTC());
-    }
-
-    @Bean
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) {
-        return configuration.getAuthenticationManager();
     }
 
     @Bean

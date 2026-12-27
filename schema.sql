@@ -6,13 +6,14 @@
 CREATE TABLE users (
     id                BIGINT       NOT NULL AUTO_INCREMENT,
     email             VARCHAR(254) NOT NULL,
-    password_hash     VARCHAR(100) NOT NULL,
+    google_sub        VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     storage_agreed_at DATETIME(6)  NOT NULL,
     ai_agreed_at      DATETIME(6),
     notify_days       INT          NOT NULL,
     created_at        DATETIME(6)  NOT NULL,
     PRIMARY KEY (id),
-    CONSTRAINT uk_users_email UNIQUE (email)
+    CONSTRAINT uk_users_email UNIQUE (email),
+    CONSTRAINT uk_users_google_sub UNIQUE (google_sub)
 );
 
 CREATE TABLE category (

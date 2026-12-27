@@ -8,7 +8,6 @@ import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -19,7 +18,6 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
-    private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate transactionTemplate;
     /** 가입을 한 번에 하나씩 처리해 동시에 가입해도 상한을 넘지 않게 한다. 서버가 한 대일 때만 맞다. */
     private final Object signUpLock = new Object();
@@ -48,25 +46,24 @@ public class UserService {
     }
 
     /**
-     * 사용자와 기본 카테고리를 함께 만든다.
+     * 구글 계정의 사용자와 기본 카테고리를 함께 만든다. 이미 있는 구글 계정이면 만들지 않는다. (동의를 두 번 보낸 경우)
      *
+     * @return 계정의 이메일
      * @throws SignupFullException     가입 인원이 가득 찼다.
-     * @throws DuplicateEmailException 이미 가입한 이메일이다.
+     * @throws DuplicateEmailException 같은 이메일의 다른 구글 계정이 있다.
      */
-    public void signUp(String email, String rawPassword) {
-        if (isSignupFull()) {
-            throw new SignupFullException();
-        }
-        // 느린 해시는 잠금 밖에서 만든다.
-        String passwordHash = passwordEncoder.encode(rawPassword);
+    public String signUp(String googleSub, String email) {
         // 잠금은 커밋까지 잡는다. 그래야 다음 가입이 이번 계정까지 센다.
         synchronized (signUpLock) {
-            transactionTemplate.executeWithoutResult(status -> create(email, passwordHash));
+            return transactionTemplate.execute(status -> create(googleSub, email));
         }
     }
 
-    private void create(String email, String passwordHash) {
-        // 저장 직전에 다시 센다.
+    private String create(String googleSub, String email) {
+        User existing = userRepository.findByGoogleSub(googleSub).orElse(null);
+        if (existing != null) {
+            return existing.getEmail();
+        }
         if (isSignupFull()) {
             throw new SignupFullException();
         }
@@ -74,13 +71,13 @@ public class UserService {
             throw new DuplicateEmailException();
         }
         Instant now = Instant.now();
-        User user = User.signUp(email, passwordHash, now);
+        User user = User.signUp(googleSub, email, now);
         try {
-            // 동시에 가입한 경우는 유니크 제약으로 걸러낸다.
             userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {
             throw new DuplicateEmailException();
         }
         categoryRepository.saveAll(Category.defaultsFor(user, now));
+        return user.getEmail();
     }
 }

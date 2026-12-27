@@ -15,28 +15,28 @@ import org.springframework.test.web.servlet.MockMvc;
 
 class PolicyPageTests extends IntegrationTest {
 
-    private static final LoginUser ME = new LoginUser(1L, "me@example.com", "hash");
+    private static final LoginUser ME = new LoginUser(1L, "me@example.com");
 
     @Autowired MockMvc mockMvc;
     @Autowired UserService userService;
 
     @Test
-    void 방침과_약관은_로그인_없이_읽고_가입_화면으로_돌아간다() throws Exception {
+    void 방침과_약관은_로그인_없이_읽고_로그인_화면으로_돌아간다() throws Exception {
         mockMvc.perform(get("/privacy")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("시연용 초안")))
                 .andExpect(content().string(containsString("Google Gemini API")))
                 .andExpect(content().string(containsString("Google 제품 개선에 쓰일 수 있어요")))
-                .andExpect(content().string(containsString("href=\"/signup\"")));
+                .andExpect(content().string(containsString("href=\"/login\"")));
         mockMvc.perform(get("/terms")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("알림은 보조 수단이에요")));
-        mockMvc.perform(get("/signup"))
+        mockMvc.perform(get("/login"))
                 .andExpect(content().string(containsString("href=\"/privacy\"")))
                 .andExpect(content().string(containsString("href=\"/terms\"")));
     }
 
     @Test
     void 로그인하면_설정에서_열고_설정으로_돌아간다() throws Exception {
-        userService.signUp("policy@example.com", "password1");
+        userService.signUp("sub-" + "policy@example.com", "policy@example.com");
         mockMvc.perform(get("/settings").with(user(userDetailsService.loadUserByUsername("policy@example.com"))))
                 .andExpect(content().string(containsString("href=\"/privacy\"")))
                 .andExpect(content().string(containsString("href=\"/terms\"")));

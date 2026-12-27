@@ -85,13 +85,14 @@ public class DeviceRememberMeServices extends PersistentTokenBasedRememberMeServ
         }
     }
 
-    /** 로그인 화면과 가입에서 호출한다. '자동 로그인'을 선택하지 않아도 이전 쿠키는 남기지 않는다. */
-    @Override
-    public void loginSuccess(HttpServletRequest request, HttpServletResponse response,
-                             Authentication authentication) {
+    /** 로그인할 때 호출한다. '자동 로그인'을 선택하지 않아도 이전 쿠키는 남기지 않는다. */
+    public void signedIn(HttpServletRequest request, HttpServletResponse response, Authentication authentication,
+                         boolean remember) {
         forgetThisDevice(request, response);
-        // 선택한 경우 새 쿠키가 뒤에 추가되어 위의 만료 쿠키를 대신한다.
-        super.loginSuccess(request, response, authentication);
+        if (remember) {
+            // 새 쿠키가 뒤에 추가되어 위의 만료 쿠키를 대신한다.
+            super.onLoginSuccess(request, response, authentication);
+        }
     }
 
     /** 이 브라우저의 쿠키와 토큰만 지운다. 같은 사용자의 다른 기기는 유지한다. */

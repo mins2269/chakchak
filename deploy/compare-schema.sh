@@ -44,6 +44,7 @@ docker run -d --name "$NAME-app" --network "$NAME" \
     -e SPRING_PROFILES_ACTIVE=prod -e DB_NAME=from_entity -e DB_USER=root -e DB_PASSWORD="$PASSWORD" \
     -e SPRING_DATASOURCE_URL="jdbc:mysql://$NAME-mysql:3306/from_entity" \
     -e SPRING_JPA_HIBERNATE_DDL_AUTO=create \
+    -e GOOGLE_CLIENT_ID=schema-check -e GOOGLE_CLIENT_SECRET=schema-check \
     "$IMAGE" >/dev/null
 
 echo "엔티티로 스키마를 만드는 중..."

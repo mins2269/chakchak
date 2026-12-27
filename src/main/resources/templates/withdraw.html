@@ -7,7 +7,8 @@
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page">
     <header class="bar"><a class="chevron" th:href="@{/settings}" aria-label="설정으로">‹</a><h1>회원 탈퇴</h1></header>
-    <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
+    <p th:if="${param.mismatch}" class="alert" role="alert">가입한 Google 계정이 아니에요. 아무것도 지우지 않았어요.</p>
+    <p th:if="${param.failed}" class="alert" role="alert">Google 확인을 마치지 못했어요. 아무것도 지우지 않았어요.</p>
     <div class="box box-danger stack">
         <p class="explain">탈퇴하면 아래를 <b>모두</b> 삭제해요. <b>되돌릴 수 없어요.</b></p>
         <ul class="bullets explain">
@@ -17,9 +18,13 @@
         </ul>
         <p class="explain">기기에 있는 사진의 <b>원본</b>은 남아 있어요.</p>
     </div>
-    <form class="actions" th:action="@{/settings/withdraw}" method="post">
-        <label class="auth-field">비밀번호를 다시 입력해 주세요
-            <input type="password" name="password" autocomplete="current-password" placeholder="비밀번호 입력" required></label>
+    <!--/* 탈퇴하려면 그 계정의 Google 계정으로 다시 확인한 뒤 한 번 더 누른다. */-->
+    <form class="actions" th:unless="${confirmed}" th:action="@{/settings/withdraw/google}" method="post">
+        <p class="explain">먼저 <b>Google 계정</b>을 다시 확인해요.</p>
+        <button type="submit" class="btn-mid btn-no-icon">Google로 확인하기</button>
+    </form>
+    <form class="actions" th:if="${confirmed}" th:action="@{/settings/withdraw}" method="post">
+        <p class="status" role="status">Google 계정을 확인했어요. 5분 안에 눌러 주세요.</p>
         <button type="submit" class="btn-danger btn-mid">탈퇴하기</button>
     </form>
     <a class="btn btn-text btn-mid" th:href="@{/settings}">취소</a>

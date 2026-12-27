@@ -31,8 +31,7 @@
         <svg th:replace="~{fragments/perky :: perky(210, 'welcome')}"></svg>
         <p class="explain"><b>자동 로그인</b>을 켜면 30일 동안 바로 들어와요</p>
     </div>
-    <a class="btn" th:href="@{/signup}">시작하기</a>
-    <a class="btn btn-text" th:href="@{/login}">이미 계정이 있어요 ›</a>
+    <a class="btn" th:href="@{/login}">시작하기</a>
     <p class="welcome-links"><a th:href="@{/privacy(from='landing')}">개인정보처리방침</a> · <a th:href="@{/terms(from='landing')}">이용약관</a></p>
 </main>
 <script th:src="@{/js/perky.js}"></script>

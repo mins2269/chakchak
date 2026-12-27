@@ -12,6 +12,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
+    Optional<User> findByGoogleSub(String googleSub);
+
     boolean existsByEmail(String email);
 
     /** 사용자 행을 잠가 같은 사용자의 업로드를 순서대로 처리한다. 트랜잭션의 첫 조회로 호출한다. */

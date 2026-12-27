@@ -1,9 +1,7 @@
 package com.chakchak;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 /** 화면에서 가입한 새 계정: 기본 폴더, 모든 화면, 계정이 사라진 세션. */
 class NewAccountTests extends IntegrationTest {
@@ -73,10 +72,8 @@ class NewAccountTests extends IntegrationTest {
     }
 
     private MockHttpSession signUp(String email) throws Exception {
-        return (MockHttpSession) mockMvc.perform(post("/signup").with(csrf())
-                        .param("email", email).param("password", "password1")
-                        .param("storageAgreed", "true"))
-                .andExpect(redirectedUrl("/welcome"))
-                .andReturn().getRequest().getSession(false);
+        MvcResult joined = googleSignUp(email, false);
+        assertThat(joined.getResponse().getRedirectedUrl()).isEqualTo("/welcome");
+        return (MockHttpSession) joined.getRequest().getSession(false);
     }
 }

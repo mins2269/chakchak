@@ -58,7 +58,7 @@ class ExpiryNotificationCommitTests extends IntegrationTest {
         when(pushSender.isConfigured()).thenReturn(true);
         when(pushSender.send(any(), anyString())).thenReturn(PushOutcome.SENT);
         String email = "send-" + System.nanoTime() + "@example.com";
-        userService.signUp(email, "password1");
+        userService.signUp("sub-" + email, email);
         Long userId = ((LoginUser) userDetailsService.loadUserByUsername(email)).getId();
         pushService.subscribe(userId, "https://web.push.apple.com/send-" + System.nanoTime(),
                 Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[65]),

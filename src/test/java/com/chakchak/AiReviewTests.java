@@ -607,7 +607,7 @@ class AiReviewTests extends IntegrationTest {
     }
 
     private LoginUser signUp(String email) {
-        userService.signUp(email, "password1");
+        userService.signUp("sub-" + email, email);
         return (LoginUser) userDetailsService.loadUserByUsername(email);
     }
 }

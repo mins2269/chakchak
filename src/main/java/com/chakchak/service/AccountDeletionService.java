@@ -7,10 +7,8 @@ import com.chakchak.repository.PushSubscriptionRepository;
 import com.chakchak.repository.ScreenshotRepository;
 import com.chakchak.repository.TagRepository;
 import com.chakchak.repository.UserRepository;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -24,9 +22,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 @RequiredArgsConstructor
 public class AccountDeletionService {
 
-    /** BCrypt가 받는 비밀번호의 최대 바이트 */
-    private static final int PASSWORD_MAX_BYTES = 72;
-
     private final UserRepository userRepository;
     private final ScreenshotRepository screenshotRepository;
     private final TagRepository tagRepository;
@@ -35,17 +30,13 @@ public class AccountDeletionService {
     private final PersistentTokenRepository tokenRepository;
     private final ScreenshotRemover screenshotRemover;
     private final FileStorage fileStorage;
-    private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate transactionTemplate;
 
-    /** @throws WrongPasswordException 비밀번호가 맞지 않는다. 아무것도 지우지 않는다. */
-    public void delete(Long userId, String password) {
+    /** 본인 확인(구글 재인증)은 호출하는 쪽에서 끝낸다. */
+    public void delete(Long userId) {
         List<String> files = transactionTemplate.execute(status -> {
             // 사용자, 스크린샷의 순서로 잠가 업로드·정리·분석과 겹치지 않게 한다.
             User user = userRepository.findByIdForUpdate(userId).orElseThrow();
-            if (!matches(password, user)) {
-                throw new WrongPasswordException();
-            }
             List<Screenshot> screenshots = screenshotRepository.findAllByUserIdForUpdate(userId);
             List<String> paths = screenshots.stream().map(screenshotRemover::remove).toList();
             screenshotRepository.flush();
@@ -59,10 +50,5 @@ public class AccountDeletionService {
         });
         // 커밋에 실패하면 위에서 예외가 나므로 파일은 남는다.
         files.forEach(fileStorage::delete);
-    }
-
-    private boolean matches(String password, User user) {
-        return password != null && password.getBytes(StandardCharsets.UTF_8).length <= PASSWORD_MAX_BYTES
-                && passwordEncoder.matches(password, user.getPasswordHash());
     }
 }

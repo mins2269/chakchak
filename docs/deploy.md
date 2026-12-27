@@ -51,6 +51,8 @@ DB_ROOT_PASSWORD=$(openssl rand -hex 24)
 SITE_DOMAIN=chakchakstudio.com
 ACME_CA=https://acme-staging-v02.api.letsencrypt.org/directory
 APP_AI_PROVIDER=gemini
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=https://chakchakstudio.com
@@ -298,3 +300,87 @@ git checkout deploy/Caddyfile                           # 바로 정리한다. �
 python3 -m http.server 8090 --bind 127.0.0.1 --directory site
 ```
 '퍼키 시작하기'는 실제 주소(`https://perky.chakchakstudio.com/`)로 간다.
+
+## 10. 구글 로그인 전환 (한 번만, 데이터 초기화)
+이메일 계정을 없애고 구글 로그인만 남긴다. **모든 계정·사진·파일이 지워진다.** 스키마가 바뀌므로 `deploy.sh`를 쓰지 않는다.
+명령은 순서대로 한 묶음씩 실행하고, 결과가 다르면 멈춘다. **초기화(10-4)는 승인받은 뒤에만 한다.**
+
+### 10-0. 앱을 멈추기 전에
+- Google 콘솔: 동의 화면 '프로덕션' 게시, 리디렉션 URI `https://perky.chakchakstudio.com/login/oauth2/code/google`.
+- 서버 `.env`: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`이 있고 `APP_SIGNUP_MAX_USERS=20`.
+- 서버: `cd ~/chakchak && git pull && docker tag chakchak-app:amd64 chakchak-app:previous` (이름을 먼저 남긴다)
+- Mac: 4-1 ~ 4-6으로 새 이미지를 서버에 불러온다. 실행 중인 앱은 아직 옛 버전이다.
+
+### 10-1. 서버에서 쓸 함수 (`cd ~/chakchak`, 같은 터미널에서 계속한다)
+<!-- setup -->
+```bash
+M() { docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec "$@"' sh "$@"; }
+F() { docker compose run --rm --no-deps -T --entrypoint sh app -c "$1"; }
+DB=$(docker compose exec -T mysql sh -c 'printf %s "$MYSQL_DATABASE"' </dev/null)
+B=~/backup/google-$(date +%Y%m%d-%H%M); (umask 077; mkdir -p "$B/check"); echo "$DB $B"
+```
+
+### 10-2. 앱 중지와 백업
+<!-- backup -->
+```bash
+docker compose stop app
+(umask 077; M mysqldump -uroot --single-transaction --no-tablespaces "$DB" </dev/null > "$B/db.sql")
+(umask 077; F 'tar -C /app/uploads -cf - .' </dev/null > "$B/uploads.tar")
+ls -l "$B"; tail -1 "$B/db.sql"      # 마지막 줄은 -- Dump completed
+```
+
+### 10-3. 백업이 복원되는지 확인
+DB는 임시 DB `restore_check`에 복원해 테이블마다 체크섬을 비교하고, 파일은 풀어서 파일마다 해시를 비교한다.
+<!-- verify -->
+```bash
+sums() { M mysql -uroot -N -e "SELECT table_name FROM information_schema.tables WHERE table_schema='$1' ORDER BY 1" </dev/null |
+  while read -r t; do M mysql -uroot -N -e "CHECKSUM TABLE \`$1\`.\`$t\`" </dev/null | awk -v t="$t" '{print t, $2}'; done; }
+M mysql -uroot -e "CREATE DATABASE restore_check" </dev/null
+M mysql -uroot restore_check < "$B/db.sql"
+sums "$DB" > "$B/live.sums"; sums restore_check > "$B/restored.sums"
+wc -l < "$B/live.sums"; diff "$B/live.sums" "$B/restored.sums" && echo "DB 복원 확인"
+M mysql -uroot -e "DROP DATABASE restore_check" </dev/null
+LIST='find . -type f -exec sha256sum {} + | LC_ALL=C sort -k2'
+F "cd /app/uploads && $LIST" </dev/null > "$B/live.files"
+tar -xf "$B/uploads.tar" -C "$B/check" && (cd "$B/check" && eval "$LIST") > "$B/restored.files"
+wc -l < "$B/live.files"; diff "$B/live.files" "$B/restored.files" && echo "파일 복원 확인"
+rm -rf "$B/check"
+```
+`DB 복원 확인`(테이블 11개)과 `파일 복원 확인`이 모두 나와야 한다. 하나라도 없으면 `docker compose up -d app`을 **하지 말고**(새 이미지는 옛 스키마에서 시작하지 않는다) `APP_TAG=previous docker compose up -d app`으로 되돌리고 멈춘다.
+
+### 10-4. 초기화와 스키마 변경 — **승인받은 뒤**
+<!-- reset -->
+```bash
+{ echo "SET FOREIGN_KEY_CHECKS=0;"
+  M mysql -uroot -N -e "SELECT CONCAT('TRUNCATE TABLE \`', table_name, '\`;') FROM information_schema.tables WHERE table_schema='$DB'" </dev/null
+} | M mysql -uroot "$DB"
+F 'find /app/uploads -mindepth 1 -delete' </dev/null
+M mysql -uroot "$DB" < deploy/sql/2026-12-27-google-login.sql
+M mysql -uroot -N "$DB" -e "SELECT COUNT(*) FROM users; SELECT COUNT(*) FROM screenshot; SHOW COLUMNS FROM users" </dev/null
+F 'find /app/uploads -type f | wc -l' </dev/null
+```
+계정 0, 사진 0, 파일 0이고 `users`에 `google_sub`가 있고 `password_hash`가 없어야 한다.
+
+### 10-5. 새 앱 시작과 확인
+```bash
+docker compose up -d app
+docker compose logs --since 2m app | grep -E "Started|ERROR"
+curl -s https://perky.chakchakstudio.com/login | grep -c "Google로 계속하기"      # 1
+```
+확인이 끝나면 Mac에서 `./scripts/deploy.sh`를 한 번 실행해도 된다(같은 커밋이면 사이트만 확인한다).
+
+### 10-6. 되돌리기 (배포 뒤에 가입한 데이터는 사라진다. 확인받고 한다)
+10-1의 함수를 다시 정의하고 `B`를 백업 폴더로 지정한다.
+<!-- rollback -->
+```bash
+docker compose stop app
+M mysql -uroot "$DB" < "$B/db.sql"
+F 'find /app/uploads -mindepth 1 -delete' </dev/null
+F 'tar -C /app/uploads -xf -' < "$B/uploads.tar"
+```
+```bash
+APP_TAG=previous docker compose up -d app
+```
+
+### 10-7. 배포 7일 뒤
+백업(`~/backup`)에는 옛 사용자 정보가 있다. 문제가 없으면 사용자의 확인을 받고 지운다.

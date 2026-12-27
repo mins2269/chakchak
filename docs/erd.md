@@ -24,7 +24,7 @@ persistent_logins : FK 없음 (username = users.email)
 |---|---|---|
 | id | PK | |
 | email | VARCHAR(254) | UNIQUE |
-| password_hash | VARCHAR(100) | BCrypt |
+| google_sub | VARCHAR(255) ascii_bin | 구글 계정 고유 번호(sub). 필수, 유니크 |
 | storage_agreed_at | 시각 | |
 | ai_agreed_at | 시각? | NULL = 미동의 |
 | notify_days | INT | 기본 3, 1~30 |
@@ -104,6 +104,7 @@ persistent_logins : FK 없음 (username = users.email)
 | 유니크 | 목적 |
 |---|---|
 | users(email) | 중복 가입 방지 |
+| users(google_sub) | 구글 계정 하나에 계정 하나 |
 | category(user_id, name) | 사용자별 이름 중복 금지 |
 | screenshot(file_path) | 파일 중복 참조 방지 |
 | screenshot(user_id, file_hash) | 중복 업로드 방지 |

@@ -7,8 +7,8 @@
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page policy" th:classappend="${signedIn} ? 'has-tabbar'">
     <header class="bar">
-        <a class="chevron" th:href="${signedIn} ? @{/settings} : (${fromLanding} ? @{/} : @{/signup})"
-           th:attr="aria-label=${signedIn} ? '설정으로' : (${fromLanding} ? '처음으로' : '회원가입으로')">‹</a>
+        <a class="chevron" th:href="${signedIn} ? @{/settings} : (${fromLanding} ? @{/} : (${fromJoin} ? @{/join} : @{/login}))"
+           th:attr="aria-label=${signedIn} ? '설정으로' : (${fromLanding} ? '처음으로' : (${fromJoin} ? '가입 동의로' : '로그인으로'))">‹</a>
         <h1>이용약관</h1>
     </header>
     <p class="policy-notice">시연용 초안이에요. 법률 검토를 받지 않았어요. (2026년 12월 27일 기준)</p>
@@ -18,8 +18,8 @@
     </div>
     <h2 class="group-title">계정</h2>
     <div class="policy-card">
-        <p>이메일과 비밀번호로 가입해요. 비밀번호는 스스로 관리해 주세요.</p>
-        <p>다른 사람의 이메일이나 계정을 쓰지 말아 주세요.</p>
+        <p>Google 계정으로 가입하고 로그인해요. Google 계정은 스스로 관리해 주세요.</p>
+        <p>다른 사람의 계정을 쓰지 말아 주세요.</p>
         <p>언제든 탈퇴할 수 있어요. 계정과 저장한 파일·데이터를 지우며 되돌릴 수 없어요.</p>
     </div>
     <h2 class="group-title">올리는 내용</h2>

@@ -65,7 +65,8 @@ class AnalysisConcurrencyTests extends IntegrationTest {
     @BeforeEach
     void setUp() {
         cleanUp();
-        userService.signUp("conc-" + System.nanoTime() + "@example.com", "password1");
+        String email = "conc-" + System.nanoTime() + "@example.com";
+        userService.signUp("sub-" + email, email);
         User user = userRepository.findAll().stream()
                 .filter(found -> found.getEmail().startsWith("conc-")).findFirst().orElseThrow();
         user.agreeToAi(BASE);

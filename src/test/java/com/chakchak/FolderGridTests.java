@@ -38,7 +38,7 @@ class FolderGridTests extends IntegrationTest {
 
     @BeforeEach
     void setUp() {
-        userService.signUp("me@example.com", "password1");
+        userService.signUp("sub-" + "me@example.com", "me@example.com");
         me = (LoginUser) userDetailsService.loadUserByUsername("me@example.com");
     }
 

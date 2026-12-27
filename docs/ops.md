@@ -39,7 +39,7 @@ docker compose exec mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u"$MYSQL_USE
 
 | 테이블 | 개인정보이거나 비밀인 컬럼 |
 |---|---|
-| `users` | `email`, `password_hash` |
+| `users` | `email`, `google_sub` |
 | `category` | `name` |
 | `screenshot` | `file_path`, `file_hash`, `title`, `extracted_text`, `memo` |
 | `draft` | `title`, `memo`, `tags` |
@@ -166,7 +166,7 @@ FROM push_subscription;
 ```
 
 ### 2-7. 가입 제한과 현재 인원
-- **가입 인원 상한:** `app.signup.max-users`(기본 5). 계정 수가 이 값 이상이면 새 가입을 막는다. 로그인과 기존 계정에는 영향이 없고, 탈퇴하면 자리가 생긴다. 시험용 계정도 센다.
+- **가입 인원 상한:** `app.signup.max-users`(기본 20). 계정 수가 이 값 이상이면 새 가입을 막는다. 로그인과 기존 계정에는 영향이 없고, 탈퇴하면 자리가 생긴다. 시험용 계정도 센다.
 - 현재 인원:
 ```sql
 SELECT COUNT(*) AS accounts FROM users;
@@ -174,7 +174,7 @@ SELECT COUNT(*) AS accounts FROM users;
 - **같은 IP의 가입 요청 제한:** 1시간에 10번(`SignupLimiter.MAX_REQUESTS`, 코드의 상수). 실패한 요청도 세고, 앱을 다시 시작하면 사라진다.
 
 #### 상한 바꾸기 (이미지를 다시 만들지 않음)
-서버의 `~/chakchak/.env`에 `APP_SIGNUP_MAX_USERS=20`처럼 한 줄을 추가하거나 있는 줄의 숫자를 고치고(같은 이름의 줄은 하나만 둔다), `docker compose up -d app`을 실행한다. `compose.prod.yaml`이 이 값을 앱 컨테이너의 환경 변수로 넘기고, 값이 바뀌었으므로 같은 이미지로 앱 컨테이너만 다시 만든다. `docker compose restart app`은 `.env`를 다시 읽지 않으므로 쓰지 않는다. 줄이 없거나 값이 비어 있으면 5이고, 숫자가 아닌 값을 넣으면 앱이 시작되지 않는다. 적용은 `docker compose exec app printenv APP_SIGNUP_MAX_USERS`로 확인하고 `docker compose logs --since 2m app | grep -E "Started|ERROR"`로 시작을 확인한다. 앱이 다시 시작되는 동안 잠시 접속이 안 되고, 메모리에 있는 1인당 AI 하루 사용량 등이 0으로 돌아가며, 이전 앱 로그는 볼 수 없게 된다. 상한을 현재 인원보다 낮춰도 기존 계정은 그대로다. 이 방식은 가입 상한 기능이 들어간 버전을 한 번 배포한 뒤부터 쓸 수 있다.
+서버의 `~/chakchak/.env`에 `APP_SIGNUP_MAX_USERS=20`처럼 한 줄을 추가하거나 있는 줄의 숫자를 고치고(같은 이름의 줄은 하나만 둔다), `docker compose up -d app`을 실행한다. `compose.prod.yaml`이 이 값을 앱 컨테이너의 환경 변수로 넘기고, 값이 바뀌었으므로 같은 이미지로 앱 컨테이너만 다시 만든다. `docker compose restart app`은 `.env`를 다시 읽지 않으므로 쓰지 않는다. 줄이 없거나 값이 비어 있으면 20이고, 숫자가 아닌 값을 넣으면 앱이 시작되지 않는다. 적용은 `docker compose exec app printenv APP_SIGNUP_MAX_USERS`로 확인하고 `docker compose logs --since 2m app | grep -E "Started|ERROR"`로 시작을 확인한다. 앱이 다시 시작되는 동안 잠시 접속이 안 되고, 메모리에 있는 1인당 AI 하루 사용량 등이 0으로 돌아가며, 이전 앱 로그는 볼 수 없게 된다. 상한을 현재 인원보다 낮춰도 기존 계정은 그대로다. 이 방식은 가입 상한 기능이 들어간 버전을 한 번 배포한 뒤부터 쓸 수 있다.
 
 그 밖의 한도(`application.properties`):
 
@@ -215,7 +215,7 @@ docker compose logs --since 24h caddy | grep '"level":"error"'
 ```
 - 성공한 발송은 로그로 확인하지 않는다. 2-5의 쿼리를 쓴다.
 - 로그는 컨테이너마다 10MB 파일 3개까지만 남고, 컨테이너를 새로 만드는 배포를 하면 이전 로그는 볼 수 없다.
-- 가입·로그인 제한 로그에는 **IP 주소**가 있고, 오류 로그에도 접속 정보가 섞일 수 있다. 로그를 채팅이나 저장소에 그대로 붙이지 않는다.
+- 가입 제한 로그에는 **IP 주소**가 있고, 오류 로그에도 접속 정보가 섞일 수 있다. 로그를 채팅이나 저장소에 그대로 붙이지 않는다.
 
 ## 4. 하면 안 되는 것
 - **사진 파일을 열거나 복사하지 않는다.** `uploads` 볼륨(앱 컨테이너의 `/app/uploads`)의 파일은 보지 않는다.

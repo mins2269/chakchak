@@ -488,3 +488,7 @@ html.viewer-open { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
     .viewer-stage img.smooth { transition: transform 180ms ease-out; }
 }
+
+/* Google 로그인 버튼: 흰 바탕과 G 표시 (Google 브랜드 지침) */
+button.btn-google { display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--off); background: var(--surface); color: var(--text); }
+.google-mark { width: 20px; height: 20px; flex: none; }

@@ -17,7 +17,7 @@ public class LoginUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) {
         return userRepository.findByEmail(User.normalizeEmail(email))
-                .map(user -> new LoginUser(user.getId(), user.getEmail(), user.getPasswordHash()))
+                .map(user -> new LoginUser(user.getId(), user.getEmail()))
                 .orElseThrow(() -> new UsernameNotFoundException("가입하지 않은 이메일"));
     }
 }

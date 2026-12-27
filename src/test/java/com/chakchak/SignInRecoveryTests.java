@@ -5,11 +5,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -25,14 +23,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** 가입 후 로그인 실패, 같은 브라우저에서 계정을 바꾸는 상황 */
 class SignInRecoveryTests extends IntegrationTest {
 
     private static final String A = "a@example.com";
     private static final String B = "b@example.com";
-    private static final String PASSWORD = "password1";
     private static final String COOKIE = "remember-me";
 
     @Autowired MockMvc mockMvc;
@@ -47,14 +43,14 @@ class SignInRecoveryTests extends IntegrationTest {
         doThrow(new DataAccessResourceFailureException("조회 실패"))
                 .when(userDetailsService).loadUserByUsername(B);
 
-        assertGuidedToLogin(mockMvc.perform(signup(B).param(COOKIE, "on")).andReturn());
+        assertGuidedToLogin(signup(B, true));
     }
 
     @Test
     void 가입_후_로그인_상태_저장에_실패하면_로그인_화면으로_안내한다() throws Exception {
         failToSaveLoginOf(B);
 
-        assertGuidedToLogin(mockMvc.perform(signup(B).param(COOKIE, "on")).andReturn());
+        assertGuidedToLogin(signup(B, true));
     }
 
     @Test
@@ -62,7 +58,7 @@ class SignInRecoveryTests extends IntegrationTest {
         Cookie aCookie = signUpWithRememberMe(A);
         failToSaveLoginOf(B);
 
-        MvcResult result = mockMvc.perform(signup(B).cookie(aCookie)).andReturn();
+        MvcResult result = signup(B, false, aCookie);
 
         assertGuidedToLogin(result);
         assertThat(browserCookie(result, aCookie)).isNull();
@@ -77,37 +73,35 @@ class SignInRecoveryTests extends IntegrationTest {
         Cookie otherDevice = loginWithRememberMe(A);
 
         // A의 세션은 만료되고 쿠키만 남은 브라우저
-        MvcResult result = mockMvc.perform(signup(B).cookie(thisDevice))
-                .andExpect(authenticated().withUsername(B))
-                .andReturn();
+        MvcResult result = signup(B, false, thisDevice);
+        mockMvc.perform(get("/archive").session((MockHttpSession) result.getRequest().getSession(false)))
+                .andExpect(authenticated().withUsername(B));
 
         assertSwitchedFromA(result, thisDevice, otherDevice);
     }
 
     @Test
     void B가_자동_로그인_없이_로그인하면_세션이_만료돼도_A로_돌아가지_않는다() throws Exception {
-        userService.signUp(B, PASSWORD);
-        userService.signUp(A, PASSWORD);
-        MvcResult aLogin = mockMvc.perform(login(A).param(COOKIE, "on")).andReturn();
+        userService.signUp("sub-" + B, B);
+        userService.signUp("sub-" + A, A);
+        MvcResult aLogin = googleSignIn(A, true, new MockHttpSession());
         Cookie thisDevice = aLogin.getResponse().getCookie(COOKIE);
         Cookie otherDevice = loginWithRememberMe(A);
 
         // A의 세션이 살아 있는 상태에서 로그아웃 없이 B로 로그인
-        MvcResult result = mockMvc.perform(login(B)
-                        .session((MockHttpSession) aLogin.getRequest().getSession())
-                        .cookie(thisDevice))
-                .andExpect(authenticated().withUsername(B))
-                .andReturn();
+        MvcResult result = googleSignIn(B, false, (MockHttpSession) aLogin.getRequest().getSession(), thisDevice);
+        mockMvc.perform(get("/archive").session((MockHttpSession) result.getRequest().getSession(false)))
+                .andExpect(authenticated().withUsername(B));
 
         assertSwitchedFromA(result, thisDevice, otherDevice);
     }
 
     @Test
     void B가_자동_로그인을_켜면_쿠키가_B의_것으로_바뀐다() throws Exception {
-        userService.signUp(B, PASSWORD);
+        userService.signUp("sub-" + B, B);
         Cookie aCookie = signUpWithRememberMe(A);
 
-        MvcResult result = mockMvc.perform(login(B).param(COOKIE, "on").cookie(aCookie)).andReturn();
+        MvcResult result = googleSignIn(B, true, new MockHttpSession(), aCookie);
 
         mockMvc.perform(get("/archive").cookie(browserCookie(result, aCookie)))
                 .andExpect(authenticated().withUsername(B));
@@ -128,8 +122,9 @@ class SignInRecoveryTests extends IntegrationTest {
 
         // 원인이 사라지면 가입한 계정으로 로그인할 수 있다.
         reset(userDetailsService, securityContextRepository);
-        mockMvc.perform(login(B))
-                .andExpect(redirectedUrl("/"))
+        MvcResult again = googleSignIn(B, false, new MockHttpSession());
+        assertThat(again.getResponse().getRedirectedUrl()).isEqualTo("/");
+        mockMvc.perform(get("/archive").session((MockHttpSession) again.getRequest().getSession(false)))
                 .andExpect(authenticated().withUsername(B));
     }
 
@@ -167,24 +162,15 @@ class SignInRecoveryTests extends IntegrationTest {
     }
 
     private Cookie signUpWithRememberMe(String email) throws Exception {
-        return mockMvc.perform(signup(email).param(COOKIE, "on"))
-                .andReturn().getResponse().getCookie(COOKIE);
+        return signup(email, true).getResponse().getCookie(COOKIE);
     }
 
     private Cookie loginWithRememberMe(String email) throws Exception {
-        return mockMvc.perform(login(email).param(COOKIE, "on"))
-                .andReturn().getResponse().getCookie(COOKIE);
+        return googleSignIn(email, true, new MockHttpSession()).getResponse().getCookie(COOKIE);
     }
 
-    private MockHttpServletRequestBuilder signup(String email) {
-        return post("/signup").with(csrf())
-                .param("email", email)
-                .param("password", PASSWORD)
-                .param("storageAgreed", "true");
-    }
-
-    private MockHttpServletRequestBuilder login(String email) {
-        return post("/login").with(csrf()).param("email", email).param("password", PASSWORD);
+    private MvcResult signup(String email, boolean remember, Cookie... cookies) throws Exception {
+        return googleSignUp(email, remember, cookies);
     }
 
     private int tokenCount(String email) {

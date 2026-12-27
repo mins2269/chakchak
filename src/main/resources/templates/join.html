@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('가입 - 퍼키', '#ffffff')}"></th:block>
+</head>
+<body class="glow">
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page flow auth">
+    <header class="bar"><a class="chevron" th:href="@{/login}" aria-label="로그인으로">‹</a><h1>가입</h1></header>
+    <div class="auth-perky"><svg th:replace="~{fragments/perky :: perky(110, 'auth')}"></svg></div>
+    <p th:if="${param.blocked}" class="alert" role="alert">가입 시도가 많아 잠시 막았습니다. 1시간 안에 다시 시도해 주세요.</p>
+    <!--/* 가입 인원이 가득 차면 동의 대신 안내만 둔다. */-->
+    <th:block th:if="${full}">
+        <p class="box explain" role="status">지금은 테스트 기간이라 <b>가입 인원이 가득</b> 찼어요.</p>
+        <a class="btn btn-mid" th:href="@{/login}">로그인</a>
+    </th:block>
+    <form class="actions signup" th:unless="${full}" th:action="@{/join}" method="post">
+        <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
+        <p class="explain"><b th:text="${email}"></b> 계정으로 가입해요.</p>
+        <label class="check check-round"><input type="checkbox" class="agree" name="storageAgreed" value="true" required> 이미지 저장에 동의 (필수)</label>
+        <button type="submit">가입하기</button>
+        <p class="sub inline-links"><a th:href="@{/privacy(from='join')}">개인정보처리방침</a> · <a th:href="@{/terms(from='join')}">이용약관</a></p>
+    </form>
+</main>
+<script th:src="@{/js/perky.js}"></script>
+</body>
+</html>

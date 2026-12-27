@@ -70,7 +70,7 @@ class ExpiryNotificationTests extends IntegrationTest {
 
     @BeforeEach
     void setUp() {
-        userService.signUp("me@example.com", "password1");
+        userService.signUp("sub-" + "me@example.com", "me@example.com");
         me = (LoginUser) userDetailsService.loadUserByUsername("me@example.com");
         when(pushSender.isConfigured()).thenReturn(true);
         when(pushSender.send(any(), anyString())).thenReturn(PushOutcome.SENT);
@@ -341,7 +341,7 @@ class ExpiryNotificationTests extends IntegrationTest {
 
     @Test
     void 다른_계정이_쓰게_된_기기에는_만료_알림을_보내지_않고_다시_허용하면_보낸다() {
-        userService.signUp("next@example.com", "password1");
+        userService.signUp("sub-" + "next@example.com", "next@example.com");
         Long next = ((LoginUser) userDetailsService.loadUserByUsername("next@example.com")).getId();
         subscribe(PHONE);
         Screenshot screenshot = registered("쿠폰", TODAY.plusDays(1));

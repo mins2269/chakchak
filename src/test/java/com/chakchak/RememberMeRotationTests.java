@@ -5,11 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.doThrow;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,6 +35,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.rememberme.CookieTheftException;
@@ -60,13 +59,9 @@ class RememberMeRotationTests extends IntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        original = mockMvc.perform(post("/signup")
-                        .param("email", EMAIL).param("password", "password1")
-                        .param("storageAgreed", "true").param(COOKIE, "on").with(csrf()))
-                .andReturn().getResponse().getCookie(COOKIE);
+        original = googleSignUp(EMAIL, true).getResponse().getCookie(COOKIE);
         // 다른 기기
-        mockMvc.perform(post("/login").param("email", EMAIL).param("password", "password1")
-                .param(COOKIE, "on").with(csrf()));
+        googleSignIn(EMAIL, true, new MockHttpSession());
         services = new DeviceRememberMeServices("test", userDetailsService, tokenRepository, clock);
         services.setTokenValiditySeconds((int) Duration.ofDays(30).toSeconds());
     }

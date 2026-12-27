@@ -113,7 +113,7 @@ class ThumbnailTests extends IntegrationTest {
         me = other;
         Screenshot theirs = upload(png(904));
 
-        accountDeletionService.delete(first.getId(), "password1");
+        accountDeletionService.delete(first.getId());
 
         assertThat(thumbnail(mine)).doesNotExist();
         assertThat(uploadDir.resolve(mine.getFilePath())).doesNotExist();
@@ -141,7 +141,7 @@ class ThumbnailTests extends IntegrationTest {
     }
 
     private LoginUser signUp(String email) {
-        userService.signUp(email, "password1");
+        userService.signUp("sub-" + email, email);
         return (LoginUser) userDetailsService.loadUserByUsername(email);
     }
 }

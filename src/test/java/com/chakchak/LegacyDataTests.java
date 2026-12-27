@@ -53,7 +53,7 @@ class LegacyDataTests extends IntegrationTest {
 
     @BeforeEach
     void setUp() {
-        userService.signUp("legacy@example.com", "password1");
+        userService.signUp("sub-" + "legacy@example.com", "legacy@example.com");
         me = (LoginUser) userDetailsService.loadUserByUsername("legacy@example.com");
         User owner = userRepository.findById(me.getId()).orElseThrow();
         coupon = categoryRepository.findAllByUserIdOrderById(me.getId()).getFirst();

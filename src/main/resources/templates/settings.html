@@ -57,10 +57,9 @@
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 id="withdraw-heading" class="sheet-heading">정말 탈퇴하시겠어요?</h2>
         <p class="sheet-text explain">계정, 올린 이미지, 폴더, 알림 기록을 <b>모두</b> 지워요. <b>되돌릴 수 없어요.</b></p>
-        <form class="actions" th:action="@{/settings/withdraw}" method="post">
-            <label class="auth-field"><input type="password" name="password" autocomplete="current-password" required
-                   aria-label="비밀번호 확인" placeholder="비밀번호 입력"></label>
-            <button type="submit" class="btn-danger btn-no-icon">탈퇴하기</button>
+        <form class="actions" th:action="@{/settings/withdraw/google}" method="post">
+            <p class="sheet-text explain">먼저 <b>Google 계정</b>을 다시 확인해요. 확인 뒤 한 번 더 눌러야 지워져요.</p>
+            <button type="submit" class="btn-danger btn-no-icon">Google로 확인하기</button>
             <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
         </form>
     </div>

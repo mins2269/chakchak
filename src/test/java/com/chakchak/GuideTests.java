@@ -37,7 +37,7 @@ class GuideTests extends IntegrationTest {
 
     @BeforeEach
     void signUp() {
-        userService.signUp(EMAIL, "password1");
+        userService.signUp("sub-" + EMAIL, EMAIL);
         me = userDetailsService.loadUserByUsername(EMAIL);
     }
 
@@ -138,7 +138,7 @@ class GuideTests extends IntegrationTest {
     @Test
     void 다른_계정의_안내_기록은_쓰지_않는다() throws Exception {
         open("/");
-        userService.signUp("second@example.com", "password1");
+        userService.signUp("sub-" + "second@example.com", "second@example.com");
         me = userDetailsService.loadUserByUsername("second@example.com");
 
         assertThat(open("/")).contains(GUIDE);

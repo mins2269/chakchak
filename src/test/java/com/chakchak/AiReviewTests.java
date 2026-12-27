@@ -492,14 +492,14 @@ class AiReviewTests extends IntegrationTest {
                 .andExpect(content().string(containsString("퍼키, 정리 끝!")));
         mockMvc.perform(get("/ai/done").flashAttr("summary", new ApplySummary(2, 1, 0)).with(user(me)))
                 .andExpect(content().string(containsString("2장 정리했어요")))
-                .andExpect(content().string(containsString("1장은 미정리에 남아 있어요.")));
+                .andExpect(content().string(containsString("<b>1장</b>은 미정리에 남아 있어요.")));
         mockMvc.perform(get("/ai/done").with(user(me))).andExpect(redirectedUrl("/"));
     }
 
     @Test
     void 삭제를_적용하면_원본이_남는다고_안내한다() throws Exception {
         mockMvc.perform(get("/ai/done").flashAttr("summary", new ApplySummary(0, 0, 1)).with(user(me)))
-                .andExpect(content().string(containsString("원본은 남아 있어요")));
+                .andExpect(content().string(containsString("<b>원본은 남아</b> 있어요")));
     }
 
     @Test

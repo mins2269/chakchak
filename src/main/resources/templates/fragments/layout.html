@@ -49,9 +49,9 @@
        tab은 GuideTab. 이 안내가 있는 화면은 본문(main)에 inert를 둔다. */-->
 <div th:fragment="tabGuide(tab)" th:if="${tab != null}" class="guide">
     <div class="guide-dim" aria-hidden="true"></div>
-    <div th:class="|guide-bubble guide-at-${tab.tabNumber}|" role="dialog" aria-labelledby="guide-title" aria-describedby="guide-text">
+    <div th:class="|guide-bubble guide-at-${tab.drawer ? 'drawer' : tab.tabNumber}|" role="dialog" aria-labelledby="guide-title" aria-describedby="guide-text">
         <h2 id="guide-title" class="guide-title" th:text="${tab.title}"></h2>
-        <p id="guide-text" class="guide-text" th:text="${tab.text}"></p>
+        <p id="guide-text" class="guide-text explain"><th:block th:replace="~{fragments/layout :: em(${tab.text}, ${tab.key}, ${tab.next})}"></th:block></p>
         <div class="guide-foot">
             <form th:unless="${tab.last}" th:action="@{/guide/skip}" method="post">
                 <input type="hidden" name="tab" th:value="${tab.name()}">
@@ -106,13 +106,16 @@
     <span class="expiry-value" th:text="${field.label()}"></span>
 </button>
 
+<!--/* 서버가 만든 안내 문장에서 핵심 단어를 굵게 한다. key 뒤에 next가 있으면 그것도 굵게 한다. 공백이 끼지 않게 붙여 쓴다. */-->
+<th:block th:fragment="em(text, key, next)"><th:block th:if="${key == null or !#strings.contains(text, key)}" th:text="${text}"></th:block><th:block th:unless="${key == null or !#strings.contains(text, key)}"><th:block th:text="${#strings.substringBefore(text, key)}"></th:block><b th:text="${key}"></b><th:block th:replace="~{fragments/layout :: em(${#strings.substringAfter(text, key)}, ${next}, null)}"></th:block></th:block></th:block>
+
 <!--/* AI 분석 동의 안내. 첫 분석의 동의 화면과 설정이 함께 쓴다. */-->
 <th:block th:fragment="aiNotice">
-    <p>퍼키에게 맡기기는 스크린샷에서 읽은 글자로 폴더와 만료일을 제안해요.</p>
-    <p><b>보내는 것:</b> 추출한 글자와 내 폴더 이름 목록. 이미지 원본은 보내지 않아요.</p>
-    <p>전화번호, 카드·계좌번호, 신분증 번호, 쿠폰·바코드 번호, 이메일은 가려서 보내요. 그래도 가리지 못한 정보가 있을 수 있어요. 개인정보가 담긴 사진은 직접 정리해 주세요.</p>
-    <p><b>보내는 곳:</b> Google Gemini API. 지금은 무료 등급이라 보낸 내용이 Google 제품 개선에 쓰일 수 있어요.</p>
-    <p>'이대로 정리하기'를 누르기 전에는 반영되지 않아요.</p>
+    <p class="explain">퍼키에게 맡기기는 스크린샷에서 읽은 글자로 <b>폴더</b>와 <b>만료일</b>을 제안해요.</p>
+    <p class="explain">보내는 것: 추출한 글자와 내 폴더 이름 목록. <b>이미지 원본은 보내지 않아요.</b></p>
+    <p class="explain">전화번호, 카드·계좌번호, 신분증 번호, 쿠폰·바코드 번호, 이메일은 <b>가려서</b> 보내요. 그래도 가리지 못한 정보가 있을 수 있어요. 개인정보가 담긴 사진은 <b>직접 정리</b>해 주세요.</p>
+    <p class="explain">보내는 곳: <b>Google Gemini API</b>. 지금은 무료 등급이라 보낸 내용이 <b>Google 제품 개선</b>에 쓰일 수 있어요.</p>
+    <p class="explain"><b>'이대로 정리하기'</b>를 누르기 전에는 반영되지 않아요.</p>
 </th:block>
 </body>
 </html>

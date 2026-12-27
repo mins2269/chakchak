@@ -47,6 +47,10 @@
     .upload-button { animation: upload-call 1.3s ease-in-out infinite; }
     @keyframes upload-call { 0%, 100% { scale: 1; translate: 0 0; } 50% { scale: 1.06; translate: 0 -3px; } }
 
+    /* '퍼키에게 맡기기'와 '직접 정리하기'는 올리기 버튼처럼, 번갈아 움직인다. */
+    .ask .ask-button, #ask-ai, #ask-manual { animation: upload-call 1.3s ease-in-out infinite; }
+    .ask .ask-button + .ask-button, #ask-manual { animation-delay: .65s; }
+
     /* AI 분석 중: 퍼키가 통통 뛰고 사진이 날아 들어간다. */
     .jp { animation: jp .95s ease-in-out infinite; transform-origin: 50% 100%; }
     @keyframes jp { 0%, 100% { translate: 0 0; scale: 1.07 .93; } 20% { scale: .96 1.05; } 50% { translate: 0 -34px; scale: 1 1; rotate: -7deg; } 80% { scale: .97 1.04; rotate: 4deg; } }

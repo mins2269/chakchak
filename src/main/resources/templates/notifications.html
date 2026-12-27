@@ -22,9 +22,11 @@
         <p th:if="${near == null}">곧 만료되는 항목이 없어요.</p>
     </div>
 
-    <section id="upcoming" class="inbox-group" th:if="${inbox.upcoming.total > 0}">
+    <section id="upcoming" class="inbox-group">
         <h2>다가오는 알림</h2>
-        <p class="hint">만료일이 가까운 <b>4개</b>를 먼저 보여 드려요. 사용하셨다면 <b>‘사용 완료’</b>를 눌러 주세요.</p>
+        <p class="explain" th:if="${inbox.upcoming.total == 0}">아직 없어요. <b>만료일</b>을 등록하면 여기에 모여요.</p>
+        <p class="explain" th:if="${inbox.upcoming.foldable()}">만료일이 가까운 <b>4개</b>를 먼저 보여 드려요. 사용하셨다면 <b>‘사용 완료’</b>를 눌러 주세요.</p>
+        <p class="explain" th:if="${inbox.upcoming.total > 0 and !inbox.upcoming.foldable()}">사용하셨다면 <b>‘사용 완료’</b>를 눌러 주세요.</p>
         <div class="inbox-item glass" th:each="item : ${inbox.upcoming.items}">
             <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
                 <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
@@ -37,9 +39,11 @@
         <th:block th:replace="~{:: more(${inbox.upcoming}, 'upcoming')}"></th:block>
     </section>
 
-    <section id="confirm" class="inbox-group" th:if="${inbox.toConfirm.total > 0}">
+    <section id="confirm" class="inbox-group">
         <h2>확인 필요</h2>
-        <p class="hint">만료일이 없는 것 중 최근에 저장한 <b>4개</b>를 먼저 보여 드려요. <b>‘날짜 입력’</b>을 해야 알림을 받아요.</p>
+        <p class="explain" th:if="${inbox.toConfirm.total == 0}"><b>날짜</b>를 확인할 사진이 없어요.</p>
+        <p class="explain" th:if="${inbox.toConfirm.foldable()}">만료일이 없는 것 중 최근에 저장한 <b>4개</b>를 먼저 보여 드려요. <b>‘날짜 입력’</b>을 해야 알림을 받아요.</p>
+        <p class="explain" th:if="${inbox.toConfirm.total > 0 and !inbox.toConfirm.foldable()}"><b>‘날짜 입력’</b>을 해야 알림을 받아요.</p>
         <div class="inbox-item glass" th:each="item : ${inbox.toConfirm.items}">
             <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
                 <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
@@ -54,7 +58,8 @@
 
     <section id="expired" class="inbox-group" th:if="${inbox.expired.total > 0}">
         <h2>만료된 항목</h2>
-        <p class="hint">최근에 만료된 <b>4개</b>를 먼저 보여 드려요.</p>
+        <p class="explain" th:if="${inbox.expired.foldable()}">최근에 만료된 <b>4개</b>를 먼저 보여 드려요.</p>
+        <p class="explain" th:unless="${inbox.expired.foldable()}"><b>만료일</b>이 지난 항목이에요.</p>
         <div class="inbox-item glass" th:each="item : ${inbox.expired.items}">
             <a class="row-main" th:href="@{/archive/screenshots/{id}(id=${item.id},from='notifications')}">
                 <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
@@ -74,7 +79,7 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="used-heading" tabindex="-1">
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 id="used-heading" class="sheet-heading">사용하셨나요?</h2>
-        <p class="sheet-text">사용하셨다면 아래 버튼을 눌러 주세요. 알림이 멈추고 되돌릴 수 없어요.</p>
+        <p class="sheet-text explain">사용하셨다면 아래 버튼을 눌러 주세요. <b>알림이 멈추고</b> <b>되돌릴 수 없어요.</b></p>
         <form class="actions" th:action="@{/notifications}" method="post">
             <button type="submit">사용 완료</button>
             <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
@@ -86,7 +91,7 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-heading" tabindex="-1">
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 id="delete-heading" class="sheet-heading">삭제하시겠어요?</h2>
-        <p class="sheet-text">퍼키에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+        <p class="sheet-text explain">퍼키에 저장한 이미지와 정보를 지워요. 사진의 <b>원본은 남아</b> 있어요.</p>
         <form class="actions" th:action="@{/notifications}" method="post">
             <input type="hidden" name="from" value="notifications">
             <button type="submit" class="btn-danger btn-no-icon">삭제</button>

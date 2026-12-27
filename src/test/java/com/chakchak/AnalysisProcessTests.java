@@ -542,7 +542,7 @@ class AnalysisProcessTests extends IntegrationTest {
                 .andExpect(jsonPath("$.items.length()").value(2));
         mockMvc.perform(get("/ai/status").param("item", analyzing.getId().toString()).with(user(me)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("1장을 읽고 있어요")));
+                .andExpect(content().string(containsString("<b>1장</b>을 읽고 있어요")));
         mockMvc.perform(get("/ai/status.json")).andExpect(status().is3xxRedirection());
     }
 

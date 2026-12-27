@@ -20,7 +20,7 @@
         document.getElementById('select-count').textContent = String(count);
         document.getElementById('delete-heading').textContent = `${count}장을 삭제하시겠어요?`;
         const warning = document.getElementById('delete-warning');
-        warning.textContent = deleting(expiries);
+        emphasize(warning, deleting(expiries), `${expiries}장`, '만료 알림');
         warning.hidden = expiries === 0;
         form.elements.deleteAck.value = String(expiries);
         if (form.elements.removeAck) {
@@ -59,8 +59,9 @@
             }
             event.preventDefault();
             form.elements.moveAck.value = String(count);
-            moveWarning.querySelector('p').textContent =
-                `만료일이 있는 사진이 ${count}장 있어요. 알림이 꺼진 폴더로 옮기면 알림을 받지 못해요. 만료일은 그대로 남아요.`;
+            emphasize(moveWarning.querySelector('p'),
+                `만료일이 있는 사진이 ${count}장 있어요. 알림이 꺼진 폴더로 옮기면 알림을 받지 못해요. 만료일은 그대로 남아요.`,
+                `${count}장`, '알림을 받지 못해요');
             const confirm = document.getElementById('move-confirm');
             confirm.value = button.value;
             confirm.textContent = `'${button.textContent.trim()}'(으)로 옮기기`;

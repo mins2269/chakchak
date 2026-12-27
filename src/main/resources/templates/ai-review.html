@@ -12,13 +12,12 @@
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
     <th:block th:if="${#lists.isEmpty(review.items)}">
-        <p class="empty">확인할 제안이 없어요.</p>
+        <p class="empty explain">확인할 <b>제안</b>이 없어요.</p>
         <a class="btn flow-bottom" th:href="@{/}">홈으로</a>
     </th:block>
     <th:block th:unless="${#lists.isEmpty(review.items)}">
         <h1 class="ai-heading">퍼키가 이렇게 정리할게요.<br>고칠 것이 있으면 눌러 주세요.</h1>
-        <p class="note" th:if="${review.pendingCount > #lists.size(review.items)}"
-           th:text="|${review.pendingCount}장 중 ${#lists.size(review.items)}장을 먼저 보여 드려요.|"></p>
+        <p class="note explain" th:if="${review.pendingCount > #lists.size(review.items)}"><th:block th:text="|${review.pendingCount}장 중 |"></th:block><b th:text="|${#lists.size(review.items)}장|"></b>을 먼저 보여 드려요.</p>
         <ul class="done-list">
             <li th:each="item : ${review.items}">
                 <a class="glass" th:href="@{/ai/review/{id}(id=${item.id})}">

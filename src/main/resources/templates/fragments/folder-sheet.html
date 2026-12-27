@@ -25,7 +25,7 @@
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="folder-delete-heading" tabindex="-1">
             <div class="sheet-handle" aria-hidden="true"></div>
             <h2 id="folder-delete-heading" class="sheet-heading">폴더를 삭제하시겠어요?</h2>
-            <p class="sheet-text">안에 있는 <span id="folder-delete-count">0</span>장은 미정리로 돌아가요. 스크린샷은 지워지지 않아요.</p>
+            <p class="sheet-text explain">안에 있는 <b><span id="folder-delete-count">0</span>장</b>은 미정리로 돌아가요. 스크린샷은 <b>지워지지 않아요.</b></p>
             <form id="folder-delete-form" class="actions" th:action="@{/categories}" method="post">
                 <button type="submit" class="btn-danger btn-no-icon">삭제</button>
                 <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>

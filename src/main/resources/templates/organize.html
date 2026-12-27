@@ -13,7 +13,7 @@
     </header>
 
     <th:block th:if="${#lists.isEmpty(items)}">
-        <p class="empty">정리할 사진이 없어요.</p>
+        <p class="empty explain">정리할 <b>사진</b>이 없어요.</p>
         <a class="btn flow-bottom" th:href="@{/}">홈으로</a>
     </th:block>
 
@@ -46,9 +46,9 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-heading" tabindex="-1">
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 id="delete-heading" class="sheet-heading">1장을 삭제하시겠어요?</h2>
-        <p class="sheet-text">퍼키에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+        <p class="sheet-text explain">퍼키에 저장한 이미지와 정보를 지워요. 사진의 <b>원본은 남아</b> 있어요.</p>
         <div class="actions">
-            <p class="box box-danger" id="delete-warning" hidden>만료일이 있는 사진이 1장 있어요. 삭제하면 만료 알림도 함께 사라져요.</p>
+            <p class="box box-danger explain" id="delete-warning" hidden>만료일이 있는 사진이 <b>1장</b> 있어요. 삭제하면 <b>만료 알림</b>도 함께 사라져요.</p>
             <button type="button" class="btn-danger btn-no-icon" id="delete-yes">삭제</button>
             <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
         </div>

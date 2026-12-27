@@ -39,8 +39,8 @@
         form.submit();
     }
 
-    function say(text) {
-        note.textContent = text;
+    function say(text, ...keys) {
+        emphasize(note, text, ...keys);
         note.hidden = false;
     }
 
@@ -60,16 +60,17 @@
                 ai.hidden = true;
                 say(plan.remainingToday === 0
                     ? '오늘 AI 분석 한도를 다 썼어요. 직접 정리하거나 내일 다시 이용해 주세요.'
-                    : 'AI로 분석할 수 있는 사진이 없어요. 직접 정리해 주세요.');
+                    : 'AI로 분석할 수 있는 사진이 없어요. 직접 정리해 주세요.',
+                    plan.remainingToday === 0 ? '한도' : '사진', '직접 정리');
             } else if (plan.items.length < plan.requested) {
                 confirmed = plan.items;
                 ai.textContent = `${plan.items.length}장 맡기기`;
-                say(`${plan.requested}장 중 ${plan.items.length}장만 분석할 수 있어요.`);
+                say(`${plan.requested}장 중 ${plan.items.length}장만 분석할 수 있어요.`, `${plan.items.length}장만`);
             } else {
                 submit(plan.items);
             }
         } catch (error) {
-            say('지금은 확인할 수 없어요. 새로고침한 뒤 다시 해 주세요.');
+            say('지금은 확인할 수 없어요. 새로고침한 뒤 다시 해 주세요.', '새로고침');
         } finally {
             ai.disabled = false;
         }

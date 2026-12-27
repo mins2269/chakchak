@@ -26,10 +26,10 @@
         notice.textContent = '';
         if (box.checked && chosen().length > max) {
             box.checked = false;
-            notice.textContent = `한 번에 최대 ${max}장까지 선택할 수 있어요.`;
+            emphasize(notice, `한 번에 최대 ${max}장까지 선택할 수 있어요.`, `${max}장`);
         } else if (box.checked && chosen().filter(b => b.dataset.counted === 'true').length > remaining) {
             box.checked = false;
-            notice.textContent = `오늘은 ${remaining}장까지 새로 분석할 수 있어요.`;
+            emphasize(notice, `오늘은 ${remaining}장까지 새로 분석할 수 있어요.`, `${remaining}장`);
         }
         update();
     });

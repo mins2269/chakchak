@@ -21,6 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>카테고리는 사용자의 목록에 있는 이름만 받는다. 아니면 '해당 없음'(null)이다.</li>
  *   <li>날짜 형식이 틀리면 날짜만 버린다.</li>
  *   <li>근거 문장이 보낸 글자에 없으면 근거와 날짜를 버린다. 근거에 월·일 숫자가 없어도 날짜를 버린다.</li>
+ *   <li>개설일·발급일처럼 만료를 뜻하지 않는 날짜는 버린다. ({@link ExpiryEvidence})</li>
  * </ul>
  * 오류 메시지에 응답 내용을 담지 않는다.
  */
@@ -53,7 +54,8 @@ public final class AiResponseParser {
             evidence = null;
         }
         LocalDate expiryDate = date(text(root, "expiryDate"));
-        if (expiryDate != null && (evidence == null || !mentions(evidence, expiryDate))) {
+        if (expiryDate != null && (evidence == null || !mentions(evidence, expiryDate)
+                || !ExpiryEvidence.supports(evidence, expiryDate, lineBefore(sentText, evidence)))) {
             expiryDate = null;
         }
         return new AiSuggestion(category, title, tags, expiryDate, evidence);
@@ -160,6 +162,18 @@ public final class AiResponseParser {
             }
         }
         return numbers.contains(date.getMonthValue()) && numbers.contains(date.getDayOfMonth());
+    }
+
+    /** 보낸 글자에서 근거 문장이 있는 줄의 윗줄. 근거가 여러 줄에 걸치면 null */
+    private static String lineBefore(String text, String evidence) {
+        List<String> lines = text.lines().filter(line -> !line.isBlank()).toList();
+        String wanted = normalize(evidence);
+        for (int i = 1; i < lines.size(); i++) {
+            if (normalize(lines.get(i)).contains(wanted)) {
+                return lines.get(i - 1);
+            }
+        }
+        return null;
     }
 
     private static String normalize(String text) {

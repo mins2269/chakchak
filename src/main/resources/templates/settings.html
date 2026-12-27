@@ -18,7 +18,7 @@
                 <button type="submit" class="list-row" role="switch" aria-checked="true">
                     <span>AI 분석 동의 (선택)</span><span class="switch-mark" aria-hidden="true"></span></button>
             </form>
-            <p class="list-note">끄면 추출한 글자와 적용 전 AI 제안을 삭제해요.</p>
+            <p class="list-note explain">끄면 <b>추출한 글자</b>와 <b>적용 전 AI 제안</b>을 삭제해요.</p>
         </li>
         <li><a class="list-row" th:href="@{/settings/home-screen}"><span>홈 화면 추가 안내</span><span aria-hidden="true">›</span></a></li>
         <li>
@@ -43,7 +43,7 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="logout-heading" tabindex="-1">
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 id="logout-heading" class="sheet-heading">로그아웃하시겠어요?</h2>
-        <p class="sheet-text">모든 기기의 자동 로그인이 해제돼요.</p>
+        <p class="sheet-text explain"><b>모든 기기</b>의 자동 로그인이 해제돼요.</p>
         <form id="logout-form" class="actions" th:action="@{/logout}" method="post">
             <input type="hidden" name="pushEndpoint">
             <button type="submit">로그아웃</button>
@@ -56,7 +56,7 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="withdraw-heading" tabindex="-1">
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 id="withdraw-heading" class="sheet-heading">정말 탈퇴하시겠어요?</h2>
-        <p class="sheet-text">계정, 올린 이미지, 폴더, 알림 기록을 모두 지워요. 되돌릴 수 없어요.</p>
+        <p class="sheet-text explain">계정, 올린 이미지, 폴더, 알림 기록을 <b>모두</b> 지워요. <b>되돌릴 수 없어요.</b></p>
         <form class="actions" th:action="@{/settings/withdraw}" method="post">
             <input class="field" type="password" name="password" autocomplete="current-password" required
                    aria-label="비밀번호 확인" placeholder="비밀번호를 입력해 주세요">

@@ -104,7 +104,7 @@ class ApplyAndArchiveTests extends IntegrationTest {
                 .andExpect(content().string(containsString("class=\"btn-text text-danger detail-delete\"")))
                 .andExpect(content().string(containsString("&lt;i&gt;메모&lt;/i&gt;")));
         mockMvc.perform(get("/archive/screenshots/{id}/delete", screenshot.getId()).with(user(me)))
-                .andExpect(content().string(containsString("사진의 원본은 남아 있어요")));
+                .andExpect(content().string(containsString("사진의 <b>원본은 남아</b> 있어요")));
 
         for (String url : List.of("/archive/categories/" + category.getId(),
                 "/archive/screenshots/" + screenshot.getId(),

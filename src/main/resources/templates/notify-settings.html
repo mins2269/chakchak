@@ -14,7 +14,7 @@
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
 
     <h2 class="group-title">알림 받을 폴더</h2>
-    <p class="box" th:if="${#lists.isEmpty(settings.folders)}">폴더가 없습니다. 보관함의 '편집'에서 추가해 주세요.</p>
+    <p class="box explain" th:if="${#lists.isEmpty(settings.folders)}">폴더가 없습니다. 보관함의 <b>'편집'</b>에서 추가해 주세요.</p>
     <ul class="card-list" th:unless="${#lists.isEmpty(settings.folders)}">
         <li th:each="folder : ${settings.folders}">
             <form th:action="@{/settings/notifications/folders/{id}(id=${folder.id})}" method="post">
@@ -29,20 +29,20 @@
 
     <h2 class="group-title">알림 시점</h2>
     <div class="days-card">
-        <p>만료 <button type="button" class="days-pick" data-sheet-open="days-sheet" aria-haspopup="dialog"><span th:text="|${settings.notifyDays}일|"></span> ⌄</button> 전에<br>알려 드릴게요.</p>
-        <p class="hint" th:text="|예) ${exampleExpiry.monthValue}월 ${exampleExpiry.dayOfMonth}일에 만료되면 ${exampleAlert.monthValue}월 ${exampleAlert.dayOfMonth}일에 알림이 와요.|"></p>
+        <p class="days-line">만료 <button type="button" class="days-pick" data-sheet-open="days-sheet" aria-haspopup="dialog"><span th:text="|${settings.notifyDays}일|"></span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button> 전에 알려 드릴게요.</p>
+        <p class="explain"><b th:text="|${exampleExpiry.monthValue}월 ${exampleExpiry.dayOfMonth}일|"></b> 만료라면 <b th:text="|${exampleAlert.monthValue}월 ${exampleAlert.dayOfMonth}일|"></b>에 알림</p>
     </div>
 
     <p th:unless="${settings.push.configured}" class="alert" role="alert">서버에 알림 설정이 아직 없습니다.</p>
     <div th:if="${settings.push.configured}" id="push" class="actions" th:data-public-key="${settings.push.publicKey}">
-        <p id="push-unsupported" class="box box-blue" role="alert" hidden>이 환경에서는 알림을 지원하지 않아요.
-            아이폰 사용자는 홈 화면에 추가해야 만료 알림 같은 주요 기능을 쓸 수 있어요. (iOS 16.4 이상)
+        <p id="push-unsupported" class="box box-blue explain" role="alert" hidden>이 환경에서는 알림을 지원하지 않아요.
+            아이폰 사용자는 <b>홈 화면에 추가</b>해야 만료 알림 같은 주요 기능을 쓸 수 있어요. (iOS 16.4 이상)
             <a th:href="@{/settings/home-screen}">홈 화면 추가 방법 보기</a></p>
         <button type="button" id="push-enable" class="btn-mid">이 기기에서 알림 허용</button>
         <button type="button" id="push-test" class="btn-secondary btn-mid">테스트 알림 보내기</button>
         <p id="push-status" class="status" role="status"></p>
-        <p id="push-guide" class="box" hidden>아이폰은 홈 화면에 추가한 아이콘으로 접속해야 알림을 받을 수 있어요. 매일 오전 9시에 확인해 보내요.</p>
-        <p class="sub">이 계정에 등록한 기기: <span th:text="${settings.push.deviceCount}">0</span>대 (새로고침하면 갱신돼요)</p>
+        <p id="push-guide" class="box explain" hidden>아이폰은 <b>홈 화면에 추가</b>한 아이콘으로 접속해야 알림을 받을 수 있어요. 매일 <b>오전 9시</b>에 확인해 보내요.</p>
+        <p class="explain">이 계정에 등록한 기기: <b><span th:text="${settings.push.deviceCount}">0</span>대</b> (새로고침하면 갱신돼요)</p>
     </div>
     <noscript><p class="alert">알림 허용에는 JavaScript가 필요해요.</p></noscript>
 </main>

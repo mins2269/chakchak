@@ -9,9 +9,9 @@
     <header class="done-head">
         <span class="perky-float"><svg th:replace="~{fragments/perky :: perky(190, 'ai-done')}"></svg></span>
         <h1 th:text="${left > 0} ? |${summary.organized}장 정리했어요| : '퍼키, 정리 끝!'"></h1>
-        <p th:if="${summary.organized > 0}" th:text="|${summary.organized}장을 폴더에 넣었어요.|"></p>
-        <p th:if="${left > 0}" th:text="|${left}장은 미정리에 남아 있어요.|"></p>
-        <p th:if="${summary.deleted > 0}" th:text="|${summary.deleted}장을 삭제했어요. 사진의 원본은 남아 있어요.|"></p>
+        <p class="explain" th:if="${summary.organized > 0}"><b th:text="|${summary.organized}장|"></b>을 폴더에 넣었어요.</p>
+        <p class="explain" th:if="${left > 0}"><b th:text="|${left}장|"></b>은 미정리에 남아 있어요.</p>
+        <p class="explain" th:if="${summary.deleted > 0}"><b th:text="|${summary.deleted}장|"></b>을 삭제했어요. 사진의 <b>원본은 남아</b> 있어요.</p>
     </header>
     <div class="flow-bottom">
         <a class="btn" th:href="@{/archive}">보관함 보기</a>

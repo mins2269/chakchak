@@ -13,7 +13,7 @@
     </header>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
-    <p class="empty-note" th:if="${#lists.isEmpty(photos)}">스크린샷이 없습니다.</p>
+    <p class="empty-note explain" th:if="${#lists.isEmpty(photos)}"><b>스크린샷</b>이 없습니다.</p>
     <!--/* 분석 중인 사진은 장수에서 뺀다. */-->
     <th:block th:with="sortable=${photos.?[!analyzing()]}">
         <button type="button" id="organize-all" th:if="${!#lists.isEmpty(sortable)}"
@@ -50,9 +50,9 @@
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-heading" tabindex="-1">
             <div class="sheet-handle" aria-hidden="true"></div>
             <h2 id="delete-heading" class="sheet-heading"></h2>
-            <p class="sheet-text">퍼키에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+            <p class="sheet-text explain">퍼키에 저장한 이미지와 정보를 지워요. 사진의 <b>원본은 남아</b> 있어요.</p>
             <div class="actions">
-                <p id="delete-warning" class="box box-danger" hidden></p>
+                <p id="delete-warning" class="box box-danger explain" hidden></p>
                 <button type="submit" class="btn-danger btn-no-icon" form="select-form">삭제</button>
                 <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
             </div>
@@ -64,7 +64,7 @@
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ask-heading" tabindex="-1">
             <div class="sheet-handle" aria-hidden="true"></div>
             <h2 id="ask-heading" class="sheet-heading">어떻게 정리할까요?</h2>
-            <p class="sheet-text" id="ask-note" role="status" hidden></p>
+            <p class="sheet-text explain" id="ask-note" role="status" hidden></p>
             <div class="actions">
                 <button type="button" id="ask-ai">퍼키에게 맡기기</button>
                 <button type="button" id="ask-manual" class="btn-secondary">직접 정리하기</button>
@@ -78,6 +78,7 @@
     <script th:src="@{/js/unsorted.js}"></script>
 </th:block>
 <script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/emphasize.js}"></script>
 <script th:src="@{/js/folder-select.js}"></script>
 <script th:src="@{/js/keep-scroll.js}"></script>
 </body>

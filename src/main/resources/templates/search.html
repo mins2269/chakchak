@@ -35,10 +35,10 @@
         <th:block th:replace="~{fragments/search :: results(${result})}"></th:block>
     </div>
     <!--/* 결과 영역 밖에 두어 입력 전, 결과 있음, 0건에서 모두 아래에 한 번 보인다. */-->
-    <p class="search-ocr">사진 속 글자 검색은 퍼키에게 맡겨 정리한 사진만 돼요</p>
+    <p class="search-ocr explain">사진 속 글자 검색은 <b>퍼키에게 맡겨 정리한 사진</b>만 돼요</p>
     <!--/* 검색어를 지웠을 때 서버에 묻지 않고 되돌린다. */-->
-    <template id="search-guide"><p class="search-note">폴더, 제목, 메모로 찾아요.</p></template>
-    <noscript><p class="sub">키보드의 검색 키를 눌러 검색해 주세요.</p></noscript>
+    <template id="search-guide"><p class="search-note explain"><b>폴더, 제목, 메모</b>로 찾아요.</p></template>
+    <noscript><p class="explain">키보드의 <b>검색 키</b>를 눌러 검색해 주세요.</p></noscript>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>
 <div th:if="${message}" class="toast" role="status" data-timeout="4000" th:text="${message}"></div>

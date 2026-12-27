@@ -14,11 +14,11 @@
     <th:block th:if="${aiAgreed}">
         <div class="box box-danger stack">
             <p><b>동의를 철회하면</b></p>
-            <ul class="bullets">
-                <li>추출한 글자와 아직 적용하지 않은 AI 제안을 삭제해요.</li>
-                <li>확인을 기다리거나 분석 중인 사진은 미정리로 돌아가요.</li>
-                <li>이미 적용한 폴더·태그·만료일은 그대로예요. AI가 읽은 근거 문장은 삭제해요.</li>
-                <li>AI 분류, 태그 제안, 만료일 읽기를 쓸 수 없어요. 나중에 다시 동의할 수 있어요.</li>
+            <ul class="bullets explain">
+                <li><b>추출한 글자</b>와 아직 적용하지 않은 <b>AI 제안</b>을 삭제해요.</li>
+                <li>확인을 기다리거나 분석 중인 사진은 <b>미정리</b>로 돌아가요.</li>
+                <li>이미 적용한 폴더·태그·만료일은 <b>그대로</b>예요. AI가 읽은 근거 문장은 삭제해요.</li>
+                <li>AI 분류, 태그 제안, 만료일 읽기를 쓸 수 없어요. 나중에 <b>다시 동의</b>할 수 있어요.</li>
             </ul>
         </div>
         <form class="actions" th:action="@{/settings/ai}" method="post">

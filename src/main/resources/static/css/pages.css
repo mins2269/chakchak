@@ -20,7 +20,7 @@ body:has(> .tabbar) > main.page.home > .stage { flex: 1 0 auto; }
 .stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; margin: 0 calc(-1 * var(--side)); }
 .perky-button { position: relative; z-index: 1; min-height: 0; padding: 0; border: 0; border-radius: 40px; background: none; box-shadow: none; }
 .perky { display: block; max-width: 56vw; height: auto; overflow: visible; }
-.hint { position: relative; z-index: 1; color: #5b6472; font-size: 15px; text-align: center; }
+.hint { position: relative; z-index: 1; margin-top: -4px; text-align: center; }
 .float-card { position: absolute; width: 66px; overflow: hidden; border-radius: 12px; }
 .float-card img { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; }
 .float-0 { left: 6%; top: 8%; rotate: -14deg; }
@@ -78,7 +78,6 @@ body:has(> .guide) > .drawer-handle { z-index: 27; }
 .coach-bubble { position: fixed; z-index: 13; left: 50%; bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) + 26px); translate: -50% 0; width: 300px; max-width: calc(100% - 32px); padding: 16px 8px; border-radius: 24px; background: #fff; text-align: center; pointer-events: none; }
 .coach-bubble strong { display: block; font-size: 18px; font-weight: 900; }
 .coach-bubble span { display: block; margin-top: 4px; color: #5b6472; font-size: 13px; }
-.coach-bubble b { color: var(--blue); }
 .coach-bubble::after { content: ''; position: absolute; left: calc(50% - 8px); bottom: -8px; width: 16px; height: 16px; background: #fff; rotate: 45deg; }
 
 .upload-button:focus-within { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
@@ -267,7 +266,9 @@ body.selecting > main.page { padding-bottom: 160px; }
 /* ---- 개인정보처리방침, 이용약관 ---- */
 .policy { line-height: 1.7; }
 .policy .bullets li + li { margin-top: 4px; }
-.page.policy:last-of-type { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+.page.policy:last-of-type:not(.has-tabbar) { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+/* 로그인한 화면은 문의처가 탭바 위로 올라오게 비운다. */
+body:has(> .tabbar) > main.page.policy:last-of-type { padding-bottom: calc(var(--tabbar-space) + 48px); }
 .inline-links a { display: inline-flex; align-items: center; min-height: var(--touch); }
 
 /* ---- 홈 화면 추가 안내 ---- */
@@ -353,8 +354,6 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .bang { position: absolute; right: -7px; top: -7px; z-index: 1; animation: ex .9s ease-in-out infinite; }
 .inbox-group { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; scroll-margin-top: var(--top-fill); }
 .inbox-group h2 { font-size: 16px; font-weight: 900; }
-.hint { margin-top: -4px; color: #77777d; font-size: 11px; line-height: 1.5; word-break: keep-all; }
-.hint b { color: #111; font-weight: 900; }
 .inbox-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 24px; }
 .inbox-item > .row-main { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
 .inbox .thumb { width: 46px; height: 64px; object-position: center top; }
@@ -372,14 +371,14 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .switch-mark::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); transition: left .2s; }
 [aria-checked="true"] > .switch-mark { background: var(--blue); }
 [aria-checked="true"] > .switch-mark::after { left: 23px; }
-.days-card { padding: 20px 18px; border-radius: 24px; background: #fff; box-shadow: 0 6px 20px rgba(10, 30, 70, .09); text-align: center; font-size: 24px; font-weight: 900; line-height: 1.9; }
-.days-card .hint { margin-top: 4px; font-size: 12px; font-weight: 400; }
-.days-pick { display: inline-flex; min-height: var(--touch); padding: 0 14px; border: 0; border-radius: 14px; background: #e8f1ff; box-shadow: none; color: var(--blue); font-size: 24px; font-weight: 900; vertical-align: middle; }
+.days-card { padding: 20px 18px; border-radius: 24px; background: #fff; box-shadow: 0 6px 20px rgba(10, 30, 70, .09); text-align: center; font-size: 17px; font-weight: 900; line-height: 1.9; }
+.days-line { white-space: nowrap; }
+.days-card .explain { margin-top: 4px; font-weight: 400; }
+.days-pick { display: inline-flex; align-items: center; gap: 4px; min-height: var(--touch); padding: 0 10px; border: 0; border-radius: 14px; background: #e8f1ff; box-shadow: none; color: var(--blue); font-size: 17px; font-weight: 900; vertical-align: middle; }
 .days-options { display: flex; flex-direction: column; margin-bottom: 8px; }
 .days-options button { display: flex; justify-content: space-between; min-height: 50px; padding: 0 2px; border: 0; border-bottom: 1px solid #e8e9ee; border-radius: 0; background: none; box-shadow: none; color: var(--text); font-size: 16px; font-weight: 700; }
 .days-options button[aria-pressed="true"] { color: var(--blue); }
 .days-options button[aria-pressed="true"]::after { content: '✓'; }
-.inbox-group .hint { text-align: left; }
 .inbox-item > button.expiry-row { min-height: var(--button-small); padding: 0 14px; border: 0; border-radius: 999px; }
 /* ---- 설정, 방침·약관 ---- */
 .settings { gap: 16px; }
@@ -397,7 +396,6 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .welcome-perky { margin: auto; }
 .welcome-perky .perky { display: block; margin: 0 auto 14px; max-height: 26dvh; }
 .welcome-perky p { color: #5b6472; font-size: 13px; }
-.welcome-perky b { color: var(--blue); }
 .welcome > .btn:not(.btn-text) { align-self: stretch; }
 .welcome-links { font-size: 12px; color: var(--sub); }
 .welcome-links a { display: inline-block; min-height: var(--touch); line-height: var(--touch); color: inherit; }
@@ -423,3 +421,18 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .done-list span.glass { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 20px; }
 .done-list small.text-danger { color: var(--danger); font-weight: 700; }
 .flow-bottom form > button { width: 100%; }
+
+/* 탭바의 손잡이를 가리키는 안내: 꼬리는 가운데, 손잡이는 탭바보다 앞에서 파랗게 */
+.guide-bubble.guide-at-drawer::after { left: 50%; }
+body:has(.guide-at-drawer) > .drawer-handle { z-index: 28; }
+body:has(.guide-at-drawer) > .drawer-handle span { width: 52px; height: 6px; border-radius: 3px; background: var(--blue); }
+
+/* 검색 결과가 없으면 두 줄만 */
+.search:has(.search-none) .search-ocr { display: none; }
+
+/* 정리 끝: 퍼키와 문구를 남는 높이의 가운데에 */
+.flow.done > .done-head { margin-top: auto; }
+
+/* ---- 안내·설명 문장: 회색 본문에 핵심만 검정 굵게. 화면별 크기보다 앞선다. ---- */
+.explain.explain { color: var(--hint); font-size: var(--note-size); line-height: 1.5; word-break: keep-all; }
+.explain.explain b { color: #111; font-weight: 900; }

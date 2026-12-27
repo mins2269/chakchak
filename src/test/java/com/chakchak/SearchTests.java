@@ -140,8 +140,9 @@ class SearchTests extends IntegrationTest {
         assertThat(result.items()).extracting(SearchItem::id).containsExactly(memo.getId()).doesNotContain(text.getId());
         assertThat(result.items().getFirst().snippet()).extracting(TextPart::text).doesNotContain("비밀 ");
         mockMvc.perform(post("/search/results").with(user(me)).with(csrf()).param("q", "비밀"))
-                .andExpect(content().string(containsString("AI 분석에 동의하면 사진 속 글자도 찾을 수 있어요.")))
-                .andExpect(content().string(containsString("찾는 스크린샷이 없어요.")));
+                .andExpect(content().string(containsString("찾는 <b>사진</b>이 없어요")))
+                .andExpect(content().string(containsString("사진 속 글자는 <b>퍼키가 정리한 사진</b>만 찾아요")))
+                .andExpect(content().string(not(containsString("<b>AI 분석에 동의</b>"))));
     }
 
     @Test
@@ -242,9 +243,9 @@ class SearchTests extends IntegrationTest {
         assertThat(searched.items()).isEmpty();
         assertThat(searched.textExcluded()).isTrue();
         results(me, "숨은", coupon.getId())
-                .andExpect(content().string(containsString("찾는 스크린샷이 없어요.")));
+                .andExpect(content().string(containsString("찾는 <b>사진</b>이 없어요")));
         results(me, "", coupon.getId())
-                .andExpect(content().string(not(containsString("찾는 스크린샷이 없어요."))));
+                .andExpect(content().string(not(containsString("찾는 <b>사진</b>이 없어요"))));
     }
 
     @Test
@@ -253,14 +254,14 @@ class SearchTests extends IntegrationTest {
         mockMvc.perform(get("/search")).andExpect(redirectedUrl("/login"));
         mockMvc.perform(post("/search/results").with(user(me)).param("q", "쿠폰")).andExpect(status().isForbidden());
         mockMvc.perform(get("/search").with(user(me))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("폴더, 제목, 메모로 찾아요.")))
-                .andExpect(content().string(containsString("사진 속 글자 검색은 퍼키에게 맡겨 정리한 사진만 돼요")))
+                .andExpect(content().string(containsString("<b>폴더, 제목, 메모</b>로 찾아요.")))
+                .andExpect(content().string(containsString("사진 속 글자 검색은 <b>퍼키에게 맡겨 정리한 사진</b>만 돼요")))
                 .andExpect(content().string(containsString("폴더, 제목, 메모로 검색")))
                 .andExpect(content().string(containsString("class=\"top-fill\"")))
                 .andExpect(content().string(containsString("class=\"tabbar\"")))
                 .andExpect(content().string(containsString(">전체</span>")))
                 .andExpect(content().string(containsString(">맛집·장소</span>")))
-                .andExpect(content().string(not(containsString("찾는 스크린샷이 없어요."))));
+                .andExpect(content().string(not(containsString("찾는 <b>사진</b>이 없어요"))));
         mockMvc.perform(get("/").with(user(me)))
                 .andExpect(content().string(containsString("href=\"/search\" aria-label=\"검색\"")));
 

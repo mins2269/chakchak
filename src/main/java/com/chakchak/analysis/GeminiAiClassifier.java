@@ -41,6 +41,8 @@ public class GeminiAiClassifier implements AiClassifier {
             - tags: at most 5 short Korean tags.
             - expiryDate: YYYY-MM-DD when the text states a date until which the item can be used or applied,
               otherwise null. Use the given today's date to complete a missing year.
+              Dates when something was opened, issued, registered, written, purchased or paid
+              (개설일, 발급일, 등록일, 작성일, 구매일, 결제일) are not expiry dates.
             - evidence: the sentence copied exactly from the text that states the date, or that supports the
               category. null if there is none.
             Do not invent dates or sentences that are not in the text.

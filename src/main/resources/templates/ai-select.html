@@ -12,23 +12,22 @@
     </header>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
-    <p class="note">사진을 눌러 선택해 주세요.<br><th:block th:text="|한 번에 ${select.maxItems}장, 하루 ${select.dailyLimit}장까지예요.|"></th:block></p>
-    <p class="note" th:if="${select.remainingToday < select.dailyLimit}" th:text="|오늘 ${select.remainingToday}장 남음|"></p>
-    <p class="box" role="status" th:if="${select.remainingToday == 0 and error != select.limitMessage}"
-       th:text="${select.limitMessage}"></p>
-    <p class="note" th:if="${select.analyzingCount > 0}" th:text="|분석 중인 사진 ${select.analyzingCount}장은 선택할 수 없어요.|"></p>
+    <p class="note explain">사진을 눌러 선택해 주세요.<br>한 번에 <b th:text="|${select.maxItems}장|"></b>, 하루 <b th:text="|${select.dailyLimit}장|"></b>까지예요.</p>
+    <p class="note explain" th:if="${select.remainingToday < select.dailyLimit}">오늘 <b th:text="|${select.remainingToday}장|"></b> 남음</p>
+    <p class="box explain" role="status" th:if="${select.remainingToday == 0 and error != select.limitMessage}"><th:block th:replace="~{fragments/layout :: em(${select.limitMessage}, '한도', null)}"></th:block></p>
+    <p class="note explain" th:if="${select.analyzingCount > 0}">분석 중인 사진 <b th:text="|${select.analyzingCount}장|"></b>은 선택할 수 없어요.</p>
     <a class="btn btn-secondary btn-mid" th:if="${select.reviewCount > 0}" th:href="@{/ai/review}"
        th:text="|퍼키의 제안 ${select.reviewCount}장 확인하기|"></a>
 
     <th:block th:if="${#lists.isEmpty(select.items)}">
-        <p class="empty">AI로 분석할 사진이 없어요.</p>
+        <p class="empty explain">AI로 분석할 <b>사진</b>이 없어요.</p>
         <a class="btn flow-bottom" th:href="@{/}">홈으로</a>
     </th:block>
     <th:block th:unless="${#lists.isEmpty(select.items)}">
         <form id="ai-select" th:action="@{/ai/request}" method="post" th:data-max="${select.maxItems}"
               th:attr="data-remaining=${select.remainingToday}">
             <input type="hidden" name="later" th:value="${later}">
-            <p id="select-notice" class="note center" role="status"></p>
+            <p id="select-notice" class="note center explain" role="status"></p>
             <ul class="shots two">
                 <li class="shot" th:each="item : ${select.items}">
                     <label th:attr="aria-label=|사진 ${itemStat.count}, 촬영일 ${item.takenOn}|">
@@ -53,6 +52,7 @@
         </div>
     </th:block>
 </main>
+<script th:src="@{/js/emphasize.js}"></script>
 <script th:src="@{/js/ai-select.js}"></script>
 </body>
 </html>

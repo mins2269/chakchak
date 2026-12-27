@@ -452,7 +452,7 @@ class OrganizeTests extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("스택 정리")))
                 .andExpect(content().string(containsString("1장 정리했어요")))
-                .andExpect(content().string(containsString("1장은 미정리에 남아 있어요.")))
+                .andExpect(content().string(containsString("<b>1장</b>은 미정리에 남아 있어요.")))
                 .andExpect(content().string(not(containsString("남의 제목"))));
         mockMvc.perform(get("/archive/screenshots/{id}", done.getId()).param("from", "done")
                         .with(user(me)).session(session))

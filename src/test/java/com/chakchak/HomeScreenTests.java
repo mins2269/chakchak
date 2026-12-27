@@ -50,11 +50,11 @@ class HomeScreenTests extends IntegrationTest {
     @Test
     void 처음에는_빈_안내를_보여주고_퍼키를_눌러도_창이_없다() throws Exception {
         home(me).andExpect(content().string(containsString("정리할 사진이<br>없어요.")))
-                .andExpect(content().string(containsString("새 스크린샷을 올려 주세요")))
+                .andExpect(content().string(containsString("새 <b>스크린샷</b>을 올려 주세요")))
                 .andExpect(content().string(not(containsString(ASK))))
                 .andExpect(content().string(not(containsString("id=\"ask\""))))
-                .andExpect(content().string(containsString("아직 정리한 스크린샷이 없어요")))
-                .andExpect(content().string(containsString("곧 만료되는 항목이 없어요")))
+                .andExpect(content().string(containsString("아직 <b>정리한</b> 스크린샷이 없어요")))
+                .andExpect(content().string(containsString("곧 <b>만료</b>되는 항목이 없어요")))
                 .andExpect(content().string(containsString("accept=\"image/jpeg,image/png,image/webp\"")));
     }
 

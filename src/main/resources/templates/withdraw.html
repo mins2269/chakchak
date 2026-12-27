@@ -9,13 +9,13 @@
     <header class="bar"><a class="chevron" th:href="@{/settings}" aria-label="설정으로">‹</a><h1>회원 탈퇴</h1></header>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
     <div class="box box-danger stack">
-        <p><b>탈퇴하면 아래를 모두 삭제해요. 되돌릴 수 없어요.</b></p>
-        <ul class="bullets">
-            <li>올린 사진 파일과 추출한 글자, AI 제안</li>
+        <p class="explain">탈퇴하면 아래를 <b>모두</b> 삭제해요. <b>되돌릴 수 없어요.</b></p>
+        <ul class="bullets explain">
+            <li>올린 <b>사진 파일</b>과 추출한 글자, AI 제안</li>
             <li>폴더, 태그, 메모, 만료일</li>
             <li>알림 기기 등록과 발송 기록, 자동 로그인</li>
         </ul>
-        <p>기기에 있는 사진의 원본은 남아 있어요.</p>
+        <p class="explain">기기에 있는 사진의 <b>원본</b>은 남아 있어요.</p>
     </div>
     <form class="actions" th:action="@{/settings/withdraw}" method="post">
         <label class="field">비밀번호를 다시 입력해 주세요

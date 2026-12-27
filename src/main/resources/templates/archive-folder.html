@@ -13,7 +13,7 @@
     </header>
     <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
-    <p class="empty-note" th:if="${#lists.isEmpty(folder.items)}">스크린샷이 없습니다.</p>
+    <p class="empty-note explain" th:if="${#lists.isEmpty(folder.items)}"><b>스크린샷</b>이 없습니다.</p>
     <form id="select-form" method="post" th:action="@{${folderUrl} + '/delete-selected'}">
         <!--/* 확인창에서 경고한 장수. 서버의 지금 장수가 더 많으면 아무것도 바꾸지 않는다. */-->
         <input type="hidden" name="removeAck" value="0">
@@ -47,7 +47,7 @@
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="move-heading" tabindex="-1">
             <div class="sheet-handle" aria-hidden="true"></div>
             <h2 id="move-heading" class="sheet-heading">어느 폴더로 옮기시겠어요?</h2>
-            <p class="sheet-text" th:if="${#lists.isEmpty(moveTargets)}">옮길 폴더가 없어요.</p>
+            <p class="sheet-text explain" th:if="${#lists.isEmpty(moveTargets)}">옮길 <b>폴더</b>가 없어요.</p>
             <div class="move-chips">
                 <button type="submit" class="btn-secondary btn-mid" form="select-form" name="target"
                         th:each="category : ${moveTargets}" th:value="${category.id}" th:formaction="@{${folderUrl} + '/move'}"
@@ -56,7 +56,7 @@
             </div>
             <!--/* 만료일이 있는 사진을 알림이 꺼진 폴더로 옮기기 전에 알린다. */-->
             <div id="move-warning" class="actions" hidden>
-                <p class="box box-danger" role="alert"></p>
+                <p class="box box-danger explain" role="alert"></p>
                 <button type="submit" id="move-confirm" form="select-form" name="target" th:formaction="@{${folderUrl} + '/move'}">옮기기</button>
             </div>
             <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
@@ -67,7 +67,7 @@
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="remove-heading" tabindex="-1">
             <div class="sheet-handle" aria-hidden="true"></div>
             <h2 id="remove-heading" class="sheet-heading">폴더에서 빼시겠어요?</h2>
-            <p class="sheet-text">사진은 지워지지 않고 ‘미정리’로 옮겨져요. 만료 알림은 받지 못해요.</p>
+            <p class="sheet-text explain">사진은 <b>지워지지 않고</b> ‘미정리’로 옮겨져요. <b>만료 알림</b>은 받지 못해요.</p>
             <div class="actions">
                 <button type="submit" form="select-form" th:formaction="@{${folderUrl} + '/remove'}">빼기</button>
                 <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
@@ -79,9 +79,9 @@
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-heading" tabindex="-1">
             <div class="sheet-handle" aria-hidden="true"></div>
             <h2 id="delete-heading" class="sheet-heading"></h2>
-            <p class="sheet-text">퍼키에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+            <p class="sheet-text explain">퍼키에 저장한 이미지와 정보를 지워요. 사진의 <b>원본은 남아</b> 있어요.</p>
             <div class="actions">
-                <p id="delete-warning" class="box box-danger" hidden></p>
+                <p id="delete-warning" class="box box-danger explain" hidden></p>
                 <button type="submit" class="btn-danger btn-no-icon" form="select-form">삭제</button>
                 <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
             </div>
@@ -89,6 +89,7 @@
     </div>
 </th:block>
 <script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/emphasize.js}"></script>
 <script th:src="@{/js/folder-select.js}"></script>
 <script th:src="@{/js/keep-scroll.js}"></script>
 </body>

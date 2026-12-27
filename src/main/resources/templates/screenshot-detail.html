@@ -99,7 +99,7 @@
                     <svg th:replace="~{fragments/icons :: icon(${category.icon}, 20)}"></svg><span th:text="${category.name}"></span></button>
             </div>
             <div id="move-warning" class="actions" hidden>
-                <p class="box box-danger" role="alert">만료일이 있는 사진이 1장 있어요. 알림이 꺼진 폴더로 옮기면 알림을 받지 못해요. 만료일은 그대로 남아요.</p>
+                <p class="box box-danger explain" role="alert">만료일이 있는 사진이 <b>1장</b> 있어요. 알림이 꺼진 폴더로 옮기면 <b>알림을 받지 못해요.</b> 만료일은 그대로 남아요.</p>
                 <button type="submit" id="move-confirm" name="target">옮기기</button>
             </div>
             <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
@@ -111,8 +111,8 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="remove-heading" tabindex="-1">
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 id="remove-heading" class="sheet-heading">폴더에서 빼시겠어요?</h2>
-        <p class="sheet-text">사진은 지워지지 않고 ‘미정리’로 옮겨져요.</p>
-        <p class="box box-danger" th:if="${screenshot.removeWarning != null}" th:text="${screenshot.removeWarning}"></p>
+        <p class="sheet-text explain">사진은 <b>지워지지 않고</b> ‘미정리’로 옮겨져요.</p>
+        <p class="box box-danger explain" th:if="${screenshot.removeWarning != null}"><th:block th:replace="~{fragments/layout :: em(${screenshot.removeWarning}, '만료 알림', null)}"></th:block></p>
         <form class="actions" th:action="@{/archive/screenshots/{id}/remove(id=${screenshot.id})}" method="post">
             <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
             <input type="hidden" name="removeAck" th:value="${screenshot.removeWarning != null} ? 1 : 0">
@@ -126,11 +126,11 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-heading" tabindex="-1">
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 id="delete-heading" class="sheet-heading">1장을 삭제하시겠어요?</h2>
-        <p class="sheet-text">퍼키에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+        <p class="sheet-text explain">퍼키에 저장한 이미지와 정보를 지워요. 사진의 <b>원본은 남아</b> 있어요.</p>
         <form class="actions" th:action="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}" method="post">
             <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
             <input type="hidden" name="deleteAck" th:value="${screenshot.deleteWarning != null} ? 1 : 0">
-            <p class="box box-danger" th:if="${screenshot.deleteWarning != null}" th:text="${screenshot.deleteWarning}"></p>
+            <p class="box box-danger explain" th:if="${screenshot.deleteWarning != null}"><th:block th:replace="~{fragments/layout :: em(${screenshot.deleteWarning}, '만료 알림', null)}"></th:block></p>
             <button type="submit" class="btn-danger btn-no-icon">삭제</button>
             <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
         </form>

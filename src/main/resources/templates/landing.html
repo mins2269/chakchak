@@ -26,10 +26,10 @@
 <main class="page welcome">
     <p class="welcome-brand">퍼키</p>
     <h1 class="welcome-title">찍어만 두세요,<br>퍼키가 정리해 드려요</h1>
-    <p class="welcome-lead">AI가 폴더를 제안하면 확인만 하세요.<br>쿠폰 만료일은 잊기 전에 알려드려요.</p>
+    <p class="welcome-lead explain">AI가 폴더를 제안하면 확인만 하세요.<br>쿠폰 <b>만료일</b>은 잊기 전에 알려드려요.</p>
     <div class="welcome-perky">
         <svg th:replace="~{fragments/perky :: perky(210, 'welcome')}"></svg>
-        <p><b>자동 로그인</b>을 켜면 30일 동안 바로 들어와요</p>
+        <p class="explain"><b>자동 로그인</b>을 켜면 30일 동안 바로 들어와요</p>
     </div>
     <a class="btn" th:href="@{/signup}">시작하기</a>
     <a class="btn btn-text" th:href="@{/login}">이미 계정이 있어요 ›</a>

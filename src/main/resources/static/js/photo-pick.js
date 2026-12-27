@@ -28,7 +28,8 @@
         const pending = picked.filter(box => box.dataset.pending === 'true').length;
         const warning = document.getElementById('delete-warning');
         warning.hidden = pending === 0;
-        warning.textContent = `만료일이 있는 사진이 ${pending}장 있어요. 삭제하면 만료 알림도 함께 사라져요.`;
+        emphasize(warning, `만료일이 있는 사진이 ${pending}장 있어요. 삭제하면 만료 알림도 함께 사라져요.`,
+            `${pending}장`, '만료 알림');
         const deleteForm = document.getElementById('delete-form');
         deleteForm.elements.deleteAck.value = String(pending);
         document.getElementById('delete-items').replaceChildren(...picked.map(box => {

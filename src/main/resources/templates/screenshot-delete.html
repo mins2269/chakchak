@@ -9,9 +9,9 @@
     <h1 class="title">스크린샷 삭제</h1>
     <img class="photo" th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷">
     <div class="box box-danger">
-        <p>퍼키에 저장한 이미지와 정보를 삭제할까요?</p>
-        <p>사진의 원본은 남아 있어요.</p>
-        <p class="expiry-warning" th:if="${screenshot.deleteWarning != null}" th:text="${screenshot.deleteWarning}"></p>
+        <p class="explain">퍼키에 저장한 <b>이미지와 정보</b>를 삭제할까요?</p>
+        <p class="explain">사진의 <b>원본은 남아</b> 있어요.</p>
+        <p class="expiry-warning explain" th:if="${screenshot.deleteWarning != null}"><th:block th:replace="~{fragments/layout :: em(${screenshot.deleteWarning}, '만료 알림', null)}"></th:block></p>
     </div>
     <form class="two" th:action="@{/archive/screenshots/{id}/delete(id=${screenshot.id})}" method="post">
         <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">

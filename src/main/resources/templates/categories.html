@@ -10,10 +10,10 @@
         <a class="chevron" th:href="@{/archive}" aria-label="뒤로">‹</a>
         <h1>폴더 편집</h1>
     </header>
-    <p class="note">폴더를 눌러 이름, 아이콘, 알림을 바꾸거나 삭제해요.</p>
+    <p class="note explain">폴더를 눌러 <b>이름, 아이콘, 알림</b>을 바꾸거나 <b>삭제</b>해요.</p>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
 
-    <p class="note" th:if="${#lists.isEmpty(folders)}">폴더가 없습니다.</p>
+    <p class="note explain" th:if="${#lists.isEmpty(folders)}"><b>폴더</b>가 없습니다.</p>
     <ul class="edit-list">
         <li th:each="folder : ${folders}">
             <button type="button" class="edit-row glass" data-sheet-open="folder-sheet" aria-haspopup="dialog"

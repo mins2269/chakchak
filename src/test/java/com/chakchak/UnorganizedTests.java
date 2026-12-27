@@ -103,7 +103,7 @@ class UnorganizedTests extends IntegrationTest {
         screenshotRepository.flush();
 
         mockMvc.perform(get("/organize").with(user(me)))
-                .andExpect(content().string(containsString("정리할 사진이 없어요.")))
+                .andExpect(content().string(containsString("정리할 <b>사진</b>이 없어요.")))
                 .andExpect(content().string(containsString("href=\"/\">홈으로</a>")));
     }
 

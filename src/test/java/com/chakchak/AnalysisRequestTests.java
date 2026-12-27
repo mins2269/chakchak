@@ -110,11 +110,11 @@ class AnalysisRequestTests extends IntegrationTest {
 
         mockMvc.perform(get("/ai").with(user(me)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("한 번에 20장")))
-                .andExpect(content().string(containsString("분석 중인 사진 1장은 선택할 수 없어요")))
+                .andExpect(content().string(containsString("한 번에 <b>20장</b>")))
+                .andExpect(content().string(containsString("분석 중인 사진 <b>1장</b>은 선택할 수 없어요")))
                 .andExpect(content().string(containsString("선택한 사진 AI 분석")));
         mockMvc.perform(get("/ai").param("later", "true").with(user(me)))
-                .andExpect(content().string(containsString("AI로 분석할 사진이 없어요")));
+                .andExpect(content().string(containsString("AI로 분석할 <b>사진</b>이 없어요")));
     }
 
     @Test
@@ -347,7 +347,7 @@ class AnalysisRequestTests extends IntegrationTest {
 
         mockMvc.perform(request(me, false, first, second))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Google 제품 개선에 쓰일 수 있어요")))
+                .andExpect(content().string(containsString("<b>Google 제품 개선</b>에 쓰일 수 있어요")))
                 .andExpect(content().string(containsString("동의하고 분석")))
                 .andExpect(content().string(containsString("동의하지 않고 직접 정리하기")))
                 .andExpect(content().string(containsString("value=\"" + first.getId() + "\"")))

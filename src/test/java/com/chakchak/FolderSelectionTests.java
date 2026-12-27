@@ -180,11 +180,11 @@ class FolderSelectionTests extends IntegrationTest {
                 .andExpect(content().string(containsString("data-alert=\"false\" data-expiry=\"false\"")));
         mockMvc.perform(get("/archive/screenshots/{id}", dueToday.getId()).with(user(me)))
                 .andExpect(content().string(containsString("data-sheet-open=\"remove-sheet\"")))
-                .andExpect(content().string(containsString("폴더에서 빼면 만료 알림을 받지 못해요.")));
+                .andExpect(content().string(containsString("폴더에서 빼면 <b>만료 알림</b>을 받지 못해요.")));
         mockMvc.perform(get("/archive/screenshots/{id}", past.getId()).with(user(me)))
-                .andExpect(content().string(not(containsString("만료 알림을 받지 못해요"))));
+                .andExpect(content().string(not(containsString("<b>만료 알림</b>을 받지 못해요"))));
         mockMvc.perform(get("/archive/screenshots/{id}/delete", dueToday.getId()).with(user(me)))
-                .andExpect(content().string(containsString("만료일이 있는 사진이 1장 있어요. 삭제하면 만료 알림도 함께 사라져요.")))
+                .andExpect(content().string(containsString("만료일이 있는 사진이 1장 있어요. 삭제하면 <b>만료 알림</b>도 함께 사라져요.")))
                 .andExpect(content().string(containsString("name=\"deleteAck\" value=\"1\"")));
 
         for (String action : new String[] {"/remove", "/delete-selected"}) {
@@ -219,9 +219,9 @@ class FolderSelectionTests extends IntegrationTest {
         screenshotRepository.flush();
 
         mockMvc.perform(get("/archive/screenshots/{id}", screenshot.getId()).with(user(me)))
-                .andExpect(content().string(not(containsString("만료 알림을 받지 못해요"))));
+                .andExpect(content().string(not(containsString("<b>만료 알림</b>을 받지 못해요"))));
         mockMvc.perform(get("/archive/screenshots/{id}/delete", screenshot.getId()).with(user(me)))
-                .andExpect(content().string(containsString("삭제하면 만료 알림도 함께 사라져요.")));
+                .andExpect(content().string(containsString("삭제하면 <b>만료 알림</b>도 함께 사라져요.")));
         mockMvc.perform(post("/archive/categories/{id}/remove", quiet.getId()).with(user(me)).with(csrf())
                         .param("item", screenshot.getId().toString()))
                 .andExpect(flash().attribute("message", "1장을 '미정리'로 옮겼어요."));

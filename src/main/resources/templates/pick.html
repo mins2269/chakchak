@@ -14,11 +14,11 @@
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
 
     <th:block th:if="${#lists.isEmpty(photos)}">
-        <p class="empty">정리할 사진이 없어요.</p>
+        <p class="empty explain">정리할 <b>사진</b>이 없어요.</p>
         <a class="btn flow-bottom" th:href="@{/}">홈으로</a>
     </th:block>
     <th:block th:unless="${#lists.isEmpty(photos)}">
-        <p class="note">정리할 사진을 고르거나, 한 번에 모두 정리하세요.</p>
+        <p class="note explain">정리할 사진을 고르거나, 한 번에 <b>모두</b> 정리하세요.</p>
         <form id="pick-form" th:action="@{/organize}" method="get">
             <ul class="shots">
                 <li class="shot" th:each="photo : ${photos}">
@@ -33,7 +33,7 @@
             </ul>
         </form>
         <div class="flow-bottom">
-            <p class="note center" id="pick-limit" hidden>한 번에 50장까지 정리해요.</p>
+            <p class="note center explain" id="pick-limit" hidden>한 번에 <b>50장</b>까지 정리해요.</p>
             <button type="submit" form="pick-form" id="pick-go"></button>
             <button type="button" id="pick-delete" class="btn-text text-danger" data-sheet-open="delete-sheet"
                     aria-haspopup="dialog" hidden></button>
@@ -42,6 +42,7 @@
 </main>
 <div th:replace="~{fragments/photo-delete :: sheet('pick')}"></div>
 <script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/emphasize.js}"></script>
 <script th:src="@{/js/photo-pick.js}"></script>
 </body>
 </html>

@@ -23,7 +23,8 @@
                 th:attr="data-sheet-open=${home.unsorted > 0} ? 'ask' : null,aria-haspopup=${home.unsorted > 0} ? 'dialog' : null">
             <span class="perky-float"><svg th:replace="~{fragments/perky :: perky(206, 'home')}"></svg></span>
         </button>
-        <p class="hint" th:text="${home.unsorted > 0} ? '퍼키를 누르면 정리를 시작해요' : '새 스크린샷을 올려 주세요'"></p>
+        <p class="hint explain" th:if="${home.unsorted > 0}"><b>퍼키</b>를 누르면 정리를 시작해요</p>
+        <p class="hint explain" th:unless="${home.unsorted > 0}">새 <b>스크린샷</b>을 올려 주세요</p>
     </div>
 
     <form id="upload-form" class="home-upload" th:action="@{/screenshots}" method="post" enctype="multipart/form-data">
@@ -43,19 +44,19 @@
     <button type="button" id="drawer-close" class="drawer-grab" aria-label="패널 내리기"><span></span></button>
     <div class="drawer-body">
         <h2>최근 폴더</h2>
-        <p class="drawer-empty" th:if="${#lists.isEmpty(home.recentFolders)}">아직 폴더에 넣은 사진이 없어요.</p>
+        <p class="drawer-empty explain" th:if="${#lists.isEmpty(home.recentFolders)}">아직 <b>폴더</b>에 넣은 사진이 없어요.</p>
         <ul class="drawer-folders">
             <li th:each="folder : ${home.recentFolders}"><a th:href="@{/archive/categories/{id}(id=${folder.categoryId})}">
                 <svg th:replace="~{fragments/icons :: icon(${folder.icon}, 23)}"></svg><span th:text="${folder.name}"></span></a></li>
         </ul>
         <div class="drawer-title"><h2>최근 정리한 스크린샷</h2><a th:href="@{/archive}" aria-label="최근 정리한 스크린샷 전체">전체 ›</a></div>
-        <p class="drawer-empty" th:if="${#lists.isEmpty(home.recent)}">아직 정리한 스크린샷이 없어요.</p>
+        <p class="drawer-empty explain" th:if="${#lists.isEmpty(home.recent)}">아직 <b>정리한</b> 스크린샷이 없어요.</p>
         <ul class="shots">
             <li class="shot" th:each="id : ${home.recent}"><a th:href="@{/archive/screenshots/{id}(id=${id})}">
                 <img th:src="@{/screenshots/{id}/image(id=${id})}" alt="최근 정리한 스크린샷" loading="lazy"></a></li>
         </ul>
         <div class="drawer-title"><h2>곧 만료돼요</h2><a th:href="@{/notifications}" aria-label="곧 만료되는 항목 전체">전체 ›</a></div>
-        <p class="drawer-empty" th:if="${#lists.isEmpty(home.expiring)}">곧 만료되는 항목이 없어요.</p>
+        <p class="drawer-empty explain" th:if="${#lists.isEmpty(home.expiring)}">곧 <b>만료</b>되는 항목이 없어요.</p>
         <ul class="shots">
             <li class="shot" th:each="id : ${home.expiring}"><a th:href="@{/archive/screenshots/{id}(id=${id})}">
                 <img th:src="@{/screenshots/{id}/image(id=${id})}" alt="곧 만료되는 스크린샷" loading="lazy"></a></li>
@@ -66,7 +67,7 @@
 <!--/* 처음 한 번만: 손잡이를 알려준다. */-->
 <div id="coach" class="coach" th:if="${guide == null}" hidden>
     <button type="button" class="coach-dim" aria-label="안내 닫기"></button>
-    <div class="coach-bubble"><strong>위로 올려 보세요</strong><span><b>최근 정리한</b> 스크린샷과 <b>곧 만료</b>될 것들</span></div>
+    <div class="coach-bubble"><strong>위로 올려 보세요</strong><span class="explain"><b>최근 정리한</b> 스크린샷과 <b>곧 만료</b>될 것들</span></div>
 </div>
 
 <!--/* 퍼키를 누르면: 어떻게 정리할지 고른다. 바깥을 누르면 닫힌다. */-->
@@ -105,7 +106,7 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="untimed-heading" tabindex="-1">
         <div class="sheet-handle" aria-hidden="true"></div>
         <h2 id="untimed-heading" class="sheet-heading">업로드일로 저장할까요?</h2>
-        <p class="sheet-text"><span id="untimed-count">0</span>장은 촬영 시간 정보가 없어요.</p>
+        <p class="sheet-text explain"><b><span id="untimed-count">0</span>장</b>은 촬영 시간 정보가 없어요.</p>
         <div class="actions">
             <button type="button" id="untimed-yes">업로드일로 저장</button>
             <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>

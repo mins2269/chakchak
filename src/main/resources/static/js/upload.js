@@ -67,7 +67,9 @@
             }
         }
 
-        finishToast(`성공 ${total.saved}장, 중복 ${total.duplicated}장, 실패 ${total.failed}장`
+        finishToast(`${total.saved}장 올렸어요`
+            + (total.duplicated > 0 ? `, 중복 ${total.duplicated}장` : '')
+            + (total.failed > 0 ? `, 실패 ${total.failed}장` : '')
             + (excluded > 0 ? `, 제외 ${excluded}장` : ''));
         input.value = '';
         input.disabled = false;

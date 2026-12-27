@@ -28,6 +28,27 @@ class AiResponseParserTests {
                 LocalDate.of(2026, 12, 31), "유효기간 2026-12-31 까지"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"개설일 2026.12.01", "발급일: 2026년 12월 1일", "2026.12.01 발급", "결제일 2026-12-01",
+            "발급일 2026.12.01 (유효기간 1년)", "유효기간 2026.12.01 ~ 2026.12.31", "2026.12.01"})
+    void 개설일_발급일처럼_만료가_아닌_날짜는_제안하지_않는다(String line) {
+        AiSuggestion suggestion = AiResponseParser.parse(
+                "{\"expiryDate\":\"2026-12-01\",\"evidence\":\"%s\"}".formatted(line), line, CATEGORIES);
+
+        assertThat(suggestion.expiryDate()).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"유효기간 2026.12.31", "12월 31일까지", "2026.12.31(목) 23:59까지", "신청 마감 12/31",
+            "발급일 2026.12.01 유효기간 2026.12.31", "2026.12.01 ~ 2026.12.31", "결제 기한: 26.12.31", "유효기간\n2026.12.31"})
+    void 만료를_뜻하는_날짜는_제안한다(String text) {
+        String evidence = text.substring(text.indexOf('\n') + 1);
+        AiSuggestion suggestion = AiResponseParser.parse(
+                "{\"expiryDate\":\"2026-12-31\",\"evidence\":\"%s\"}".formatted(evidence), text, CATEGORIES);
+
+        assertThat(suggestion.expiryDate()).isEqualTo(LocalDate.of(2026, 12, 31));
+    }
+
     @Test
     void 코드_블록으로_감싼_응답도_읽는다() {
         AiSuggestion suggestion = AiResponseParser.parse("```json\n{\"category\":\"공부\"}\n```", TEXT, CATEGORIES);
@@ -96,7 +117,7 @@ class AiResponseParserTests {
 
     @Test
     void 월일_표기가_달라도_숫자가_있으면_받는다() {
-        for (String line : List.of("12월 31일까지", "2026.12.31", "26/12/31", "~12/31")) {
+        for (String line : List.of("12월 31일까지", "유효기간 2026.12.31", "26/12/31 마감", "~12/31")) {
             AiSuggestion suggestion = AiResponseParser.parse(
                     "{\"expiryDate\":\"2026-12-31\",\"evidence\":\"" + line + "\"}", line + " 사용", CATEGORIES);
 

@@ -169,14 +169,14 @@ class AiConsentTests extends IntegrationTest {
                 .andExpect(content().string(containsString("role=\"switch\" aria-checked=\"true\"")))
                 .andExpect(content().string(containsString("href=\"/settings/home-screen\"")));
         mockMvc.perform(get("/settings/ai").with(user(me)))
-                .andExpect(content().string(containsString("Google 제품 개선에 쓰일 수 있어요")))
+                .andExpect(content().string(containsString("<b>Google 제품 개선</b>에 쓰일 수 있어요")))
                 .andExpect(content().string(containsString("동의 철회")));
 
         mockMvc.perform(post("/settings/ai").with(user(me)).with(csrf()).param("agree", "false"))
                 .andExpect(redirectedUrl("/settings"));
         assertThat(consentService.hasAgreed(me.getId())).isFalse();
         mockMvc.perform(get("/settings/ai").with(user(me)))
-                .andExpect(content().string(containsString("Google 제품 개선에 쓰일 수 있어요")))
+                .andExpect(content().string(containsString("<b>Google 제품 개선</b>에 쓰일 수 있어요")))
                 .andExpect(content().string(containsString("AI 분석에 동의")));
 
         mockMvc.perform(post("/settings/ai").with(user(me)).with(csrf()).param("agree", "true"))
@@ -185,7 +185,7 @@ class AiConsentTests extends IntegrationTest {
         mockMvc.perform(post("/settings/ai").with(user(me)).param("agree", "false"))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/settings/home-screen").with(user(me)))
-                .andExpect(content().string(containsString("홈 화면에 추가해야 만료 알림")));
+                .andExpect(content().string(containsString("<b>홈 화면에 추가</b>해야 만료 알림")));
     }
 
     private Screenshot read(Screenshot screenshot) {

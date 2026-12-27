@@ -16,7 +16,7 @@
                 <span class="sh"></span>
             </div>
             <h1>퍼키가 열심히 분석 중<span class="dt">.</span><span class="dt">.</span><span class="dt">.</span></h1>
-            <p th:text="|${status.analyzing}장을 읽고 있어요. 잠시만 기다려 주세요.|"></p>
+            <p class="explain"><b th:text="|${status.analyzing}장|"></b>을 읽고 있어요. 잠시만 기다려 주세요.</p>
             <div class="ai-bar" aria-hidden="true"><span></span></div>
             <p class="alert" id="status-error" role="alert" hidden>상태를 불러오지 못했어요.
                 <a th:href="@{/ai/status(item=${items})}">다시 시도</a></p>
@@ -30,13 +30,13 @@
         <header class="done-head">
             <span class="perky-float"><svg th:replace="~{fragments/perky :: perky(120, 'ai-failed')}"></svg></span>
             <h1>분석하지 못했어요</h1>
-            <p th:text="|${status.failed}장을 읽지 못했어요.|"></p>
+            <p class="explain"><b th:text="|${status.failed}장|"></b>을 읽지 못했어요.</p>
         </header>
         <ul class="done-list">
             <li th:each="item : ${failed}">
                 <span class="glass">
                     <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="">
-                    <span><small th:text="${item.message}"></small></span>
+                    <span><small class="explain"><th:block th:replace="~{fragments/layout :: em(${item.message}, '직접 정리', null)}"></th:block></small></span>
                 </span>
             </li>
         </ul>

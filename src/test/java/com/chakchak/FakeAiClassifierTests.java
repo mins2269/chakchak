@@ -40,6 +40,14 @@ class FakeAiClassifierTests {
     }
 
     @Test
+    void 개설일은_건너뛰고_유효기간을_만료일로_본다() {
+        AiSuggestion suggestion = suggest("할인 쿠폰\n발급일 2026-12-01\n유효기간 2026-12-31", CATEGORIES);
+
+        assertThat(suggestion.expiryDate()).isEqualTo(LocalDate.of(2026, 12, 31));
+        assertThat(suggest("통장 개설일 2026-12-01", CATEGORIES).expiryDate()).isNull();
+    }
+
+    @Test
     void 맞는_카테고리가_없으면_해당_없음이다() {
         assertThat(suggest("그냥 메모입니다", CATEGORIES).categoryName()).isNull();
         // 사용자가 '쿠폰' 카테고리를 지웠거나 이름을 바꾼 경우

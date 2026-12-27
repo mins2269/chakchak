@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /** 가입 인원 상한(app.signup.max-users) */
 class SignupCapacityTests extends IntegrationTest {
 
-    private static final String NOTICE = "지금은 테스트 기간이라 가입 인원이 가득 찼어요.";
+    private static final String NOTICE = "지금은 테스트 기간이라 <b>가입 인원이 가득</b> 찼어요.";
 
     @Autowired MockMvc mockMvc;
     @Autowired UserService userService;

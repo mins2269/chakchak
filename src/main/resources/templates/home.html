@@ -36,7 +36,7 @@
     <noscript><p class="alert">업로드하려면 JavaScript를 켜 주세요.</p></noscript>
 </main>
 
-<!--/* 탭바 위의 손잡이: 누르거나 위로 끌면 패널이 열린다. */-->
+<!--/* 탭바 안 위쪽의 손잡이: 누르거나, 탭바에서 위로 쓸면 패널이 열린다. */-->
 <button type="button" id="drawer-open" class="drawer-handle" aria-label="패널 올리기" aria-controls="drawer" aria-expanded="false"
         th:attr="inert=${guide != null} ? 'inert' : null"><span></span></button>
 <nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>

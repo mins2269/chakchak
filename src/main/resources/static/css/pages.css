@@ -8,8 +8,12 @@
 /* ---- 홈 ---- */
 /* 위에서부터 이름과 검색, 큰 문구, 퍼키가 있는 무대, 올리기 버튼. 무대가 남는 높이를 쓰고, 낮은 화면에서는 가운데가 스크롤된다. */
 body.home-page .top-fill { z-index: 7; }
+/* 홈의 탭바는 위쪽에 패널 손잡이를 담는다. 탭바 높이에서 나온 값(--tabbar-space)도 다시 계산한다.
+   탭바 어디서든 위로 쓸어 올리므로 브라우저의 손가락 스크롤과 길게 누르기 창은 끈다. */
+body.home-page { --tabbar-height: 84px; --tabbar-space: calc(var(--tabbar-height) + var(--tabbar-bottom)); }
+body.home-page .tabbar { padding-top: 22px; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .page.home { gap: 0; }
-/* 탭바 위의 손잡이(44px) 자리를 비운다. 올리기 버튼이 잡는 영역과 겹치지 않는다. */
+/* 올리기 버튼은 탭바 윗선에서 44px 위에 둔다. */
 body:has(> .tabbar) > main.page.home { padding-bottom: calc(var(--tabbar-space) + 43px); }
 .home-top { display: flex; align-items: center; justify-content: space-between; }
 .home-brand { color: #5b6472; font-size: 15px; font-weight: 900; }
@@ -57,13 +61,12 @@ body:has(> .tabbar) > main.page.home > .stage { flex: 1 0 auto; }
 /* 창의 퍼키와 겹치지 않게 홈의 퍼키는 잠시 감춘다. */
 body:has(#ask:not([hidden])) .perky-button { visibility: hidden; }
 
-/* 탭바 위의 손잡이와 패널. 둘 다 탭바 윗선이 바닥이라 탭바 뒤나 아래에는 나오지 않는다. */
+/* 탭바 안 위쪽의 손잡이와, 탭바 윗선이 바닥인 패널. 패널은 탭바 뒤나 아래에 나오지 않는다. */
 .drawer-handle, .drawer-grab { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; touch-action: none; }
-.drawer-handle { position: fixed; z-index: 11; bottom: var(--tabbar-space); left: 50%; translate: -50% 0; width: 120px; height: 44px; }
+.drawer-handle { position: fixed; z-index: 11; bottom: calc(var(--tabbar-space) - 23px); left: 50%; translate: -50% 0; width: 120px; height: 22px; }
 .drawer-handle span, .drawer-grab span { display: block; width: 52px; height: 5px; flex-shrink: 0; margin-top: 16px; border-radius: 3px; background: #8f95a3; }
-/* 막대는 잡는 영역의 아래쪽, 탭바 바로 위에 둔다. */
-.drawer-handle span { margin-top: 34px; }
-body:has(> .guide) > .drawer-handle { z-index: 27; }
+.drawer-handle span { margin-top: 9px; }
+body:has(> .guide) > .drawer-handle { z-index: 28; }
 .drawer-open > .drawer-handle { visibility: hidden; }
 /* 끄는 동안에는 패널의 손잡이만 보인다. 누르고 있는 손잡이는 끌기를 이어받도록 감추지 않고 투명하게 둔다. */
 .drawer-dragging > .drawer-handle { opacity: 0; }
@@ -88,8 +91,8 @@ body:has(> .guide) > .drawer-handle { z-index: 27; }
 .drawer-empty { padding: 6px 0; color: var(--muted); font-size: 13px; }
 
 /* 처음 한 번의 안내 */
-.coach-dim { position: fixed; inset: 0; z-index: 12; width: 100%; min-height: 0; border: 0; border-radius: 0; background: rgba(10, 20, 40, .45); box-shadow: none; }
-.coach-bubble { position: fixed; z-index: 13; left: 50%; bottom: calc(var(--tabbar-space) + 30px); translate: -50% 0; width: 300px; max-width: calc(100% - 32px); padding: 16px 8px; border-radius: 24px; background: #fff; text-align: center; pointer-events: none; }
+.coach-dim { touch-action: none; position: fixed; inset: 0; z-index: 12; width: 100%; min-height: 0; border: 0; border-radius: 0; background: rgba(10, 20, 40, .45); box-shadow: none; }
+.coach-bubble { position: fixed; z-index: 13; left: 50%; bottom: calc(var(--tabbar-space) + 12px); translate: -50% 0; width: 300px; max-width: calc(100% - 32px); padding: 16px 8px; border-radius: 24px; background: #fff; text-align: center; pointer-events: none; }
 .coach-bubble strong { display: block; font-size: 18px; font-weight: 900; }
 .coach-bubble span { display: block; margin-top: 4px; color: #5b6472; font-size: 13px; }
 .coach-bubble::after { content: ''; position: absolute; left: calc(50% - 8px); bottom: -8px; width: 16px; height: 16px; background: #fff; rotate: 45deg; }
@@ -447,9 +450,7 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .flow-bottom form > button { width: 100%; }
 
 /* 탭바의 손잡이를 가리키는 안내: 꼬리는 가운데, 손잡이는 탭바보다 앞에서 파랗게 */
-.guide-bubble.guide-at-drawer { bottom: calc(var(--tabbar-space) + 32px); }
 .guide-bubble.guide-at-drawer::after { left: 50%; }
-body:has(.guide-at-drawer) > .drawer-handle { z-index: 28; }
 body:has(.guide-at-drawer) > .drawer-handle span { background: var(--blue); }
 
 /* 알림 안내와 기기 수: 한 카드, 왼쪽 정렬 */

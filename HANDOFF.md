@@ -1,7 +1,7 @@
 # 퍼키 리뉴얼 인수인계 (2026-12-27)
 
-**서버는 `3e2a1c7`이다.** https://perky.chakchakstudio.com 과 https://chakchakstudio.com 모두 퍼키다.
-`main`에는 아직 배포하지 않은 수정(`5fef5b3`, `c1b3a19`)이 있다. 다음 작업은 `main`에서 한다.
+**서버는 `2115bf8`이다.** https://perky.chakchakstudio.com 과 https://chakchakstudio.com 모두 퍼키다.
+다음 작업은 `main`에서 한다.
 
 ## 1. 끝낸 것
 - 1일차: 서버 준비(컬럼 2개), 공통 요소, 홈, 직접 정리, 보관함·폴더, 검색
@@ -40,9 +40,9 @@
 - 사진 응답은 `Cache-Control: private, max-age=86400`. 로그아웃·삭제 뒤에도 그 기기에 최대 하루 남을 수 있다.
 - 원인: 홈 카드(너비 66px)가 2MB 안팎의 원본을 `no-store`로 매번 받았다. 서버 CPU·메모리·응답 시간은 정상이었다.
 
-### 입력칸과 안내 번쩍임 (**배포 대기**)
+### 입력칸과 안내 번쩍임 (2026-12-27, `2115bf8`)
 - 회원 탈퇴 2곳의 비밀번호 칸을 로그인과 같은 모양으로 (`.field` 규칙이 겹쳐 입력칸이 밀려났다)
-- 첫 방문 안내가 있는 화면을 떠날 때 화면 페이드를 건너뜀(아이폰 상단 흰 번쩍임)
+- 첫 방문 안내가 있는 화면을 떠날 때 화면 페이드를 건너뜀(아이폰 상단 흰 번쩍임). 들어갈 때는 남아 있었고 그 뒤에 고쳤다
 - 이메일·비밀번호 칸에 '이메일 입력'·'비밀번호 입력', 가입에는 비밀번호 조건
 
 ## 2. 확인하지 못한 것
@@ -93,7 +93,8 @@
    - 운영 확인: perky의 공개 화면 200, Let's Encrypt 인증서(2027-03-27까지), `http`→`https`, 기존 주소와 `www` 동작 그대로, 앱 로그에 ERROR·WARN 없음.
 10. `fix/image-thumbnails`를 병합해 `3e2a1c7`을 배포했다(`./scripts/deploy.sh`, 사용자가 실행). DB와 배포 구성 변경 없음. 테스트 566개, 실패 0, 건너뜀 1.
     - 운영 확인: 두 주소의 `/login`·CSS 200, 로그인 없는 썸네일 요청은 로그인으로 이동, 앱 로그에 ERROR·WARN 없음. 로그인한 상태의 속도는 확인하지 못했다.
-11. `fix/withdraw-input-guide-flash`를 `main`에 병합했다. DB와 배포 구성 변경 없음. 테스트 567개, 실패 0, 건너뜀 1. **아직 배포 전.**
+11. `fix/withdraw-input-guide-flash`를 `main`에 병합했다. DB와 배포 구성 변경 없음. 테스트 567개, 실패 0, 건너뜀 1. 이어서 `2115bf8`을 배포했다(`./scripts/deploy.sh`, 사용자가 실행).
+    - 운영 확인: 두 주소의 `/login` 200과 새 안내 문구, 앱 로그에 ERROR·WARN 없음.
 
 다음 갱신은 스키마가 바뀌지 않으면 `./scripts/deploy.sh`를 사용자가 직접 실행한다.
 
@@ -104,7 +105,7 @@
 
 | 이미지 태그 | 커밋 | 내용 |
 |---|---|---|
-| `previous` | `584c6c0` | 썸네일 배포 전 (다음 배포를 하면 `3e2a1c7`로 바뀐다) |
+| `previous` | `3e2a1c7` | 입력칸 수정 전 |
 | `pre-renewal` | `79411b4` | 리뉴얼 전 앱 |
 
 - 앱만: `APP_TAG=previous docker compose up -d app` (또는 `APP_TAG=pre-renewal`). `APP_TAG` 없이 `docker compose up -d`를 하면 새 앱이 다시 올라온다.

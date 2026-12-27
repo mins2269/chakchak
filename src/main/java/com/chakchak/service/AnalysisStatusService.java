@@ -46,15 +46,16 @@ public class AnalysisStatusService {
 
     private AnalysisStatusItem toItem(Screenshot screenshot, AnalysisResult result) {
         if (screenshot.getStatus() == ScreenshotStatus.ANALYZING) {
-            return new AnalysisStatusItem(screenshot.getId(), AnalysisProgress.ANALYZING, "분석 중이에요.");
+            return new AnalysisStatusItem(screenshot.getId(), AnalysisProgress.ANALYZING, "분석 중이에요.", false);
         }
         if (screenshot.getStatus() == ScreenshotStatus.REVIEW_PENDING) {
-            return new AnalysisStatusItem(screenshot.getId(), AnalysisProgress.REVIEW_READY, "확인할 수 있어요.");
+            return new AnalysisStatusItem(screenshot.getId(), AnalysisProgress.REVIEW_READY, "확인할 수 있어요.", false);
         }
         if (screenshot.getStatus() == ScreenshotStatus.ANALYSIS_FAILED) {
-            return new AnalysisStatusItem(screenshot.getId(), AnalysisProgress.FAILED, failureMessage(screenshot, result));
+            return new AnalysisStatusItem(screenshot.getId(), AnalysisProgress.FAILED, failureMessage(screenshot, result),
+                    screenshot.canRequestAnalysis(result));
         }
-        return new AnalysisStatusItem(screenshot.getId(), AnalysisProgress.OTHER, "");
+        return new AnalysisStatusItem(screenshot.getId(), AnalysisProgress.OTHER, "", false);
     }
 
     private String failureMessage(Screenshot screenshot, AnalysisResult result) {

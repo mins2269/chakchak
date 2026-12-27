@@ -1,57 +1,57 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('AI 모드 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('퍼키에게 맡기기 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page">
-    <a class="back topbar" th:href="@{/}">‹ 홈</a>
-    <h1 class="title" th:text="${later} ? 'AI 모드 - 나중에' : 'AI 모드 - 미정리'">AI 모드</h1>
+<main class="page flow">
+    <header class="bar">
+        <a class="chevron" th:href="@{/}" aria-label="뒤로">‹</a>
+        <h1>퍼키에게 맡기기</h1>
+    </header>
+    <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
-    <p class="sub" th:text="|한 번에 최대 ${select.maxItems}장까지 분석할 수 있어요.|"></p>
-    <p class="sub" th:text="|오늘 ${select.remainingToday}장 남음|"></p>
+    <p class="note">사진을 눌러 선택해 주세요.<br><th:block th:text="|한 번에 ${select.maxItems}장, 하루 ${select.dailyLimit}장까지예요.|"></th:block></p>
+    <p class="note" th:if="${select.remainingToday < select.dailyLimit}" th:text="|오늘 ${select.remainingToday}장 남음|"></p>
     <p class="box" role="status" th:if="${select.remainingToday == 0 and error != select.limitMessage}"
        th:text="${select.limitMessage}"></p>
-    <p class="sub" th:if="${select.analyzingCount > 0}" th:text="|분석 중인 스크린샷 ${select.analyzingCount}장은 선택할 수 없어요.|"></p>
-    <a class="row row-chevron" th:href="@{/ai/review}">분석을 마친 결과 확인하기</a>
+    <p class="note" th:if="${select.analyzingCount > 0}" th:text="|분석 중인 사진 ${select.analyzingCount}장은 선택할 수 없어요.|"></p>
+    <a class="btn btn-secondary btn-mid" th:if="${select.reviewCount > 0}" th:href="@{/ai/review}"
+       th:text="|퍼키의 제안 ${select.reviewCount}장 확인하기|"></a>
 
-    <p class="box" th:if="${#lists.isEmpty(select.items)}">AI로 분석할 스크린샷이 없습니다.</p>
-
-    <form id="ai-select" class="stack grow" th:action="@{/ai/request}" method="post" th:data-max="${select.maxItems}"
-          th:attr="data-remaining=${select.remainingToday}"
-          th:unless="${#lists.isEmpty(select.items)}">
-        <input type="hidden" name="later" th:value="${later}">
-        <div class="select-bar">
-            <span><span id="selected-count">0</span><span th:text="|장 선택 (최대 ${select.maxItems}장)|"></span></span>
-            <span class="select-buttons">
-                <button type="button" id="select-all" class="btn btn-secondary btn-small" hidden>전체 선택</button>
-                <button type="button" id="clear-all" class="btn btn-secondary btn-small" hidden>선택 해제</button>
-            </span>
+    <th:block th:if="${#lists.isEmpty(select.items)}">
+        <p class="empty">AI로 분석할 사진이 없어요.</p>
+        <a class="btn flow-bottom" th:href="@{/}">홈으로</a>
+    </th:block>
+    <th:block th:unless="${#lists.isEmpty(select.items)}">
+        <form id="ai-select" th:action="@{/ai/request}" method="post" th:data-max="${select.maxItems}"
+              th:attr="data-remaining=${select.remainingToday}">
+            <input type="hidden" name="later" th:value="${later}">
+            <p id="select-notice" class="note center" role="status"></p>
+            <ul class="shots two">
+                <li class="shot" th:each="item : ${select.items}">
+                    <label th:attr="aria-label=|사진 ${itemStat.count}, 촬영일 ${item.takenOn}|">
+                        <input type="checkbox" name="item" th:value="${item.id}" th:disabled="${!item.selectable()}"
+                               th:attr="data-counted=${item.counted}">
+                        <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="" loading="lazy">
+                        <span class="mark" th:if="${item.selectable()}" aria-hidden="true"></span>
+                        <th:block th:switch="${item.state.name()}">
+                            <span class="state" th:case="'RETRYABLE'">다시 분석 (1회)</span>
+                            <span class="state" th:case="'HAS_SUGGESTION'">제안이 있어요</span>
+                            <span class="state" th:case="'FAILED_FINAL'">직접 정리해 주세요</span>
+                            <th:block th:case="'NEW'"></th:block>
+                            <span class="state" th:case="*">선택할 수 없어요</span>
+                        </th:block>
+                    </label>
+                </li>
+            </ul>
+        </form>
+        <div class="flow-bottom">
+            <button type="submit" form="ai-select" id="ai-go">선택한 사진 AI 분석</button>
+            <a class="btn-text" id="ai-manual" th:href="@{/pick}">직접 정리하기</a>
         </div>
-        <p id="select-notice" class="status" role="status"></p>
-        <ul class="grid">
-            <li th:each="item : ${select.items}">
-                <label class="tile">
-                    <input type="checkbox" name="item" th:value="${item.id}" th:disabled="${!item.selectable()}"
-                           th:attr="data-counted=${item.counted}">
-                    <span class="tile-picture"><img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy"></span>
-                    <span class="tile-date" th:text="|촬영일 ${item.takenOn}|"></span>
-                    <span class="tile-state" th:switch="${item.state.name()}">
-                        <span th:case="'NEW'">새로 분석</span>
-                        <span th:case="'RETRYABLE'">분석 실패 - 다시 분석할 수 있어요 (1회)</span>
-                        <span th:case="'HAS_SUGGESTION'">분석 결과가 있어요 - 바로 확인</span>
-                        <span th:case="'FAILED_FINAL'">분석 실패 - 직접 정리해 주세요</span>
-                        <span th:case="*">선택할 수 없어요</span>
-                    </span>
-                </label>
-            </li>
-        </ul>
-        <div class="spacer"></div>
-        <div class="sticky-actions"><button type="submit">선택한 사진 AI 분석</button></div>
-    </form>
-
-    <a class="text-link" th:href="@{/pick}">직접 정리하기</a>
+    </th:block>
 </main>
 <script th:src="@{/js/ai-select.js}"></script>
 </body>

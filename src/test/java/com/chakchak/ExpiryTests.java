@@ -173,12 +173,14 @@ class ExpiryTests extends IntegrationTest {
         assertThat(items.getFirst().expiry().label()).isEqualTo("2099-12-31");
         mockMvc.perform(get("/ai/review").with(user(me)))
                 .andExpect(content().string(containsString("name=\"expiry-choice-" + untouched.getId() + "\"")))
-                .andExpect(content().string(containsString("id=\"expiry-sheet\"")));
+                .andExpect(content().string(containsString("value=\"2099-12-31\"")));
 
         mockMvc.perform(post("/ai/review/apply").with(user(me)).with(csrf())
                         .param("item", items.get(0).id() + "_" + items.get(0).version(),
                                 items.get(1).id() + "_" + items.get(1).version())
                         .param("action-" + untouched.getId(), "ORGANIZE")
+                        .param("title-" + untouched.getId(), "교환권")
+                        .param("title-" + registered.getId(), "교환권")
                         .param("category-" + untouched.getId(), category(me, "쿠폰").getId().toString())
                         .param("expiry-choice-" + untouched.getId(), "")
                         .param("expiry-date-" + untouched.getId(), "")

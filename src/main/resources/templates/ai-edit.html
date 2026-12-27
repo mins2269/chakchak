@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('고치기 - 착착', '#ffffff')}"></th:block>
+</head>
+<body class="glow">
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page flow organize">
+    <header class="bar">
+        <a class="chevron" th:href="@{/ai/review}" aria-label="이전으로">‹</a>
+        <h1>고치기</h1>
+    </header>
+    <form class="organize-item" id="ai-edit" th:action="@{/ai/review/{id}(id=${item.id})}" method="post" novalidate>
+        <img class="organize-photo" th:src="@{/screenshots/{id}/image(id=${item.id})}" th:attr="alt=|고칠 사진, 촬영일 ${item.takenOn}|">
+        <div class="folder-chips" role="radiogroup" aria-label="폴더 선택">
+            <label class="glass" th:each="category : ${categories}">
+                <input type="radio" name="categoryId" th:value="${category.id}" th:checked="${category.id == item.categoryId}"
+                       th:attr="data-alert=${category.alertEnabled}">
+                <svg th:replace="~{fragments/icons :: icon(${category.icon}, 22)}"></svg>
+                <span th:text="${category.name}"></span>
+            </label>
+        </div>
+        <label class="field expiry-field" hidden>만료 알림
+            <input type="date" name="expiryDate" aria-label="만료일" th:value="${item.dateInput()}"></label>
+        <p class="note" th:if="${item.expiry.aiDate != null and item.evidence != null}">퍼키가 읽은 문장: <q th:text="${item.evidence}"></q></p>
+        <p class="past-date" role="status" hidden>지난 날짜예요.</p>
+        <input class="field" name="title" maxlength="200" aria-label="제목" placeholder="제목 (필수)" th:value="${item.title}">
+        <input class="field" name="memo" maxlength="1000" aria-label="메모" placeholder="메모 (선택)" th:value="${item.memo}">
+        <p class="alert" role="alert" th:text="${error}" th:hidden="${error == null}"></p>
+        <button type="submit" class="organize-done">완료</button>
+        <div class="organize-links">
+            <button type="submit" class="btn-text text-sub" th:formaction="@{/ai/review/{id}/later(id=${item.id})}">나중에</button>
+            <button type="button" class="btn-text text-danger" data-sheet-open="delete-sheet" aria-haspopup="dialog">삭제</button>
+        </div>
+    </form>
+</main>
+<div id="delete-sheet" class="sheet-layer" hidden th:with="pending=${item.expiry.savedStatus.name() == 'CONFIRMED'}">
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="delete-heading" class="sheet-heading">1장을 삭제하시겠어요?</h2>
+        <p class="sheet-text">퍼키에 저장한 이미지와 정보를 지워요. 사진의 원본은 남아 있어요.</p>
+        <form class="actions" th:action="@{/ai/review/{id}/delete(id=${item.id})}" method="post">
+            <p class="box box-danger" th:if="${pending}">만료일이 있는 사진이에요. 삭제하면 만료 알림도 함께 사라져요.</p>
+            <input type="hidden" name="deleteAck" th:value="${pending} ? 1 : 0">
+            <button type="submit" class="btn-danger btn-no-icon">삭제</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </form>
+    </div>
+</div>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/ai-edit.js}"></script>
+</body>
+</html>

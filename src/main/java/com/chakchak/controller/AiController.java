@@ -8,8 +8,6 @@ import com.chakchak.dto.AnalysisStatus;
 import com.chakchak.dto.AnalysisPlan;
 import com.chakchak.dto.ApplySummary;
 import com.chakchak.dto.ReviewDecision;
-import com.chakchak.dto.ReviewItem;
-import com.chakchak.dto.ReviewSession;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.AiConsentRequiredException;
 import com.chakchak.service.AiReviewService;
@@ -20,9 +18,13 @@ import com.chakchak.service.CategoryRequiredException;
 import com.chakchak.service.CategoryService;
 import com.chakchak.service.ResultChangedException;
 import java.time.LocalDate;
+import com.chakchak.dto.AnalysisProgress;
+import com.chakchak.dto.AnalysisStatusItem;
+import com.chakchak.service.DeleteService;
+import com.chakchak.service.ExpiryWarningRequiredException;
+import org.springframework.web.bind.annotation.PathVariable;
 import java.time.format.DateTimeParseException;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +49,7 @@ public class AiController {
     private final AnalysisStatusService analysisStatusService;
     private final AiReviewService aiReviewService;
     private final CategoryService categoryService;
+    private final DeleteService deleteService;
 
     @GetMapping("/ai")
     public String select(@AuthenticationPrincipal LoginUser loginUser,
@@ -96,8 +99,16 @@ public class AiController {
     @GetMapping("/ai/status")
     public String status(@AuthenticationPrincipal LoginUser loginUser,
                          @RequestParam(value = "item", defaultValue = "") List<Long> items, Model model) {
+        AnalysisStatus status = analysisStatusService.status(loginUser.getId(), items);
+        if (status.analyzing() == 0 && status.failed() == 0) {
+            return status.reviewReady() > 0 ? "redirect:/ai/review" : "redirect:/ai";
+        }
         model.addAttribute("items", items);
-        model.addAttribute("status", analysisStatusService.status(loginUser.getId(), items));
+        model.addAttribute("status", status);
+        model.addAttribute("retry", status.items().stream()
+                .filter(AnalysisStatusItem::retryable).map(AnalysisStatusItem::id).toList());
+        model.addAttribute("failed", status.items().stream()
+                .filter(item -> item.progress() == AnalysisProgress.FAILED).toList());
         return "ai-status";
     }
 
@@ -109,63 +120,119 @@ public class AiController {
         return analysisStatusService.status(loginUser.getId(), items);
     }
 
+    /** 분석 중 화면의 [취소] */
+    @PostMapping("/ai/cancel")
+    public String cancel(@AuthenticationPrincipal LoginUser loginUser,
+                         @RequestParam(value = "item", defaultValue = "") List<Long> items,
+                         RedirectAttributes redirectAttributes) {
+        analysisRequestService.cancel(loginUser.getId(), items);
+        redirectAttributes.addFlashAttribute("message", "분석을 취소했어요.");
+        return "redirect:/ai";
+    }
+
     /** 분석을 마친(검토 대기) 항목의 최종 확인 화면 */
     @GetMapping("/ai/review")
     public String review(@AuthenticationPrincipal LoginUser loginUser, Model model) {
-        showReview(loginUser, aiReviewService.open(loginUser.getId()), model);
+        // 타임리프의 session은 HTTP 세션을 가리키므로 다른 이름을 쓴다.
+        model.addAttribute("review", aiReviewService.open(loginUser.getId()));
         return "ai-review";
     }
 
+    /** '고치기' 화면 */
+    @GetMapping("/ai/review/{id}")
+    public String edit(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id, Model model,
+                       RedirectAttributes redirectAttributes) {
+        try {
+            model.addAttribute("item", aiReviewService.find(loginUser.getId(), id));
+        } catch (ResultChangedException e) {
+            return changed(redirectAttributes);
+        }
+        model.addAttribute("categories", categoryService.findMine(loginUser.getId()));
+        return "ai-edit";
+    }
+
+    @PostMapping("/ai/review/{id}")
+    public String saveEdit(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
+                           @RequestParam(required = false) Long categoryId,
+                           @RequestParam(defaultValue = "") String title, @RequestParam(defaultValue = "") String memo,
+                           @RequestParam(required = false) LocalDate expiryDate,
+                           RedirectAttributes redirectAttributes) {
+        try {
+            aiReviewService.edit(loginUser.getId(), id, categoryId, title, memo, expiryDate);
+        } catch (ResultChangedException e) {
+            return changed(redirectAttributes);
+        } catch (InvalidDraftException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/ai/review/" + id;
+        }
+        return "redirect:/ai/review";
+    }
+
+    @PostMapping("/ai/review/{id}/later")
+    public String postpone(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
+                           @RequestParam(required = false) Long categoryId,
+                           @RequestParam(defaultValue = "") String title, @RequestParam(defaultValue = "") String memo,
+                           RedirectAttributes redirectAttributes) {
+        try {
+            aiReviewService.postpone(loginUser.getId(), id, categoryId, title, memo);
+        } catch (ResultChangedException e) {
+            return changed(redirectAttributes);
+        } catch (InvalidDraftException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/ai/review/" + id;
+        }
+        return "redirect:/ai/review";
+    }
+
+    @PostMapping("/ai/review/{id}/delete")
+    public String deleteOne(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
+                            @RequestParam(name = "deleteAck", defaultValue = "0") int seen,
+                            RedirectAttributes redirectAttributes) {
+        try {
+            deleteService.delete(loginUser.getId(), id, seen);
+        } catch (ExpiryWarningRequiredException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/ai/review/" + id;
+        }
+        redirectAttributes.addFlashAttribute("message", "삭제했어요. 사진의 원본은 남아 있어요.");
+        return "redirect:/ai/review";
+    }
+
     /**
-     * '정리 적용'. 항목마다 결정과 입력값을 받는다.
+     * '이대로 정리하기'. 항목마다 목록에 보여준 값을 받는다.
      *
-     * @param params item=스크린샷id_제안버전, 그리고 항목마다 action-id, category-id, title-id, tags-id, memo-id,
+     * @param params item=스크린샷id_제안버전, 그리고 항목마다 action-id, category-id, title-id, memo-id,
      *               expiry-choice-id, expiry-date-id
      */
     @PostMapping("/ai/review/apply")
     public String applyReview(@AuthenticationPrincipal LoginUser loginUser,
                               @RequestParam MultiValueMap<String, String> params,
-                              Model model, RedirectAttributes redirectAttributes) {
+                              RedirectAttributes redirectAttributes) {
         List<ReviewDecision> decisions = params.getOrDefault("item", List.of()).stream()
                 .map(value -> toDecision(value, params)).toList();
         try {
             ApplySummary summary = aiReviewService.apply(loginUser.getId(), decisions);
-            redirectAttributes.addFlashAttribute("message", "정리 %d장, 나중에 %d장, 삭제 %d장을 적용했습니다."
-                    .formatted(summary.organized(), summary.later(), summary.deleted())
-                    + (summary.deleted() > 0 ? " 사진의 원본은 남아 있어요." : ""));
-            return "redirect:/";
+            redirectAttributes.addFlashAttribute("summary", summary);
+            return "redirect:/ai/done";
         } catch (ResultChangedException e) {
-            redirectAttributes.addFlashAttribute("error", "이미 적용했거나 분석 결과가 바뀌었습니다. 다시 확인해 주세요.");
-            return "redirect:/ai/review";
+            return changed(redirectAttributes);
         } catch (CategoryRequiredException e) {
-            return reshow(loginUser, decisions, "폴더를 골라 주세요. 정리하지 않을 항목은 '나중에'나 '삭제'를 고를 수 있어요.", model);
+            redirectAttributes.addFlashAttribute("error", "폴더를 골라 주세요.");
         } catch (InvalidDraftException e) {
-            return reshow(loginUser, decisions, e.getMessage(), model);
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
+        return "redirect:/ai/review";
     }
 
-    /** 입력한 값을 그대로 둔 채 오류를 알려준다. */
-    private String reshow(LoginUser loginUser, List<ReviewDecision> decisions, String error, Model model) {
-        Map<Long, ReviewDecision> byId = new java.util.HashMap<>();
-        decisions.forEach(decision -> byId.put(decision.screenshotId(), decision));
-        ReviewSession session = aiReviewService.open(loginUser.getId());
-        List<ReviewItem> items = session.items().stream()
-                .map(item -> byId.containsKey(item.id())
-                        ? item.withInput(byId.get(item.id()).action(), byId.get(item.id()).categoryId(),
-                        nullToEmpty(byId.get(item.id()).tags()),
-                        nullToEmpty(byId.get(item.id()).memo()), byId.get(item.id()).expiryChoice(),
-                        byId.get(item.id()).expiryDate())
-                        : item)
-                .toList();
-        model.addAttribute("error", error);
-        showReview(loginUser, new ReviewSession(items, session.pendingCount()), model);
-        return "ai-review";
+    /** 적용 직후의 짧은 완료 화면. 새로 열면 홈으로 보낸다. */
+    @GetMapping("/ai/done")
+    public String done(Model model) {
+        return model.containsAttribute("summary") ? "ai-done" : "redirect:/";
     }
 
-    private void showReview(LoginUser loginUser, ReviewSession session, Model model) {
-        // 타임리프의 session은 HTTP 세션을 가리키므로 다른 이름을 쓴다.
-        model.addAttribute("review", session);
-        model.addAttribute("categories", categoryService.findMine(loginUser.getId()));
+    private String changed(RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", "이미 적용했거나 분석 결과가 바뀌었습니다. 다시 확인해 주세요.");
+        return "redirect:/ai/review";
     }
 
     private ReviewDecision toDecision(String value, MultiValueMap<String, String> params) {
@@ -180,7 +247,7 @@ public class AiController {
                 }
                 return new ReviewDecision(id, Long.parseLong(parts[1]), DraftAction.valueOf(action),
                         category == null || category.isBlank() ? null : Long.parseLong(category),
-                        params.getFirst("tags-" + id), params.getFirst("memo-" + id),
+                        params.getFirst("title-" + id), params.getFirst("memo-" + id),
                         blankToNull(params.getFirst("expiry-choice-" + id), ExpiryChoice::valueOf),
                         blankToNull(params.getFirst("expiry-date-" + id), LocalDate::parse));
             }
@@ -192,9 +259,5 @@ public class AiController {
 
     private static <T> T blankToNull(String value, Function<String, T> parser) {
         return value == null || value.isBlank() ? null : parser.apply(value);
-    }
-
-    private static String nullToEmpty(String value) {
-        return value == null ? "" : value;
     }
 }

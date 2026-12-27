@@ -406,3 +406,20 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .auth-field input[type] { height: 48px; padding: 0 18px; border: 1px solid var(--glass-edge); border-radius: 24px; background: var(--glass); box-shadow: var(--glass-shadow); font-size: 16px; font-weight: 400; }
 .check-round input { width: 22px; height: 22px; flex-shrink: 0; margin: 0; border: 1.5px solid #c9ccd3; border-radius: 50%; background: #fff center / 14px no-repeat; -webkit-appearance: none; appearance: none; }
 .check-round input:checked { border-color: var(--blue); background-color: var(--blue); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5'/%3E%3C/svg%3E"); }
+
+/* ---- 퍼키에게 맡기기 ---- */
+.ai-heading { font-size: 21px; font-weight: 900; line-height: 1.45; }
+.ai-notice { display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.65; color: #3a3a3f; }
+.ai-wait { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.ai-wait h1 { font-size: 21px; font-weight: 900; }
+.ai-wait p { color: var(--muted); font-size: 14px; }
+.ai-stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 100%; height: 300px; }
+.ai-stage .jp { position: relative; z-index: 1; display: block; }
+.ai-stage .sh { width: 100px; height: 12px; margin-top: 6px; border-radius: 50%; background: rgba(20, 40, 90, .18); }
+.fl { position: absolute; left: 50%; top: 60%; width: 66px; height: 92px; margin: -46px 0 0 -33px; border-radius: 12px; object-fit: cover; box-shadow: 0 8px 20px rgba(20, 40, 90, .18); opacity: 0; }
+.ai-bar { width: 200px; height: 6px; overflow: hidden; border-radius: 3px; background: #e1e5ee; }
+.ai-bar span { display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--blue); }
+.dt { display: inline-block; }
+.done-list span.glass { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 20px; }
+.done-list small.text-danger { color: var(--danger); font-weight: 700; }
+.flow-bottom form > button { width: 100%; }

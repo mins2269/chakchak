@@ -1,51 +1,32 @@
-// 분석이 끝날 때까지 몇 초마다 상태를 다시 읽는다. 읽지 못해도 새로고침 링크로 확인할 수 있다.
-(function () {
+// 분석이 끝날 때까지 상태를 다시 읽는다. 실패가 있으면 서버가 그린 실패 화면을, 없으면 최종 확인을 연다.
+(() => {
     const root = document.getElementById('ai-status');
     if (!root) {
         return;
     }
-    const summary = document.getElementById('status-summary');
-    let timer = null;
-
-    function render(status) {
-        summary.textContent = '분석 중 ' + status.analyzing + '장 · 확인할 수 있는 것 '
-                + status.reviewReady + '장 · 실패 ' + status.failed + '장';
-        status.items.forEach(function (item) {
-            const row = root.querySelector('li[data-id="' + item.id + '"] .item-message');
-            const manual = root.querySelector('li[data-id="' + item.id + '"] .manual');
-            if (row) {
-                row.textContent = item.message;
-            }
-            if (manual) {
-                manual.hidden = item.progress !== 'FAILED';
-            }
-        });
-        const reviewLink = document.getElementById('review-link');
-        if (reviewLink) {
-            reviewLink.hidden = status.reviewReady === 0;
-        }
-    }
+    const error = document.getElementById('status-error');
 
     function poll() {
-        fetch(root.dataset.url, {headers: {'Accept': 'application/json'}, credentials: 'same-origin'})
-            .then(function (response) {
+        fetch(root.dataset.url, {headers: {'Accept': 'application/json'}, redirect: 'error'})
+            .then(response => {
                 if (!response.ok) {
                     throw new Error('status ' + response.status);
                 }
                 return response.json();
             })
-            .then(function (status) {
-                render(status);
+            .then(status => {
                 if (status.analyzing > 0) {
-                    timer = setTimeout(poll, 3000);
+                    setTimeout(poll, 2000);
+                } else if (status.failed === 0 && status.reviewReady > 0) {
+                    location.replace('/ai/review');
+                } else {
+                    location.reload();
                 }
             })
-            .catch(function () {
-                summary.textContent = '상태를 불러오지 못했어요. 새로고침해 주세요.';
+            .catch(() => {
+                error.hidden = false;
             });
     }
 
-    if (/분석 중 [1-9]/.test(summary.textContent)) {
-        timer = setTimeout(poll, 3000);
-    }
+    setTimeout(poll, 1500);
 })();

@@ -39,7 +39,7 @@ public class AnalysisRequestService {
 
     public static final int MAX_ITEMS = 20;
     public static final String USER_LIMIT_MESSAGE =
-            "오늘 AI 분석 한도를 다 썼어요. 사용자 모드로 직접 정리하거나 내일 다시 이용해 주세요.";
+            "오늘 AI 분석 한도를 다 썼어요. 직접 정리하거나 내일 다시 이용해 주세요.";
     private static final List<ScreenshotStatus> LISTED = List.of(
             ScreenshotStatus.UNORGANIZED, ScreenshotStatus.ANALYSIS_FAILED, ScreenshotStatus.REVIEW_PENDING);
 
@@ -73,8 +73,9 @@ public class AnalysisRequestService {
                 .toList();
         boolean agreed = userRepository.findById(userId).orElseThrow().hasAgreedToAi();
         int analyzing = (int) screenshotRepository.countByUserIdAndStatus(userId, ScreenshotStatus.ANALYZING);
-        return new AnalysisSelect(items, analyzing, agreed, MAX_ITEMS, remainingToday(userId, sentToday),
-                USER_LIMIT_MESSAGE);
+        int pending = (int) screenshotRepository.countByUserIdAndStatus(userId, ScreenshotStatus.REVIEW_PENDING);
+        return new AnalysisSelect(items, analyzing, pending, agreed, MAX_ITEMS, remainingToday(userId, sentToday),
+                userAiQuota.dailyLimit(), USER_LIMIT_MESSAGE);
     }
 
     /**
@@ -169,7 +170,7 @@ public class AnalysisRequestService {
                     .count();
             if (aiCallBudget.remaining() < needAi) {
                 throw new AnalysisRequestException(
-                        "오늘은 AI 분석 호출 한도가 부족해요. 사용자 모드로 정리하거나 내일 다시 시도해 주세요.");
+                        "오늘은 AI 분석 호출 한도가 부족해요. 직접 정리하거나 내일 다시 시도해 주세요.");
             }
             Instant now = Instant.now();
             List<AnalysisTask> tasks = new ArrayList<>();
@@ -187,6 +188,20 @@ public class AnalysisRequestService {
             }
             dispatchAfterCommit(tasks);
             return new AnalysisRequestResult(tasks, reviewReady);
+        });
+    }
+
+    /**
+     * 분석 취소. 결과를 버리고 미정리로 되돌린다. 늦게 도착한 응답은 요청 식별값이 달라 버려진다.
+     * 이미 AI에 보낸 사진은 오늘 한도에서 빠진 채로 남고, 아직 보내지 않은 사진은 세지 않는다.
+     * 본인의 것이 아닌 id는 건너뛴다.
+     */
+    public void cancel(Long userId, List<Long> screenshotIds) {
+        transactionTemplate.executeWithoutResult(status -> {
+            userRepository.findByIdForUpdate(userId).orElseThrow();
+            screenshotIds.stream().distinct().sorted().limit(MAX_ITEMS)
+                    .forEach(id -> screenshotRepository.findForUpdate(id, userId)
+                            .ifPresent(Screenshot::discardAnalysis));
         });
     }
 

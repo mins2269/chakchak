@@ -1,5 +1,7 @@
 package com.chakchak.service;
 
+import com.chakchak.domain.InvalidDraftException;
+import com.chakchak.domain.ExpiryChoice;
 import com.chakchak.domain.AnalysisResult;
 import com.chakchak.domain.Category;
 import com.chakchak.domain.Draft;
@@ -7,9 +9,6 @@ import com.chakchak.domain.DraftAction;
 import com.chakchak.domain.ExpirySelection;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.ScreenshotStatus;
-import com.chakchak.domain.Tag;
-import com.chakchak.domain.TagNames;
-import com.chakchak.domain.User;
 import com.chakchak.dto.ApplySummary;
 import com.chakchak.dto.ExpiryField;
 import com.chakchak.dto.ReviewDecision;
@@ -20,13 +19,11 @@ import com.chakchak.repository.DraftRepository;
 import com.chakchak.repository.ScreenshotRepository;
 import com.chakchak.repository.UserRepository;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -50,7 +47,6 @@ public class AiReviewService {
     private final AnalysisResultRepository analysisResultRepository;
     private final DraftRepository draftRepository;
     private final CategoryService categoryService;
-    private final TagResolver tagResolver;
     private final ScreenshotRemover screenshotRemover;
     private final FileStorage fileStorage;
     private final TransactionTemplate transactionTemplate;
@@ -58,7 +54,7 @@ public class AiReviewService {
 
     /**
      * 확인을 기다리는 항목을 오래된 순으로 최대 {@value #MAX_ITEMS}장 보여준다.
-     * 사용자 모드에서 적어 둔 값이 있으면 그것을 먼저 쓰고 빈 곳만 AI 제안으로 채운다. '나중에'·삭제 선택은 정리로 되돌린다.
+     * '고치기'에서 바꾼 값이 있으면 그것을 먼저 쓰고 빈 곳만 AI 제안으로 채운다.
      */
     @Transactional(readOnly = true)
     public ReviewSession open(Long userId) {
@@ -79,6 +75,62 @@ public class AiReviewService {
         return new ReviewSession(items, pending.size());
     }
 
+    /** 확인을 기다리는 본인의 한 장 */
+    @Transactional(readOnly = true)
+    public ReviewItem find(Long userId, Long screenshotId) {
+        Screenshot screenshot = screenshotRepository.findByIdAndUserId(screenshotId, userId)
+                .orElseThrow(ResultChangedException::new);
+        AnalysisResult result = analysisResultRepository.findById(screenshotId).orElse(null);
+        if (screenshot.getStatus() != ScreenshotStatus.REVIEW_PENDING || result == null || !result.isReusable()) {
+            throw new ResultChangedException();
+        }
+        return toItem(screenshot, result, draftRepository.findById(screenshotId).orElse(null));
+    }
+
+    /** '고치기'의 [완료]. 초안만 바꾸며 스크린샷은 '이대로 정리하기'를 눌러야 바뀐다. */
+    @Transactional
+    public void edit(Long userId, Long screenshotId, Long categoryId, String title, String memo, LocalDate date) {
+        Screenshot screenshot = lockPending(userId, screenshotId);
+        if (categoryId == null) {
+            throw new InvalidDraftException("폴더를 골라 주세요.");
+        }
+        if (Screenshot.normalizeTitle(title) == null) {
+            throw new InvalidDraftException("제목을 넣어 주세요.");
+        }
+        Category category = categoryService.getOwned(userId, categoryId);
+        // 날짜를 비우면 AI가 읽은 날짜도 등록하지 않고 '확인 필요'에 둔다.
+        ExpirySelection expiry = !category.isAlertEnabled() ? ExpirySelection.NOT_CHOSEN
+                : date == null ? new ExpirySelection(ExpiryChoice.CHECK_LATER, null)
+                : new ExpirySelection(ExpiryChoice.REGISTER, date);
+        Draft draft = draftOf(screenshot);
+        draft.edit(category, title, memo, DraftAction.ORGANIZE, expiry, Instant.now());
+        draftRepository.save(draft);
+    }
+
+    /** '고치기'의 [나중에]. 적어 둔 값은 남기고, 적용할 때 미정리에 남긴다. */
+    @Transactional
+    public void postpone(Long userId, Long screenshotId, Long categoryId, String title, String memo) {
+        Screenshot screenshot = lockPending(userId, screenshotId);
+        Category category = categoryId == null ? null : categoryService.getOwned(userId, categoryId);
+        Draft draft = draftOf(screenshot);
+        draft.edit(category, title, memo, DraftAction.LATER, ExpirySelection.NOT_CHOSEN, Instant.now());
+        draftRepository.save(draft);
+    }
+
+    private Screenshot lockPending(Long userId, Long screenshotId) {
+        userRepository.findByIdForUpdate(userId).orElseThrow();
+        Screenshot screenshot = screenshotRepository.findForUpdate(screenshotId, userId)
+                .orElseThrow(ResultChangedException::new);
+        if (screenshot.getStatus() != ScreenshotStatus.REVIEW_PENDING) {
+            throw new ResultChangedException();
+        }
+        return screenshot;
+    }
+
+    private Draft draftOf(Screenshot screenshot) {
+        return draftRepository.findById(screenshot.getId()).orElseGet(() -> Draft.of(screenshot));
+    }
+
     /**
      * 하나라도 보여준 내용과 다르면 아무것도 적용하지 않는다. 같은 요청이 다시 오면 이미 검토 대기가 아니므로 거절한다.
      *
@@ -92,7 +144,7 @@ public class AiReviewService {
         }
         List<String> filesToDelete = new ArrayList<>();
         ApplySummary summary = transactionTemplate.execute(status -> {
-            User user = userRepository.findByIdForUpdate(userId).orElseThrow();
+            userRepository.findByIdForUpdate(userId).orElseThrow();
             // 잠금 순서를 고정한다.
             List<ReviewDecision> ordered = decisions.stream()
                     .sorted(Comparator.comparing(ReviewDecision::screenshotId)).toList();
@@ -123,11 +175,9 @@ public class AiReviewService {
                     case ORGANIZE -> {
                         screenshot.organize(item.category());
                         applyExpiry(screenshot, item);
-                        // 제목은 화면에 없다. AI가 제안한 제목을 저장하고, 제안이 없으면 있던 것을 둔다.
-                        if (item.result().getTitle() != null) {
-                            screenshot.rename(item.result().getTitle());
-                        }
-                        screenshot.describe(item.memo(), tagResolver.resolve(user, item.tagNames()));
+                        screenshot.rename(item.title());
+                        // AI가 제안한 태그는 저장하지 않는다. 전부터 있던 태그는 그대로 둔다.
+                        screenshot.note(item.memo());
                         item.result().markApplied(now);
                         deleteDraft(draft);
                         organizedIds.add(screenshot.getId());
@@ -136,10 +186,11 @@ public class AiReviewService {
                     case LATER -> {
                         screenshot.moveToLater();
                         applyExpiry(screenshot, item);
-                        // 사용자가 직접 바꾼 태그와 메모만 남긴다. 고치지 않은 AI 태그는 제안에만 남는다.
-                        List<Tag> tags = item.tagsEdited()
-                                ? tagResolver.resolve(user, item.tagNames()) : new ArrayList<>(screenshot.getTags());
-                        screenshot.describe(item.memo(), tags);
+                        // 직접 고친 제목만 남긴다. 고치지 않은 AI 제목은 제안에만 남는다.
+                        if (item.title() != null && !item.title().equals(item.result().getTitle())) {
+                            screenshot.rename(item.title());
+                        }
+                        screenshot.note(item.memo());
                         deleteDraft(draft);
                         later++;
                     }
@@ -155,8 +206,7 @@ public class AiReviewService {
     }
 
     private record Prepared(ReviewDecision decision, Screenshot screenshot, AnalysisResult result, Category category,
-                            List<String> tagNames, String memo, boolean tagsEdited,
-                            ExpirySelection expiry) {
+                            String title, String memo, ExpirySelection expiry) {
     }
 
     private void applyExpiry(Screenshot screenshot, Prepared item) {
@@ -170,12 +220,15 @@ public class AiReviewService {
                 || result.versionToken() != decision.version() || decision.action() == null) {
             throw new ResultChangedException();
         }
-        List<String> tagNames = TagNames.parse(decision.tags());
+        String title = Screenshot.normalizeTitle(decision.title());
         String memo = Draft.normalizeMemo(decision.memo());
         Category category = null;
         if (decision.action() == DraftAction.ORGANIZE) {
             if (decision.categoryId() == null) {
                 throw new CategoryRequiredException();
+            }
+            if (title == null) {
+                throw new InvalidDraftException("제목을 넣어 주세요.");
             }
             // 다른 사용자의 카테고리는 여기서 거절한다.
             category = categoryService.getOwned(userId, decision.categoryId());
@@ -184,14 +237,7 @@ public class AiReviewService {
             category = categoryService.getOwned(userId, decision.categoryId());
         }
         ExpirySelection expiry = new ExpirySelection(decision.expiryChoice(), decision.expiryDate());
-        return new Prepared(decision, screenshot, result, category, tagNames, memo,
-                !sameTags(tagNames, result.tagNames()), expiry);
-    }
-
-    private static boolean sameTags(List<String> posted, List<String> suggested) {
-        Set<String> a = posted.stream().map(tag -> tag.toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
-        Set<String> b = new HashSet<>(suggested.stream().map(tag -> tag.toLowerCase(Locale.ROOT)).toList());
-        return a.equals(b);
+        return new Prepared(decision, screenshot, result, category, title, memo, expiry);
     }
 
     private void deleteDraft(Draft draft) {
@@ -201,15 +247,16 @@ public class AiReviewService {
     }
 
     private ReviewItem toItem(Screenshot screenshot, AnalysisResult result, Draft draft) {
-        boolean fromDraft = draft != null;
-        Category category = fromDraft && draft.getCategory() != null ? draft.getCategory() : result.getCategory();
-        String tags = fromDraft && draft.getTags() != null ? draft.getTags() : result.getTags();
-        String memo = fromDraft && draft.getMemo() != null ? draft.getMemo() : screenshot.getMemo();
-        return new ReviewItem(screenshot.getId(), screenshot.getTakenOn(), result.versionToken(), DraftAction.ORGANIZE,
-                category == null ? null : category.getId(),
-                tags == null ? "" : tags.replace(",", ", "), memo == null ? "" : memo,
-                result.getExpiryDate(), result.getEvidence(), fromDraft,
-                ExpiryField.of(screenshot, result, fromDraft ? draft.getExpiryChoice() : null,
-                        fromDraft ? draft.getExpiryDate() : null));
+        boolean edited = draft != null;
+        Category category = edited && draft.getCategory() != null ? draft.getCategory() : result.getCategory();
+        String title = edited && draft.getTitle() != null ? draft.getTitle()
+                : screenshot.getTitle() != null ? screenshot.getTitle() : result.getTitle();
+        String memo = edited && draft.getMemo() != null ? draft.getMemo() : screenshot.getMemo();
+        DraftAction action = edited && draft.getAction() == DraftAction.LATER ? DraftAction.LATER : DraftAction.ORGANIZE;
+        return new ReviewItem(screenshot.getId(), screenshot.getTakenOn(), result.versionToken(), action,
+                category == null ? null : category.getId(), category == null ? null : category.getName(),
+                category != null && category.isAlertEnabled(), title == null ? "" : title, memo == null ? "" : memo,
+                result.getEvidence(), ExpiryField.of(screenshot, result, edited ? draft.getExpiryChoice() : null,
+                        edited ? draft.getExpiryDate() : null));
     }
 }

@@ -48,7 +48,7 @@ class ButtonStyleTests {
             }
         }
         assertThat(deletes).isGreaterThanOrEqualTo(6);
-        assertThat(cancels).isEqualTo(25);
+        assertThat(cancels).isEqualTo(27);
     }
 
     @Test
@@ -68,20 +68,11 @@ class ButtonStyleTests {
                 .contains(".list-folder { font-size: 16px; font-weight: 700; }")
                 .contains(".list-date { color: var(--sub); font-size: 12px; font-weight: 400; }");
         assertThat(css("pages.css")).contains(".detail-folder { font-size: 17px; font-weight: 700; }");
-        for (String name : List.of("sort-result.html", "ai-review.html")) {
+        for (String name : List.of("sort-result.html")) {
             assertThat(Files.readString(RESOURCES.resolve("templates/" + name))).as(name).contains("list-folder");
         }
         assertThat(Files.readString(RESOURCES.resolve("templates/sort-result.html")))
                 .contains("<p class=\"list-date\"").doesNotContain("<b th:text=\"|촬영일");
-    }
-
-    @Test
-    void AI_최종_확인의_촬영일은_근거_줄_한_곳에만_있다() throws IOException {
-        String review = Files.readString(RESOURCES.resolve("templates/ai-review.html"));
-        assertThat(review).doesNotContain("head-title")
-                .containsOnlyOnce("<span th:text=\"|촬영일 ${item.takenOn}|\"></span>");
-        assertThat(css("pages.css"))
-                .contains(".review-meta { font-size: 12px; line-height: 1.5; color: var(--sub); }");
     }
 
     private static List<Path> templates() throws IOException {

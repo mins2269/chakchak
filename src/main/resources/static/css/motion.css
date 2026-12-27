@@ -46,4 +46,22 @@
     @keyframes card-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
     .upload-button { animation: upload-call 1.3s ease-in-out infinite; }
     @keyframes upload-call { 0%, 100% { scale: 1; translate: 0 0; } 50% { scale: 1.06; translate: 0 -3px; } }
+
+    /* AI 분석 중: 퍼키가 통통 뛰고 사진이 날아 들어간다. */
+    .jp { animation: jp .95s ease-in-out infinite; transform-origin: 50% 100%; }
+    @keyframes jp { 0%, 100% { translate: 0 0; scale: 1.07 .93; } 20% { scale: .96 1.05; } 50% { translate: 0 -34px; scale: 1 1; rotate: -7deg; } 80% { scale: .97 1.04; rotate: 4deg; } }
+    .ai-stage .sh { animation: sh .95s ease-in-out infinite; }
+    @keyframes sh { 0%, 100% { scale: 1; opacity: .5; } 50% { scale: .6; opacity: .2; } }
+    .fl-1 { animation: f1 1.8s ease-in infinite; }
+    .fl-2 { animation: f2 1.8s ease-in .6s infinite; }
+    .fl-3 { animation: f3 1.8s ease-in 1.2s infinite; }
+    @keyframes f1 { 0% { translate: -130px -30px; rotate: -16deg; opacity: 0; } 15%, 75% { opacity: 1; } 100% { translate: 0 10px; rotate: 0deg; scale: .2; opacity: 0; } }
+    @keyframes f2 { 0% { translate: 130px -50px; rotate: 16deg; opacity: 0; } 15%, 75% { opacity: 1; } 100% { translate: 0 10px; rotate: 0deg; scale: .2; opacity: 0; } }
+    @keyframes f3 { 0% { translate: 0 -170px; rotate: 8deg; opacity: 0; } 15%, 75% { opacity: 1; } 100% { translate: 0 10px; rotate: 0deg; scale: .2; opacity: 0; } }
+    .ai-bar span { animation: br 1.4s ease-in-out infinite; }
+    @keyframes br { 0% { translate: -100% 0; } 100% { translate: 260% 0; } }
+    .dt { animation: dt 1.2s ease-in-out infinite; }
+    .dt:nth-child(2) { animation-delay: .2s; }
+    .dt:nth-child(3) { animation-delay: .4s; }
+    @keyframes dt { 0%, 60%, 100% { translate: 0 0; opacity: .35; } 30% { translate: 0 -6px; opacity: 1; } }
 }

@@ -144,7 +144,7 @@ class UserAiLimitTests extends IntegrationTest {
     void 화면은_남은_장수를_보여주고_넘는_요청은_서버가_막는다() throws Exception {
         Screenshot screenshot = screenshots(1).getFirst();
         mockMvc.perform(get("/ai").with(user(me)))
-                .andExpect(content().string(containsString("오늘 20장 남음")))
+                .andExpect(content().string(containsString("하루 20장까지예요")))
                 .andExpect(content().string(containsString("data-counted=\"true\"")));
         for (long id = 1; id <= 20; id++) {
             userAiQuota.recordSent(me.getId(), -id);

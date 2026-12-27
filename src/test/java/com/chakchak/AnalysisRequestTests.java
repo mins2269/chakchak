@@ -110,11 +110,30 @@ class AnalysisRequestTests extends IntegrationTest {
 
         mockMvc.perform(get("/ai").with(user(me)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("최대 20장")))
-                .andExpect(content().string(containsString("분석 중인 스크린샷 1장은 선택할 수 없어요")))
-                .andExpect(content().string(containsString("새로 분석")));
+                .andExpect(content().string(containsString("한 번에 20장")))
+                .andExpect(content().string(containsString("분석 중인 사진 1장은 선택할 수 없어요")))
+                .andExpect(content().string(containsString("선택한 사진 AI 분석")));
         mockMvc.perform(get("/ai").param("later", "true").with(user(me)))
-                .andExpect(content().string(containsString("분석할 스크린샷이 없습니다")));
+                .andExpect(content().string(containsString("AI로 분석할 사진이 없어요")));
+    }
+
+    @Test
+    void 취소하면_미정리로_되돌리고_늦게_온_요청은_버린다() throws Exception {
+        userRepository.findById(me.getId()).orElseThrow().agreeToAi(BASE);
+        Screenshot screenshot = screenshot(me);
+        Screenshot theirs = screenshot(other);
+        theirs.startAnalysis(null, "theirs", BASE);
+        var task = analysisRequestService.request(me.getId(), List.of(screenshot.getId()), false).tasks().getFirst();
+
+        mockMvc.perform(post("/ai/cancel").param("item", screenshot.getId().toString(), theirs.getId().toString())
+                        .with(user(me)).with(csrf()))
+                .andExpect(redirectedUrl("/ai"))
+                .andExpect(flash().attribute("message", "분석을 취소했어요."));
+
+        assertThat(screenshot.getStatus()).isEqualTo(ScreenshotStatus.UNORGANIZED);
+        assertThat(screenshot.isCurrentAnalysis(task.requestId())).isFalse();
+        // 남의 분석은 취소할 수 없다.
+        assertThat(theirs.getStatus()).isEqualTo(ScreenshotStatus.ANALYZING);
     }
 
     @Test

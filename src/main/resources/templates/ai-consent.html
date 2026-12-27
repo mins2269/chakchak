@@ -3,23 +3,25 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('AI 분석 동의 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page">
-    <a class="back topbar" th:href="@{/ai(later=${later})}">‹ 돌아가기</a>
-    <h1 class="title">AI 분석 동의</h1>
-    <div class="box box-outline stack">
-        <p><b>AI 분석에 동의할까요? (선택)</b></p>
+<main class="page flow">
+    <header class="bar">
+        <a class="chevron" th:href="@{/ai(later=${later})}" aria-label="뒤로">‹</a>
+    </header>
+    <h1 class="ai-heading">AI 분석에 동의하시겠어요? (선택)</h1>
+    <div class="ai-notice">
         <th:block th:replace="~{fragments/layout :: aiNotice}"></th:block>
-        <p class="sub">동의하지 않아도 직접 정리할 수 있어요.</p>
     </div>
-    <form class="actions" th:action="@{/ai/request}" method="post">
-        <input type="hidden" name="later" th:value="${later}">
-        <input type="hidden" name="item" th:each="id : ${items}" th:value="${id}">
-        <input type="hidden" name="agree" value="true">
-        <button type="submit" class="btn-mid">동의하고 분석</button>
-    </form>
-    <a class="btn btn-secondary btn-mid" th:href="@{/pick}">동의하지 않고 직접 정리하기</a>
+    <div class="flow-bottom">
+        <form th:action="@{/ai/request}" method="post">
+            <input type="hidden" name="later" th:value="${later}">
+            <input type="hidden" name="item" th:each="id : ${items}" th:value="${id}">
+            <input type="hidden" name="agree" value="true">
+            <button type="submit">동의하고 분석</button>
+        </form>
+        <a class="btn-text" th:href="@{/organize(pick=${items})}">동의하지 않고 직접 정리하기</a>
+    </div>
 </main>
 </body>
 </html>

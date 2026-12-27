@@ -96,6 +96,23 @@ public class Draft {
         this.updatedAt = now.truncatedTo(ChronoUnit.MICROS);
     }
 
+    /** 퍼키의 제안을 '고치기'에서 바꾼 값. 규칙에 어긋나면 아무것도 바꾸지 않는다. */
+    public void edit(Category newCategory, String titleInput, String memoInput, DraftAction newAction,
+                     ExpirySelection expiry, Instant now) {
+        if (newCategory != null && !newCategory.getUser().getId().equals(screenshot.getUser().getId())) {
+            throw new IllegalArgumentException("다른 사용자의 폴더입니다.");
+        }
+        String newTitle = Screenshot.normalizeTitle(titleInput);
+        String newMemo = normalizeMemo(memoInput);
+        this.category = newCategory;
+        this.title = newTitle;
+        this.memo = newMemo;
+        this.action = newAction;
+        this.expiryChoice = expiry.choice();
+        this.expiryDate = expiry.date();
+        this.updatedAt = now.truncatedTo(ChronoUnit.MICROS);
+    }
+
     /** 결과 화면에서 본 내용이 그대로인지 확인하는 값 */
     public long versionToken() {
         return ChronoUnit.MICROS.between(Instant.EPOCH, updatedAt);

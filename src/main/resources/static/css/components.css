@@ -300,6 +300,7 @@ input[type="date"].expiry-date { display: block; -webkit-appearance: none; appea
 
 /* ---- 사진 목록: 3칸, 비율 5:7. 작은 사진도 칸을 채운다. 사진 위에는 선택 표시만 얹는다. ---- */
 .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.shots.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .shot { position: relative; min-width: 0; }
 .shot a, .shot label { display: block; cursor: pointer; }
 .shot img { display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 14px; object-fit: cover; box-shadow: var(--photo-shadow); outline: 1px solid var(--photo-line); outline-offset: -1px; }

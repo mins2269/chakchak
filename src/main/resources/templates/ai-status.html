@@ -1,35 +1,58 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('분석 상태 - 착착', '#ffffff')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: head('분석 중 - 착착', '#ffffff')}"></th:block>
     <noscript th:if="${status.analyzing > 0}"><meta http-equiv="refresh" content="5"></noscript>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page">
-    <a class="back topbar" th:href="@{/}">‹ 홈</a>
-    <h1 class="title">분석 상태</h1>
-    <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
-    <div id="ai-status" class="stack" th:data-url="@{/ai/status.json(item=${items})}">
-        <p id="status-summary" class="box box-blue" aria-live="polite"
-           th:text="|분석 중 ${status.analyzing}장 · 확인할 수 있는 것 ${status.reviewReady}장 · 실패 ${status.failed}장|"></p>
-        <p class="box" th:if="${#lists.isEmpty(status.items)}">확인할 항목이 없습니다.</p>
-        <ul class="stack">
-            <li class="row" th:each="item : ${status.items}" th:data-id="${item.id}">
-                <img class="thumb" th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="스크린샷" loading="lazy">
-                <span class="item-message row-main" th:text="${item.message}"></span>
-                <a class="manual btn btn-secondary btn-small" th:href="@{/organize(pick=${item.id})}"
-                   th:hidden="${item.progress.name() != 'FAILED'}">직접 정리</a>
+<main class="page flow">
+    <th:block th:if="${status.analyzing > 0}">
+        <div class="ai-wait" id="ai-status" th:data-url="@{/ai/status.json(item=${items})}">
+            <div class="ai-stage" aria-hidden="true">
+                <img class="fl" th:each="item, at : ${status.items}" th:if="${at.index < 3}" th:classappend="|fl-${at.count}|"
+                     th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="">
+                <span class="jp"><svg th:replace="~{fragments/perky :: perky(160, 'ai-wait')}"></svg></span>
+                <span class="sh"></span>
+            </div>
+            <h1>퍼키가 열심히 분석 중<span class="dt">.</span><span class="dt">.</span><span class="dt">.</span></h1>
+            <p th:text="|${status.analyzing}장을 읽고 있어요. 잠시만 기다려 주세요.|"></p>
+            <div class="ai-bar" aria-hidden="true"><span></span></div>
+            <p class="alert" id="status-error" role="alert" hidden>상태를 불러오지 못했어요.
+                <a th:href="@{/ai/status(item=${items})}">다시 시도</a></p>
+            <form th:action="@{/ai/cancel}" method="post">
+                <input type="hidden" name="item" th:each="id : ${items}" th:value="${id}">
+                <button type="submit" class="btn-text text-sub">취소</button>
+            </form>
+        </div>
+    </th:block>
+    <th:block th:if="${status.analyzing == 0}">
+        <header class="done-head">
+            <span class="perky-float"><svg th:replace="~{fragments/perky :: perky(120, 'ai-failed')}"></svg></span>
+            <h1>분석하지 못했어요</h1>
+            <p th:text="|${status.failed}장을 읽지 못했어요.|"></p>
+        </header>
+        <ul class="done-list">
+            <li th:each="item : ${failed}">
+                <span class="glass">
+                    <img th:src="@{/screenshots/{id}/image(id=${item.id})}" alt="">
+                    <span><small th:text="${item.message}"></small></span>
+                </span>
             </li>
         </ul>
-    </div>
-    <p id="review-link" th:hidden="${status.reviewReady == 0}"><a class="btn" th:href="@{/ai/review}">분석 결과 확인하고 정리하기</a></p>
-    <a class="btn btn-secondary btn-mid" th:href="@{/ai/status(item=${items})}">새로고침</a>
-    <div class="two">
-        <a class="text-link" th:href="@{/ai}">AI 모드 목록</a>
-        <a class="text-link" th:href="@{/pick}">직접 정리하기</a>
-    </div>
+        <div class="flow-bottom">
+            <a class="btn" th:if="${status.reviewReady > 0}" th:href="@{/ai/review}"
+               th:text="|분석한 ${status.reviewReady}장 확인하기|"></a>
+            <form th:if="${!#lists.isEmpty(retry)}" th:action="@{/ai/request}" method="post">
+                <input type="hidden" name="item" th:each="id : ${retry}" th:value="${id}">
+                <button type="submit" th:classappend="${status.reviewReady > 0} ? 'btn-secondary'">다시 시도</button>
+            </form>
+            <a class="btn btn-secondary" th:href="@{/organize(pick=${failed.![id]})}">직접 정리하기</a>
+            <a class="btn-text" th:href="@{/}">홈으로</a>
+        </div>
+    </th:block>
 </main>
+<script th:src="@{/js/perky.js}"></script>
 <script th:src="@{/js/ai-status.js}"></script>
 </body>
 </html>

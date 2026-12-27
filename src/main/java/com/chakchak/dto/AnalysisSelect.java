@@ -11,6 +11,7 @@ import java.util.List;
  * @param remainingToday 오늘 새로 분석할 수 있는 장수
  * @param limitMessage   남은 장수가 없을 때의 안내
  */
-public record AnalysisSelect(List<AnalysisItem> items, int analyzingCount, boolean agreed, int maxItems,
-                             int remainingToday, String limitMessage) {
+public record AnalysisSelect(List<AnalysisItem> items, int analyzingCount, int reviewCount, boolean agreed,
+                             int maxItems,
+                             int remainingToday, int dailyLimit, String limitMessage) {
 }

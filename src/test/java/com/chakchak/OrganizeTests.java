@@ -1,5 +1,6 @@
 package com.chakchak;
 
+import com.chakchak.analysis.UserAiQuota;
 import com.chakchak.domain.Category;
 import com.chakchak.domain.ExpiryStatus;
 import com.chakchak.domain.Screenshot;
@@ -11,6 +12,7 @@ import com.chakchak.repository.TagRepository;
 import com.chakchak.repository.UserRepository;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.UserService;
+import java.util.ArrayList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** 정리 화면의 저장, 여러 장 이동·삭제, 폴더 창. 새 요청은 모두 본인의 사진과 폴더만 바꾼다. */
 class OrganizeTests extends IntegrationTest {
 
+    @Autowired UserAiQuota userAiQuota;
     @Autowired MockMvc mockMvc;
     @Autowired UserService userService;
     @Autowired UserRepository userRepository;
@@ -333,6 +336,39 @@ class OrganizeTests extends IntegrationTest {
                 .andExpect(jsonPath("$.requested").value(2))
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0]").value(mine.getId()));
+    }
+
+    @Test
+    void 스무_장이_넘으면_오래_올린_것부터_스무_장만_담는다() throws Exception {
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < 23; i++) {
+            ids.add(upload(me).getId().toString());
+        }
+
+        mockMvc.perform(get("/ai/plan").with(user(me)).param("pick", ids.toArray(String[]::new)))
+                .andExpect(jsonPath("$.requested").value(23))
+                .andExpect(jsonPath("$.items.length()").value(20));
+    }
+
+    @Test
+    void 하루_한도가_모자라면_남은_장수만_담고_없으면_비운다() throws Exception {
+        for (long sent = 1; sent <= 18; sent++) {
+            userAiQuota.recordSent(me.getId(), -sent);
+        }
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            ids.add(upload(me).getId().toString());
+        }
+
+        mockMvc.perform(get("/ai/plan").with(user(me)).param("pick", ids.toArray(String[]::new)))
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.remainingToday").value(2));
+
+        userAiQuota.recordSent(me.getId(), -19L);
+        userAiQuota.recordSent(me.getId(), -20L);
+        mockMvc.perform(get("/ai/plan").with(user(me)).param("pick", ids.toArray(String[]::new)))
+                .andExpect(jsonPath("$.items.length()").value(0))
+                .andExpect(jsonPath("$.remainingToday").value(0));
     }
 
     @Test

@@ -1,6 +1,6 @@
 # 퍼키 리뉴얼 인수인계 (2026-12-27)
 
-**서버는 `7e5495b`이다.** https://perky.chakchakstudio.com 과 https://chakchakstudio.com 모두 퍼키다.
+**서버는 `0aad7aa`이다.** https://perky.chakchakstudio.com 은 퍼키 앱, https://chakchakstudio.com 은 Chakchak Studio 통합 페이지(`site/`)다. 옛 앱 주소는 perky로 302.
 다음 작업은 `main`에서 한다.
 
 ## 1. 끝낸 것
@@ -51,8 +51,16 @@
 - 안내가 있는 화면은 head에서 `@view-transition { navigation: none; }`로 들어올 때와 나갈 때 페이드를 끈다. `tabbar.js`의 예전 처리는 되돌렸다.
 - 사용자가 본 '세로 사진 아래 잘림'은 Chrome·WebKit에서 재현하지 못했다. 사진 영역을 여백 안으로 고정했다.
 
+### 주소 이전 2단계: 통합 페이지 공개 (2026-12-27, `0aad7aa`)
+- 기본 주소는 Caddy가 `site/`를 내려준다(`/`, `/projects/perky/`, `/moved/`). 앱의 옛 주소는 perky의 같은 주소로 302, `/sw.js`는 임시 파일. perky 설정은 그대로.
+- 배포 전에 사용자가 아이폰에서 perky의 로그인·홈 화면 추가·알림을 확인했다. 사용자 안내는 사용자가 직접 한다.
+- `deploy.sh`는 앱을 perky로, 통합 페이지·302·`sw.js`를 기본 주소로 확인한다. 되돌리기는 `docs/deploy.md` 9절(`APP_TAG=previous`는 앱만 되돌린다).
+- **남은 것: 3단계.** 2~4주 뒤(2027-01-10~01-24) `site/sw.js`를 스스로 해제하는 것으로 바꾼다.
+
 ## 2. 확인하지 못한 것
-- **아이폰:** perky 주소의 로그인·홈 화면 추가·알림 허용·테스트 알림, 썸네일 배포 뒤 홈 속도와 색감, 안내 시작·'다음'의 번쩍임(데스크톱에서는 재현할 수 없다)
+- **아이폰의 옛 주소:** 옛 홈 화면 아이콘이 여는 화면, 옛 알림을 눌렀을 때 이사 안내, 옛 service worker의 교체(데스크톱 Chrome에서만 확인)
+- **아이폰의 통합 페이지:** 화면 넘기기, 글꼴, 소개, '퍼키 시작하기'
+- **아이폰:** 썸네일 배포 뒤 홈 속도와 색감, 안내 시작·'다음'의 번쩍임(데스크톱에서는 재현할 수 없다)
 - **아이폰의 사진 뷰어:** 세로 사진 전체 보임, 두 손가락 확대, 쓸어 닫기, 뒤로 가기, 상태바 자리의 색
 - 쓸어 올리기는 Chrome의 터치 흉내와 WebKit의 만든 터치 이벤트로만 확인했다. **아이폰에서 끊기지 않는지, 화면 맨 아래에서 iOS 제스처와 겹치지 않는지 본다.**
 - 홈 간격은 헤드리스 Chrome(320×568, 375×667, 390×844)으로만 확인했다. **아이폰에서 손잡이를 잡기 쉬운지, 버튼 위치를 본다.**
@@ -106,6 +114,9 @@
 12. `fix/guide-flash-photo-viewer`를 병합해 `7e5495b`을 배포했다(`./scripts/deploy.sh`, 사용자가 실행). DB와 배포 구성 변경 없음. 테스트 568개, 실패 0, 건너뜀 1.
     - 운영 확인: 두 주소의 로그인·가입·방침·약관 200, `photo-viewer.js`·`tabbar.js`·`pages.css`가 저장소와 같음, 로그인 없는 사진 요청은 로그인으로 이동, 앱 로그에 ERROR·WARN 없음.
 
+13. `feat/hub-public`을 병합해 `0aad7aa`을 배포했다(주소 이전 2단계, `./scripts/deploy.sh`, 사용자가 실행). DB와 앱 코드 변경 없음, caddy 재생성. 테스트 568개, 실패 0, 건너뜀 1.
+    - 운영 확인: 통합 페이지·소개·이사 안내·글꼴·아이콘 200, 옛 주소 22개가 perky의 같은 주소로 302, `site/`의 파일과 같음, HSTS 유지, `www`·`http` 이동, perky의 공개 화면 200과 앱의 `sw.js`, 앱 ERROR·WARN과 Caddy error 없음.
+
 다음 갱신은 스키마가 바뀌지 않으면 `./scripts/deploy.sh`를 사용자가 직접 실행한다.
 
 서버에 `~/chakchak/exit`, `~/chakchak/nano`라는 추적되지 않는 파일이 있다. 열거나 지우지 않았다.
@@ -115,7 +126,7 @@
 
 | 이미지 태그 | 커밋 | 내용 |
 |---|---|---|
-| `previous` | `2115bf8` | 사진 뷰어 배포 전 |
+| `previous` | `7e5495b` | 통합 페이지 공개 전 (앱 코드는 같다) |
 | `pre-renewal` | `79411b4` | 리뉴얼 전 앱 |
 
 - 앱만: `APP_TAG=previous docker compose up -d app` (또는 `APP_TAG=pre-renewal`). `APP_TAG` 없이 `docker compose up -d`를 하면 새 앱이 다시 올라온다.

@@ -18,6 +18,7 @@
         <!--/* 확인창에서 경고한 장수. 서버의 지금 장수가 더 많으면 아무것도 바꾸지 않는다. */-->
         <input type="hidden" name="removeAck" value="0">
         <input type="hidden" name="deleteAck" value="0">
+        <input type="hidden" name="moveAck" value="0">
         <ul class="shots">
             <li class="shot" th:each="item : ${folder.items}">
                 <label>
@@ -49,8 +50,14 @@
             <p class="sheet-text" th:if="${#lists.isEmpty(moveTargets)}">옮길 폴더가 없어요.</p>
             <div class="move-chips">
                 <button type="submit" class="btn-secondary btn-mid" form="select-form" name="target"
-                        th:each="category : ${moveTargets}" th:value="${category.id}" th:formaction="@{${folderUrl} + '/move'}">
+                        th:each="category : ${moveTargets}" th:value="${category.id}" th:formaction="@{${folderUrl} + '/move'}"
+                        th:attr="data-alert=${category.alertEnabled}">
                     <svg th:replace="~{fragments/icons :: icon(${category.icon}, 20)}"></svg><span th:text="${category.name}"></span></button>
+            </div>
+            <!--/* 만료일이 있는 사진을 알림이 꺼진 폴더로 옮기기 전에 알린다. */-->
+            <div id="move-warning" class="actions" hidden>
+                <p class="box box-danger" role="alert"></p>
+                <button type="submit" id="move-confirm" form="select-form" name="target" th:formaction="@{${folderUrl} + '/move'}">옮기기</button>
             </div>
             <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
         </div>

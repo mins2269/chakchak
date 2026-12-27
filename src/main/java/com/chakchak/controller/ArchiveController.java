@@ -103,9 +103,15 @@ public class ArchiveController {
     @PostMapping("/categories/{id}/move")
     public String moveSelected(@AuthenticationPrincipal LoginUser loginUser, @PathVariable Long id,
                                @RequestParam(name = "item", defaultValue = "") List<Long> items,
-                               @RequestParam Long target, RedirectAttributes redirectAttributes) {
-        int moved = folderSelectionService.move(loginUser.getId(), id, target, items);
-        redirectAttributes.addFlashAttribute("message", moved + "장을 옮겼어요.");
+                               @RequestParam Long target,
+                               @RequestParam(name = "moveAck", defaultValue = "0") int seen,
+                               RedirectAttributes redirectAttributes) {
+        try {
+            int moved = folderSelectionService.move(loginUser.getId(), id, target, items, seen);
+            redirectAttributes.addFlashAttribute("message", moved + "장을 옮겼어요.");
+        } catch (ExpiryWarningRequiredException e) {
+            askAgain(redirectAttributes, e);
+        }
         return "redirect:/archive/categories/" + id;
     }
 

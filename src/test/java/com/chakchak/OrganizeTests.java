@@ -30,6 +30,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -205,6 +206,26 @@ class OrganizeTests extends IntegrationTest {
 
         assertThat(first.getCategory().getName()).isEqualTo("맛집·장소");
         assertThat(elsewhere.getCategory()).isEqualTo(coupon);
+    }
+
+    @Test
+    void 만료일이_있는_사진을_알림이_꺼진_폴더로_옮기려면_안내를_거쳐야_한다() throws Exception {
+        Screenshot photo = upload(me);
+        photo.organize(coupon);
+        photo.confirmExpiry(LocalDate.now(Screenshot.ZONE).plusDays(2));
+        screenshotRepository.flush();
+
+        mockMvc.perform(post("/archive/categories/{id}/move", coupon.getId()).with(user(me)).with(csrf())
+                        .param("item", photo.getId().toString()).param("target", study.getId().toString()))
+                .andExpect(flash().attributeExists("error"));
+        assertThat(photo.getCategory()).isEqualTo(coupon);
+
+        mockMvc.perform(post("/archive/categories/{id}/move", coupon.getId()).with(user(me)).with(csrf())
+                        .param("item", photo.getId().toString()).param("target", study.getId().toString())
+                        .param("moveAck", "1"))
+                .andExpect(flash().attribute("message", "1장을 옮겼어요."));
+        assertThat(photo.getCategory()).isEqualTo(study);
+        assertThat(photo.getExpiryStatus()).isEqualTo(ExpiryStatus.CONFIRMED);
     }
 
     @Test

@@ -27,6 +27,19 @@ public final class ExpiryWarning {
         }
     }
 
+    public static String moving(long count) {
+        return "만료일이 있는 사진이 " + count + "장 있어요. 알림이 꺼진 폴더로 옮기면 알림을 받지 못해요. 만료일은 그대로 남아요.";
+    }
+
+    /** 알림이 꺼진 폴더로 옮길 때: 아직 지나지 않은 만료일이 있는 사진 */
+    static void requireSeenBeforeMoving(List<Screenshot> targets, int seen) {
+        LocalDate today = LocalDate.now(Screenshot.ZONE);
+        long count = targets.stream().filter(screenshot -> screenshot.hasPendingExpiry(today)).count();
+        if (count > seen) {
+            throw new ExpiryWarningRequiredException(moving(count));
+        }
+    }
+
     static void requireSeenBeforeDeleting(List<Screenshot> targets, int seen) {
         LocalDate today = LocalDate.now(Screenshot.ZONE);
         long count = targets.stream().filter(screenshot -> screenshot.hasPendingExpiry(today)).count();

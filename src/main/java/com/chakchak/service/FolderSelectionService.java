@@ -94,7 +94,7 @@ public class FolderSelectionService {
      *
      * @return 옮긴 장수
      */
-    public int move(Long userId, Long sourceId, Long targetId, List<Long> screenshotIds) {
+    public int move(Long userId, Long sourceId, Long targetId, List<Long> screenshotIds, int seen) {
         return transactionTemplate.execute(status -> {
             lockUser(userId);
             categoryService.getOwned(userId, sourceId);
@@ -102,6 +102,9 @@ public class FolderSelectionService {
             List<Screenshot> targets = owned(userId, screenshotIds).stream()
                     .filter(screenshot -> isIn(screenshot, sourceId))
                     .toList();
+            if (!target.isAlertEnabled()) {
+                ExpiryWarning.requireSeenBeforeMoving(targets, seen);
+            }
             targets.forEach(screenshot -> screenshot.organize(target));
             // 알림이 켜진 폴더로 옮기면 확인해 둔 만료일을 다시 등록한 것으로 본다.
             if (target.isAlertEnabled()) {

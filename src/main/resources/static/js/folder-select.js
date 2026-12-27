@@ -42,6 +42,33 @@
         update();
     }
 
+    // 옮길 폴더의 알림이 꺼져 있고 만료일이 있는 사진을 골랐으면, 한 번 더 확인한다.
+    const moveWarning = document.getElementById('move-warning');
+    if (moveWarning) {
+        const chips = document.querySelector('.move-chips');
+        const reset = () => {
+            moveWarning.hidden = true;
+            chips.hidden = false;
+            form.elements.moveAck.value = '0';
+        };
+        document.querySelector('[data-sheet-open="move-sheet"]').addEventListener('click', reset);
+        chips.querySelectorAll('button').forEach(button => button.addEventListener('click', event => {
+            const count = boxes().filter(box => box.checked && box.dataset.expiry === 'true').length;
+            if (button.dataset.alert === 'true' || count === 0) {
+                return;
+            }
+            event.preventDefault();
+            form.elements.moveAck.value = String(count);
+            moveWarning.querySelector('p').textContent =
+                `만료일이 있는 사진이 ${count}장 있어요. 알림이 꺼진 폴더로 옮기면 알림을 받지 못해요. 만료일은 그대로 남아요.`;
+            const confirm = document.getElementById('move-confirm');
+            confirm.value = button.value;
+            confirm.textContent = `'${button.textContent.trim()}'(으)로 옮기기`;
+            chips.hidden = true;
+            moveWarning.hidden = false;
+        }));
+    }
+
     start.hidden = false;
     start.addEventListener('click', () => mode(!selecting));
     form.addEventListener('change', update);

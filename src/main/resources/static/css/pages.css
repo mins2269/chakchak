@@ -355,6 +355,8 @@ body:has(> .tabbar) > main.page.detail > .detail-actions { bottom: 0; }
 .inbox-group { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; scroll-margin-top: var(--top-fill); }
 .inbox-group h2 { font-size: 16px; font-weight: 900; }
 .inbox-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 24px; }
+/* 비어 있는 구역의 안내. 모서리와 좌우 여백은 항목 카드와 같고 그림자는 .glass다. */
+.inbox-empty { padding: 18px 12px; border-radius: 24px; text-align: center; }
 .inbox-item > .row-main { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
 .inbox .thumb { width: 46px; height: 64px; object-position: center top; }
 .inbox-text { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }

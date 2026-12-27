@@ -36,6 +36,9 @@ public class LibraryService {
     private static final int PANEL_FOLDERS = 4;
     private static final int PANEL_PHOTOS = 6;
 
+    /** 한 번에 넘겨 볼 수 있는 장수 */
+    public static final int MAX_ITEMS = 50;
+
     private final ScreenshotRepository screenshotRepository;
     private final DraftRepository draftRepository;
     private final ScreenshotService screenshotService;
@@ -88,7 +91,7 @@ public class LibraryService {
         List<Screenshot> targets = screenshotService.findUnorganized(userId, false).stream()
                 .filter(Screenshot::isSortable)
                 .filter(screenshot -> picked.isEmpty() || picked.contains(screenshot.getId()))
-                .limit(SortService.MAX_ITEMS)
+                .limit(MAX_ITEMS)
                 .toList();
         Map<Long, Draft> drafts = draftRepository
                 .findAllByScreenshotIdIn(targets.stream().map(Screenshot::getId).toList())

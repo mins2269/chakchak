@@ -22,8 +22,6 @@ import com.chakchak.domain.ExpiryStatus;
 import com.chakchak.domain.InvalidDraftException;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.User;
-import com.chakchak.dto.ApplyItem;
-import com.chakchak.dto.DraftRequest;
 import com.chakchak.dto.ExpiryField;
 import com.chakchak.dto.ReviewDecision;
 import com.chakchak.dto.ReviewItem;
@@ -32,12 +30,10 @@ import com.chakchak.repository.CategoryRepository;
 import com.chakchak.repository.UserRepository;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.AiReviewService;
-import com.chakchak.service.ApplyService;
 import com.chakchak.service.ArchiveService;
 import com.chakchak.service.ExpiryNotAvailableException;
 import com.chakchak.service.ExpiryService;
 import com.chakchak.service.ScreenshotNotFoundException;
-import com.chakchak.service.SortService;
 import com.chakchak.service.UserService;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -45,7 +41,6 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** 만료일 지정: 사용자 모드, AI 최종 확인, 상세. 기본 폴더 중 '쿠폰'만 알림이 켜져 있다. */
@@ -57,8 +52,6 @@ class ExpiryTests extends IntegrationTest {
 
     @Autowired MockMvc mockMvc;
     @Autowired UserService userService;
-    @Autowired SortService sortService;
-    @Autowired ApplyService applyService;
     @Autowired AiReviewService reviewService;
     @Autowired ArchiveService archiveService;
     @Autowired ExpiryService expiryService;
@@ -75,94 +68,11 @@ class ExpiryTests extends IntegrationTest {
     }
 
     @Test
-    void 사용자_모드는_등록을_누른_날짜만_적용_때_확인한_날짜가_된다() {
-        Screenshot registered = screenshot();
-        Screenshot untouched = screenshot();
-        Screenshot checkLater = screenshot();
-        Screenshot none = screenshot();
-        draft(registered, "쿠폰", DraftAction.ORGANIZE, ExpiryChoice.REGISTER, MY_DATE);
-        draft(untouched, "쿠폰", DraftAction.ORGANIZE, null, null);
-        draft(checkLater, "쿠폰", DraftAction.ORGANIZE, ExpiryChoice.CHECK_LATER, MY_DATE);
-        draft(none, "쿠폰", DraftAction.ORGANIZE, ExpiryChoice.NONE, MY_DATE);
-        assertThat(registered.getExpiryStatus()).isEqualTo(ExpiryStatus.UNCONFIRMED);
-
-        applySorted();
-
-        assertExpiry(registered, ExpiryStatus.CONFIRMED, MY_DATE);
-        assertExpiry(untouched, ExpiryStatus.UNCONFIRMED, null);
-        assertExpiry(checkLater, ExpiryStatus.UNCONFIRMED, null);
-        assertExpiry(none, ExpiryStatus.NONE, null);
-    }
-
-    @Test
-    void 알림이_꺼진_폴더를_고르면_적어_둔_선택은_반영하지_않는다() {
-        Screenshot screenshot = screenshot();
-        draft(screenshot, "공부", DraftAction.ORGANIZE, ExpiryChoice.REGISTER, MY_DATE);
-
-        assertThat(sortService.result(me.getId(), false).items().getFirst().expiry()).isNull();
-        applySorted();
-
-        assertExpiry(screenshot, ExpiryStatus.UNCONFIRMED, null);
-    }
-
-    @Test
-    void 나중에로_보내도_확인한_날짜는_보관하고_다시_정리해도_유지한다() {
-        Screenshot screenshot = screenshot();
-        draft(screenshot, "쿠폰", DraftAction.LATER, ExpiryChoice.REGISTER, MY_DATE);
-        applySorted();
-        assertExpiry(screenshot, ExpiryStatus.CONFIRMED, MY_DATE);
-        assertThat(screenshot.isLater()).isTrue();
-
-        draft(screenshot, "쿠폰", DraftAction.ORGANIZE, ExpiryChoice.CHECK_LATER, null, true);
-        applySorted(true);
-
-        assertExpiry(screenshot, ExpiryStatus.CONFIRMED, MY_DATE);
-    }
-
-    @Test
-    void 등록에는_날짜가_필요하고_저장할_수_없는_연도는_거절한다() throws Exception {
+    void 등록에는_날짜가_필요하고_저장할_수_없는_연도는_거절한다() {
         assertThatThrownBy(() -> new ExpirySelection(ExpiryChoice.REGISTER, null))
                 .isInstanceOf(InvalidDraftException.class);
         assertThatThrownBy(() -> new ExpirySelection(ExpiryChoice.REGISTER, LocalDate.of(10000, 1, 1)))
                 .isInstanceOf(InvalidDraftException.class);
-
-        Screenshot screenshot = screenshot();
-        mockMvc.perform(put("/screenshots/{id}/draft", screenshot.getId()).with(user(me)).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"action\":\"ORGANIZE\",\"expiryChoice\":\"REGISTER\",\"expiryDate\":null}"))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void 사용자_모드_화면은_AI_날짜를_미리_보여주고_동의가_없으면_비운다() throws Exception {
-        Screenshot screenshot = screenshot();
-        suggest(screenshot);
-        agree();
-
-        ExpiryField field = sortService.open(me.getId(), false).items().getFirst().expiry();
-        assertThat(field.aiDate()).isEqualTo(AI_DATE);
-        assertThat(field.label()).isEqualTo("2099-12-31");
-        mockMvc.perform(get("/sort").with(user(me)))
-                .andExpect(content().string(containsString("data-ai-date=\"2099-12-31\"")))
-                .andExpect(content().string(containsString("data-alert=\"true\"")))
-                .andExpect(content().string(containsString("이 날짜로 알림 등록")))
-                .andExpect(content().string(containsString("만료일 없음")));
-
-        LoginUser stranger = signUp("other@example.com");
-        Screenshot theirs = screenshot(stranger);
-        suggest(theirs);
-        assertThat(sortService.open(stranger.getId(), false).items().getFirst().expiry().aiDate()).isNull();
-    }
-
-    @Test
-    void 확인한_날짜는_AI_제안보다_먼저_보여준다() {
-        Screenshot screenshot = screenshot();
-        suggest(screenshot);
-        agree();
-        screenshot.confirmExpiry(MY_DATE);
-
-        assertThat(sortService.open(me.getId(), false).items().getFirst().expiry().label())
-                .isEqualTo("2099-01-15 등록");
     }
 
     @Test
@@ -195,12 +105,9 @@ class ExpiryTests extends IntegrationTest {
     }
 
     @Test
-    void AI_확인은_사용자_모드에서_적어_둔_선택을_이어서_보여준다() {
-        Screenshot screenshot = screenshot();
-        draft(screenshot, "쿠폰", DraftAction.ORGANIZE, ExpiryChoice.REGISTER, MY_DATE);
-        suggest(screenshot);
-        screenshot.reviewExisting(analysisResultRepository.findById(screenshot.getId()).orElseThrow());
-        agree();
+    void AI_확인은_고친_날짜를_이어서_보여준다() {
+        Screenshot screenshot = reviewable();
+        reviewService.edit(me.getId(), screenshot.getId(), category(me, "쿠폰").getId(), "교환권", null, MY_DATE);
 
         ReviewItem item = reviewService.open(me.getId()).items().getFirst();
 
@@ -264,25 +171,6 @@ class ExpiryTests extends IntegrationTest {
     private void assertExpiry(Screenshot screenshot, ExpiryStatus status, LocalDate date) {
         assertThat(screenshot.getExpiryStatus()).isEqualTo(status);
         assertThat(screenshot.getExpiryDate()).isEqualTo(date);
-    }
-
-    private void draft(Screenshot screenshot, String folder, DraftAction action, ExpiryChoice choice, LocalDate date) {
-        draft(screenshot, folder, action, choice, date, false);
-    }
-
-    private void draft(Screenshot screenshot, String folder, DraftAction action, ExpiryChoice choice, LocalDate date,
-                       boolean later) {
-        sortService.saveDraft(me.getId(), screenshot.getId(),
-                new DraftRequest(category(me, folder).getId(), null, null, action, choice, date));
-    }
-
-    private void applySorted() {
-        applySorted(false);
-    }
-
-    private void applySorted(boolean later) {
-        applyService.apply(me.getId(), sortService.result(me.getId(), later).items().stream()
-                .map(item -> new ApplyItem(item.id(), item.version())).toList());
     }
 
     private Screenshot organized(String folder) {

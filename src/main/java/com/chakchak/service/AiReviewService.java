@@ -210,7 +210,9 @@ public class AiReviewService {
     }
 
     private void applyExpiry(Screenshot screenshot, Prepared item) {
-        if (ApplyService.appliesExpiry(item.decision().action(), item.category())) {
+        // 만료일 선택은 알림 폴더를 고른 경우에만 반영한다. '나중에'로 보내도 확인한 만료일은 보관한다.
+        if (item.decision().action() != DraftAction.DELETE && item.category() != null
+                && item.category().isAlertEnabled()) {
             screenshot.applyExpiry(item.expiry());
         }
     }

@@ -15,6 +15,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.chakchak.domain.ExpirySelection;
+import com.chakchak.domain.Draft;
 import com.chakchak.analysis.AiTransientException;
 import com.chakchak.domain.AnalysisFailureReason;
 import com.chakchak.domain.AnalysisResult;
@@ -24,7 +26,6 @@ import com.chakchak.domain.ExpiryStatus;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.ScreenshotStatus;
 import com.chakchak.domain.User;
-import com.chakchak.dto.DraftRequest;
 import com.chakchak.repository.AnalysisResultRepository;
 import com.chakchak.repository.CategoryRepository;
 import com.chakchak.repository.DraftRepository;
@@ -32,7 +33,6 @@ import com.chakchak.repository.UserRepository;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.AiConsentService;
 import com.chakchak.service.AnalysisProcessService;
-import com.chakchak.service.SortService;
 import com.chakchak.service.UserService;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -52,7 +52,6 @@ class AiConsentTests extends IntegrationTest {
     @Autowired UserService userService;
     @Autowired AiConsentService consentService;
     @Autowired AnalysisProcessService processService;
-    @Autowired SortService sortService;
     @Autowired UserRepository userRepository;
     @Autowired CategoryRepository categoryRepository;
     @Autowired AnalysisResultRepository resultRepository;
@@ -81,8 +80,9 @@ class AiConsentTests extends IntegrationTest {
         Screenshot later = read(screenshot(me));
         suggest(later);
         later.moveToLater();
-        sortService.saveDraft(me.getId(), pending.getId(),
-                new DraftRequest(category(me).getId(), "태그", "메모", DraftAction.ORGANIZE, null, null));
+        Draft draft = Draft.of(pending);
+        draft.edit(category(me), "제목", "메모", DraftAction.ORGANIZE, ExpirySelection.NOT_CHOSEN, BASE);
+        draftRepository.saveAndFlush(draft);
 
         consentService.withdraw(me.getId());
 
@@ -95,7 +95,7 @@ class AiConsentTests extends IntegrationTest {
         assertThat(resultRepository.findById(pending.getId())).isEmpty();
         assertThat(resultRepository.findById(later.getId())).isEmpty();
         assertThat(draftRepository.findById(pending.getId())).hasValueSatisfying(
-                draft -> assertThat(draft.getMemo()).isEqualTo("메모"));
+                saved -> assertThat(saved.getMemo()).isEqualTo("메모"));
     }
 
     @Test

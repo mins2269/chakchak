@@ -22,7 +22,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
 
-/** 사용자 모드의 임시 저장. 스크린샷당 하나이며, 스크린샷에는 '정리 적용' 때 반영한다. */
+/** 퍼키의 제안을 고친 임시 저장. 스크린샷당 하나이며, 스크린샷에는 '이대로 정리하기' 때 반영한다. */
 @Entity
 @Table(name = "draft")
 @Getter
@@ -76,24 +76,6 @@ public class Draft {
 
     public static Draft of(Screenshot screenshot) {
         return new Draft(screenshot);
-    }
-
-    /** 입력값 전체를 바꾼다. 규칙에 어긋나면 아무것도 바꾸지 않는다. */
-    public void write(Category newCategory, String tagInput, String memoInput, DraftAction newAction,
-                      ExpirySelection expiry, Instant now) {
-        if (newCategory != null && !newCategory.getUser().getId().equals(screenshot.getUser().getId())) {
-            throw new IllegalArgumentException("다른 사용자의 폴더입니다.");
-        }
-        String newTags = String.join(",", TagNames.parse(tagInput));
-        String newMemo = normalizeMemo(memoInput);
-        this.category = newCategory;
-        this.tags = newTags.isEmpty() ? null : newTags;
-        this.memo = newMemo;
-        this.action = newAction;
-        this.expiryChoice = expiry.choice();
-        this.expiryDate = expiry.date();
-        // DB에 저장하는 정밀도에 맞춘다.
-        this.updatedAt = now.truncatedTo(ChronoUnit.MICROS);
     }
 
     /** 퍼키의 제안을 '고치기'에서 바꾼 값. 규칙에 어긋나면 아무것도 바꾸지 않는다. */

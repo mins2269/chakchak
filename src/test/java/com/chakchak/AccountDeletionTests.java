@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.chakchak.domain.ExpirySelection;
+import com.chakchak.domain.Draft;
 import com.chakchak.domain.AnalysisResult;
 import com.chakchak.domain.Category;
 import com.chakchak.domain.DraftAction;
@@ -17,7 +19,6 @@ import com.chakchak.domain.NotificationLog;
 import com.chakchak.domain.Screenshot;
 import com.chakchak.domain.Tag;
 import com.chakchak.domain.User;
-import com.chakchak.dto.DraftRequest;
 import com.chakchak.repository.AnalysisResultRepository;
 import com.chakchak.repository.CategoryRepository;
 import com.chakchak.repository.NotificationLogRepository;
@@ -25,7 +26,6 @@ import com.chakchak.repository.TagRepository;
 import com.chakchak.repository.UserRepository;
 import com.chakchak.security.LoginUser;
 import com.chakchak.service.PushService;
-import com.chakchak.service.SortService;
 import com.chakchak.service.UserService;
 import jakarta.servlet.http.Cookie;
 import java.io.IOException;
@@ -51,9 +51,9 @@ class AccountDeletionTests extends IntegrationTest {
     private static final Instant BASE = Instant.parse("2026-12-01T00:00:00Z");
     private static final String SHOTS = "(select id from screenshot where user_id = ?)";
 
+    @Autowired com.chakchak.repository.DraftRepository draftRepository;
     @Autowired MockMvc mockMvc;
     @Autowired UserService userService;
-    @Autowired SortService sortService;
     @Autowired PushService pushService;
     @Autowired UserRepository userRepository;
     @Autowired CategoryRepository categoryRepository;
@@ -163,8 +163,9 @@ class AccountDeletionTests extends IntegrationTest {
         logRepository.save(NotificationLog.start(organized, BASE));
 
         Screenshot drafted = screenshot(found, paths);
-        sortService.saveDraft(owner.getId(), drafted.getId(),
-                new DraftRequest(category.getId(), "태그", "메모", DraftAction.ORGANIZE, null, null));
+        Draft draft = Draft.of(drafted);
+        draft.edit(category, "제목", "메모", DraftAction.ORGANIZE, ExpirySelection.NOT_CHOSEN, BASE);
+        draftRepository.save(draft);
 
         pushService.subscribe(owner.getId(), "https://web.push.apple.com/" + owner.getId(),
                 Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[65]),

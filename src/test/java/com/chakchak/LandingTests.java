@@ -57,7 +57,7 @@ class LandingTests extends IntegrationTest {
 
     @Test
     void 첫_화면_말고는_여전히_로그인이_필요하다() throws Exception {
-        for (String url : new String[] {"/archive", "/notifications", "/settings", "/search", "/sort"}) {
+        for (String url : new String[] {"/archive", "/notifications", "/settings", "/search", "/pick"}) {
             mockMvc.perform(get(url)).andExpect(redirectedUrl("/login"));
         }
         mockMvc.perform(post("/").with(csrf())).andExpect(redirectedUrl("/login"));

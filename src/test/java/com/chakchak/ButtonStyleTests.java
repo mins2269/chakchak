@@ -68,11 +68,6 @@ class ButtonStyleTests {
                 .contains(".list-folder { font-size: 16px; font-weight: 700; }")
                 .contains(".list-date { color: var(--sub); font-size: 12px; font-weight: 400; }");
         assertThat(css("pages.css")).contains(".detail-folder { font-size: 17px; font-weight: 700; }");
-        for (String name : List.of("sort-result.html")) {
-            assertThat(Files.readString(RESOURCES.resolve("templates/" + name))).as(name).contains("list-folder");
-        }
-        assertThat(Files.readString(RESOURCES.resolve("templates/sort-result.html")))
-                .contains("<p class=\"list-date\"").doesNotContain("<b th:text=\"|촬영일");
     }
 
     private static List<Path> templates() throws IOException {

@@ -47,7 +47,7 @@ public class InboxController {
                         HttpServletRequest request, HttpServletResponse response, Model model) {
         InboxReturn.remember(request.getSession(), all);
         model.addAttribute("inbox", inboxService.open(loginUser.getId(), all, today()));
-        tabGuide.show(GuideTab.NOTIFICATIONS, loginUser.getId(), request, response, model);
+        tabGuide.show(GuideTab.NOTIFICATIONS, loginUser.getId(), request, model);
         return "notifications";
     }
 

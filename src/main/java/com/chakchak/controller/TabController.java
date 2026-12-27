@@ -27,7 +27,7 @@ public class TabController {
     public String settings(@AuthenticationPrincipal LoginUser loginUser,
                            HttpServletRequest request, HttpServletResponse response, Model model) {
         model.addAttribute("aiAgreed", aiConsentService.hasAgreed(loginUser.getId()));
-        tabGuide.show(GuideTab.SETTINGS, loginUser.getId(), request, response, model);
+        tabGuide.show(GuideTab.SETTINGS, loginUser.getId(), request, model);
         return "settings";
     }
 

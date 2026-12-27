@@ -35,7 +35,7 @@ public class HomeController {
             model.addAttribute("message", "정리하지 않았어요. 다음에 해 주세요.");
         }
         model.addAttribute("home", libraryService.home(loginUser.getId()));
-        tabGuide.show(GuideTab.HOME, loginUser.getId(), request, response, model);
+        tabGuide.show(GuideTab.HOME, loginUser.getId(), request, model);
         return "home";
     }
 }

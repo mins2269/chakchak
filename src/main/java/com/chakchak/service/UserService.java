@@ -35,6 +35,14 @@ public class UserService {
                 .orElse(false);
     }
 
+    /** 계정 번호가 같아도 다른 계정이면 다른 값(가입 시각). */
+    @Transactional(readOnly = true)
+    public String accountStamp(Long userId) {
+        return userRepository.findById(userId)
+                .map(user -> Long.toString(user.getCreatedAt().toEpochMilli()))
+                .orElse("0");
+    }
+
     public boolean isSignupFull() {
         return userRepository.count() >= maxUsers;
     }

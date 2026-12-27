@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.chakchak.service.UserService;
+import com.chakchak.security.LoginUser;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,20 +42,51 @@ class GuideTests extends IntegrationTest {
     }
 
     @Test
-    void 새_계정은_화면마다_처음_한_번_안내를_본다() throws Exception {
-        String[][] steps = {{"/", "홈"}, {"/", "끌어올려 보기"}, {"/archive", "보관함"},
-                {"/notifications", "알림"}, {"/settings", "설정"}};
-        for (String[] step : steps) {
-            assertThat(open(step[0])).contains(GUIDE, "guide-title\">" + step[1] + "</h2>", "inert=\"inert\"");
+    void 가입_직후에는_1번부터_나오고_다음을_누르기_전에는_넘어가지_않는다() throws Exception {
+        // 다른 탭을 먼저 열어도 1번을 건너뛰지 않는다.
+        assertThat(open("/archive")).doesNotContain(GUIDE, "inert=");
+        for (int i = 0; i < 3; i++) {
+            assertThat(open("/")).contains(GUIDE, "guide-title\">홈</h2>", "inert=\"inert\"");
         }
-        for (String[] step : steps) {
-            assertThat(open(step[0])).doesNotContain(GUIDE, "inert=");
+        assertThat(open("/settings")).doesNotContain(GUIDE);
+        assertFiveSteps();
+    }
+
+    @Test
+    void 안내_다시_보기도_1번부터_5번까지_나온다() throws Exception {
+        press("/guide/skip", "HOME", "/");
+        send(post("/guide/replay"), "/");
+        open("/");
+        assertFiveSteps();
+    }
+
+    @Test
+    void 같은_번호를_쓰던_예전_계정의_기록은_쓰지_않는다() throws Exception {
+        Long id = ((LoginUser) me).getId();
+        for (String old : new String[] {"s1", "s12345", "s-6-12345"}) {
+            cookie = new Cookie("chakchak-guide-" + id, old);
+            assertThat(open("/")).contains("guide-title\">홈</h2>");
+        }
+    }
+
+    /** 홈의 1번에서 시작해 '다음'을 눌러 5번까지 가고 끝낸다. */
+    private void assertFiveSteps() throws Exception {
+        String[][] steps = {{"HOME", "/", "홈"}, {"DRAWER", "/", "끌어올려 보기"}, {"ARCHIVE", "/archive", "보관함"},
+                {"NOTIFICATIONS", "/notifications", "알림"}, {"SETTINGS", "/settings", "설정"}};
+        for (int i = 0; i < steps.length; i++) {
+            assertThat(open(steps[i][1])).contains("guide-title\">" + steps[i][2] + "</h2>");
+            if (i + 1 < steps.length) {
+                press("/guide/next", steps[i][0], steps[i + 1][1]);
+            }
+        }
+        send(post("/guide/finish"), "/");
+        for (String url : new String[] {"/", "/archive", "/notifications", "/settings"}) {
+            assertThat(open(url)).doesNotContain(GUIDE);
         }
     }
 
     @Test
     void 다음은_다섯_단계를_차례로_보여주고_마지막은_시작하기만_있다() throws Exception {
-        open("/archive");
         open("/");
 
         press("/guide/next", "HOME", "/");
@@ -69,14 +101,12 @@ class GuideTests extends IntegrationTest {
 
     @Test
     void 건너뛰기와_시작하기는_남은_안내를_모두_끈다() throws Exception {
-        open("/archive");
-        press("/guide/skip", "ARCHIVE", "/archive");
+        press("/guide/skip", "HOME", "/");
         for (String url : new String[] {"/", "/archive", "/notifications", "/settings"}) {
             assertThat(open(url)).doesNotContain(GUIDE);
         }
 
         cookie = null;
-        open("/settings");
         press("/guide/finish", "SETTINGS", "/");
         assertThat(open("/")).doesNotContain(GUIDE);
     }
@@ -93,7 +123,6 @@ class GuideTests extends IntegrationTest {
         assertThat(open("/")).contains("guide-title\">홈</h2>");
         press("/guide/next", "HOME", "/");
         assertThat(open("/")).contains("끌어올려 보기");
-        assertThat(open("/")).doesNotContain(GUIDE);
     }
 
     @Test

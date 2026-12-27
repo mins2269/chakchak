@@ -63,7 +63,7 @@ public class ArchiveController {
                           HttpServletRequest request, HttpServletResponse response, Model model) {
         model.addAttribute("archive", archiveService.folders(loginUser.getId()));
         model.addAttribute("summary", screenshotService.summarize(loginUser.getId()));
-        tabGuide.show(GuideTab.ARCHIVE, loginUser.getId(), request, response, model);
+        tabGuide.show(GuideTab.ARCHIVE, loginUser.getId(), request, model);
         return "archive";
     }
 

@@ -3,7 +3,7 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('홈 화면 추가 안내 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page">
     <a class="back topbar" th:unless="${welcome}" th:href="@{/settings}">‹ 설정</a>

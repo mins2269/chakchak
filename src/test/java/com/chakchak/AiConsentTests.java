@@ -166,7 +166,7 @@ class AiConsentTests extends IntegrationTest {
     @Test
     void 설정에서_동의_상태를_보고_바꾼다() throws Exception {
         mockMvc.perform(get("/settings").with(user(me))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("동의함")))
+                .andExpect(content().string(containsString("role=\"switch\" aria-checked=\"true\"")))
                 .andExpect(content().string(containsString("href=\"/settings/home-screen\"")));
         mockMvc.perform(get("/settings/ai").with(user(me)))
                 .andExpect(content().string(containsString("Google 제품 개선에 쓰일 수 있어요")))

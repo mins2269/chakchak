@@ -38,6 +38,14 @@
 
     const coach = document.getElementById('coach');
     const SEEN = 'perky-coach';
+    // 사용 안내에서 끌어올리기를 이미 설명하므로, 안내를 본 기기에는 말풍선을 띄우지 않는다.
+    if (document.querySelector('.guide')) {
+        try {
+            localStorage.setItem(SEEN, '1');
+        } catch (error) {
+            // 저장할 수 없으면 아래에서도 보여주지 않는다.
+        }
+    }
     if (coach) {
         let seen = true;
         try {

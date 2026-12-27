@@ -5,6 +5,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.ui.Model;
 
 /**
- * 첫 방문 탭 안내. 본 탭은 계정별 쿠키에 남긴다. 값은 "s" 또는 "r"(설정의 '다시 보기') 뒤에 본 탭의 번호다.
+ * 첫 방문 탭 안내. 본 탭은 계정별 쿠키에 남긴다. 값은 "s" 또는 "r"(설정의 '다시 보기') 뒤에 본 단계의 번호다.
  * 가입 때는 쿠키를 심지 않으므로, 쿠키가 없으면 아직 아무것도 보지 않은 것이다.
  */
 @Component
@@ -35,12 +36,16 @@ public class TabGuide {
     public void show(GuideTab tab, Long userId, HttpServletRequest request, HttpServletResponse response,
                      Model model) {
         State state = read(userId, request);
-        if (state.seen().contains(tab) || !(state.replay() || userService.isNewAccount(userId))) {
+        // 홈에는 단계가 둘이다. 같은 화면의 단계 가운데 아직 안 본 첫 단계를 보여준다.
+        GuideTab step = Arrays.stream(GuideTab.values())
+                .filter(each -> each.getPath().equals(tab.getPath()) && !state.seen().contains(each))
+                .findFirst().orElse(null);
+        if (step == null || !(state.replay() || userService.isNewAccount(userId))) {
             return;
         }
-        state.seen().add(tab);
+        state.seen().add(step);
         write(userId, state, request, response);
-        model.addAttribute("guide", tab);
+        model.addAttribute("guide", step);
     }
 
     /** '다음': 다음 탭의 안내는 이미 본 탭이어도 이어서 보여준다. */
@@ -71,7 +76,7 @@ public class TabGuide {
         }
         Set<GuideTab> seen = EnumSet.noneOf(GuideTab.class);
         for (GuideTab tab : GuideTab.values()) {
-            if (value.contains(String.valueOf(tab.getNumber()))) {
+            if (value.contains(String.valueOf(tab.getCode()))) {
                 seen.add(tab);
             }
         }
@@ -80,7 +85,7 @@ public class TabGuide {
 
     private void write(Long userId, State state, HttpServletRequest request, HttpServletResponse response) {
         StringBuilder value = new StringBuilder(state.replay() ? "r" : "s");
-        state.seen().forEach(tab -> value.append(tab.getNumber()));
+        state.seen().forEach(tab -> value.append(tab.getCode()));
         response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(COOKIE_PREFIX + userId, value.toString())
                 .path("/")
                 .maxAge(COOKIE_AGE)

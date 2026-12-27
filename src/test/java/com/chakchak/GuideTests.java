@@ -41,28 +41,30 @@ class GuideTests extends IntegrationTest {
     }
 
     @Test
-    void 새_계정은_탭마다_처음_한_번_안내를_본다() throws Exception {
-        String[][] tabs = {{"/", "1 / 4", "홈이에요"}, {"/archive", "2 / 4", "보관함이에요"},
-                {"/notifications", "3 / 4", "알림이에요"}, {"/settings", "4 / 4", "설정이에요"}};
-        for (String[] tab : tabs) {
-            assertThat(open(tab[0])).contains(GUIDE, tab[1], tab[2], "inert=\"inert\"");
+    void 새_계정은_화면마다_처음_한_번_안내를_본다() throws Exception {
+        String[][] steps = {{"/", "홈"}, {"/", "끌어올려 보기"}, {"/archive", "보관함"},
+                {"/notifications", "알림"}, {"/settings", "설정"}};
+        for (String[] step : steps) {
+            assertThat(open(step[0])).contains(GUIDE, "guide-title\">" + step[1] + "</h2>", "inert=\"inert\"");
         }
-        for (String[] tab : tabs) {
-            assertThat(open(tab[0])).doesNotContain(GUIDE, "inert=");
+        for (String[] step : steps) {
+            assertThat(open(step[0])).doesNotContain(GUIDE, "inert=");
         }
     }
 
     @Test
-    void 다음은_본_탭이어도_이어서_보여주고_마지막은_시작하기만_있다() throws Exception {
+    void 다음은_다섯_단계를_차례로_보여주고_마지막은_시작하기만_있다() throws Exception {
         open("/archive");
         open("/");
 
-        press("/guide/next", "HOME", "/archive");
-        assertThat(open("/archive")).contains("2 / 4", "건너뛰기", "다음");
+        press("/guide/next", "HOME", "/");
+        assertThat(open("/")).contains("끌어올려 보기", "건너뛰기", "다음");
+        press("/guide/next", "DRAWER", "/archive");
+        assertThat(open("/archive")).contains("guide-title\">보관함</h2>");
 
         press("/guide/next", "ARCHIVE", "/notifications");
         press("/guide/next", "NOTIFICATIONS", "/settings");
-        assertThat(open("/settings")).contains("4 / 4", "시작하기").doesNotContain("건너뛰기", ">다음<");
+        assertThat(open("/settings")).contains("guide-title\">설정</h2>", "시작하기").doesNotContain("건너뛰기", ">다음<");
     }
 
     @Test
@@ -88,9 +90,9 @@ class GuideTests extends IntegrationTest {
         assertThat(open("/settings")).doesNotContain(GUIDE).contains("안내 다시 보기");
 
         send(post("/guide/replay"), "/");
-        assertThat(open("/")).contains("1 / 4");
-        press("/guide/next", "HOME", "/archive");
-        assertThat(open("/archive")).contains("2 / 4");
+        assertThat(open("/")).contains("guide-title\">홈</h2>");
+        press("/guide/next", "HOME", "/");
+        assertThat(open("/")).contains("끌어올려 보기");
         assertThat(open("/")).doesNotContain(GUIDE);
     }
 

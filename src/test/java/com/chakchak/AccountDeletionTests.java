@@ -138,7 +138,7 @@ class AccountDeletionTests extends IntegrationTest {
         mockMvc.perform(get("/settings/withdraw").with(user(me)))
                 .andExpect(content().string(containsString("되돌릴 수 없어요")));
         mockMvc.perform(get("/settings").with(user(me)))
-                .andExpect(content().string(containsString("href=\"/settings/withdraw\"")));
+                .andExpect(content().string(containsString("action=\"/settings/withdraw\"")));
         assertThat(userRepository.findById(me.getId())).isPresent();
     }
 

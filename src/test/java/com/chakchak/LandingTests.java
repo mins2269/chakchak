@@ -72,10 +72,11 @@ class LandingTests extends IntegrationTest {
         LoginUser me = (LoginUser) userDetailsService.loadUserByUsername("policy@example.com");
         for (String url : new String[] {"/privacy", "/terms"}) {
             assertThat(page(get(url).param("from", "landing")))
-                    .contains("href=\"/\">‹ 처음으로</a>").doesNotContain("‹ 회원가입");
-            assertThat(page(get(url))).contains("href=\"/signup\">‹ 회원가입</a>");
-            assertThat(page(get(url).param("from", "elsewhere"))).contains("‹ 회원가입");
-            assertThat(page(get(url).param("from", "landing").with(user(me)))).contains("href=\"/settings\">‹ 설정</a>");
+                    .contains("href=\"/\" aria-label=\"처음으로\"").doesNotContain("회원가입으로");
+            assertThat(page(get(url))).contains("href=\"/signup\" aria-label=\"회원가입으로\"");
+            assertThat(page(get(url).param("from", "elsewhere"))).contains("aria-label=\"회원가입으로\"");
+            assertThat(page(get(url).param("from", "landing").with(user(me))))
+                    .contains("href=\"/settings\" aria-label=\"설정으로\"");
         }
     }
 

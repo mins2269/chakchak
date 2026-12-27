@@ -3,33 +3,71 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('설정 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
-<main class="page has-tabbar" th:attr="inert=${guide != null} ? 'inert' : null">
+<main class="page has-tabbar settings" th:attr="inert=${guide != null} ? 'inert' : null">
     <h1 class="title">설정</h1>
-    <p th:if="${message}" th:text="${message}" class="status" role="status"></p>
-    <div class="stack">
-        <a class="row row-chevron" th:href="@{/settings/notifications}">알림 설정</a>
-        <a class="row" th:href="@{/settings/ai}">
-            <span class="row-main">AI 분석 동의 (선택)</span>
-            <span class="row-state row-chevron" th:text="${aiAgreed} ? '동의함' : '동의 안 함'"></span>
-        </a>
-        <p class="sub">끄면 추출한 글자와 적용 전 AI 제안을 삭제해요.</p>
-        <a class="row row-chevron" th:href="@{/settings/home-screen}">홈 화면 추가 안내</a>
-        <form th:action="@{/guide/replay}" method="post">
-            <button type="submit" class="row row-chevron">안내 다시 보기</button>
-        </form>
-        <a class="row row-chevron" th:href="@{/privacy}">개인정보처리방침</a>
-        <a class="row row-chevron" th:href="@{/terms}">이용약관</a>
-        <form id="logout-form" th:action="@{/logout}" method="post">
-            <input type="hidden" name="pushEndpoint">
-            <button type="submit" class="row row-chevron">로그아웃</button>
-        </form>
-        <a class="row row-chevron" th:href="@{/settings/withdraw}">회원 탈퇴</a>
-    </div>
+    <ul class="card-list">
+        <li><a class="list-row" th:href="@{/settings/notifications(from='settings')}"><span>알림 편집</span><span aria-hidden="true">›</span></a></li>
+        <li>
+            <!--/* 켤 때는 동의 안내를 먼저 보여 주고, 끌 때는 바로 철회한다. */-->
+            <a class="list-row" th:unless="${aiAgreed}" th:href="@{/settings/ai}" role="switch" aria-checked="false">
+                <span>AI 분석 동의 (선택)</span><span class="switch-mark" aria-hidden="true"></span></a>
+            <form th:if="${aiAgreed}" th:action="@{/settings/ai}" method="post">
+                <input type="hidden" name="agree" value="false">
+                <button type="submit" class="list-row" role="switch" aria-checked="true">
+                    <span>AI 분석 동의 (선택)</span><span class="switch-mark" aria-hidden="true"></span></button>
+            </form>
+            <p class="list-note">끄면 추출한 글자와 적용 전 AI 제안을 삭제해요.</p>
+        </li>
+        <li><a class="list-row" th:href="@{/settings/home-screen}"><span>홈 화면 추가 안내</span><span aria-hidden="true">›</span></a></li>
+        <li>
+            <form th:action="@{/guide/replay}" method="post">
+                <button type="submit" class="list-row"><span>안내 다시 보기</span><span aria-hidden="true">›</span></button>
+            </form>
+        </li>
+    </ul>
+    <ul class="card-list">
+        <li><a class="list-row" th:href="@{/privacy}"><span>개인정보처리방침</span><span aria-hidden="true">›</span></a></li>
+        <li><a class="list-row" th:href="@{/terms}"><span>이용약관</span><span aria-hidden="true">›</span></a></li>
+    </ul>
+    <ul class="card-list">
+        <li><button type="button" class="list-row" data-sheet-open="logout-sheet" aria-haspopup="dialog">로그아웃</button></li>
+        <li><button type="button" class="list-row" data-sheet-open="withdraw-sheet" aria-haspopup="dialog">회원 탈퇴</button></li>
+    </ul>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('settings')}"></nav>
 <div th:replace="~{fragments/layout :: tabGuide(${guide})}"></div>
+<div id="logout-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="logout-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="logout-heading" class="sheet-heading">로그아웃하시겠어요?</h2>
+        <p class="sheet-text">모든 기기의 자동 로그인이 해제돼요.</p>
+        <form id="logout-form" class="actions" th:action="@{/logout}" method="post">
+            <input type="hidden" name="pushEndpoint">
+            <button type="submit">로그아웃</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </form>
+    </div>
+</div>
+<div id="withdraw-sheet" class="sheet-layer" hidden>
+    <div class="sheet-dim" data-sheet-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="withdraw-heading" tabindex="-1">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="withdraw-heading" class="sheet-heading">정말 탈퇴하시겠어요?</h2>
+        <p class="sheet-text">계정, 올린 이미지, 폴더, 알림 기록을 모두 지워요. 되돌릴 수 없어요.</p>
+        <form class="actions" th:action="@{/settings/withdraw}" method="post">
+            <input class="field" type="password" name="password" autocomplete="current-password" required
+                   aria-label="비밀번호 확인" placeholder="비밀번호를 입력해 주세요">
+            <button type="submit" class="btn-danger btn-no-icon">탈퇴하기</button>
+            <button type="button" class="btn-text sheet-cancel" data-sheet-close>취소</button>
+        </form>
+    </div>
+</div>
+<div th:if="${message}" class="toast" role="status" data-timeout="4000" th:text="${message}"></div>
+<script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/toast.js}"></script>
 <script th:src="@{/js/logout-push.js}"></script>
 </body>
 </html>

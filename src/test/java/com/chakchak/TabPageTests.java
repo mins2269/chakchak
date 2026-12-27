@@ -31,7 +31,7 @@ class TabPageTests extends IntegrationTest {
         userService.signUp("tab@example.com", "password1");
         mockMvc.perform(get("/settings").with(user(userDetailsService.loadUserByUsername("tab@example.com")))).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("href=\"/categories\""))))
-                .andExpect(content().string(containsString("href=\"/settings/notifications\"")))
+                .andExpect(content().string(containsString("href=\"/settings/notifications?from=settings\"")))
                 .andExpect(content().string(containsString("action=\"/logout\"")))
                 .andExpect(content().string(containsString("name=\"pushEndpoint\"")));
     }

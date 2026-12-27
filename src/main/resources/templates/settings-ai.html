@@ -3,11 +3,10 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('AI 분석 동의 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page has-tabbar">
-    <a class="back topbar" th:href="@{/settings}">‹ 설정</a>
-    <h1 class="title">AI 분석 동의</h1>
+    <header class="bar"><a class="chevron" th:href="@{/settings}" aria-label="설정으로">‹</a><h1>AI 분석 동의</h1></header>
     <p>지금 상태: <b th:text="${aiAgreed} ? '동의함' : '동의 안 함'"></b></p>
     <div class="box box-outline stack">
         <th:block th:replace="~{fragments/layout :: aiNotice}"></th:block>

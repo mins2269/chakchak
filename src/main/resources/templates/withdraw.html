@@ -3,11 +3,10 @@
 <head>
     <th:block th:replace="~{fragments/layout :: head('회원 탈퇴 - 착착', '#ffffff')}"></th:block>
 </head>
-<body>
+<body class="glow">
 <div th:replace="~{fragments/layout :: topFill}"></div>
 <main class="page">
-    <a class="back topbar" th:href="@{/settings}">‹ 설정</a>
-    <h1 class="title">회원 탈퇴</h1>
+    <header class="bar"><a class="chevron" th:href="@{/settings}" aria-label="설정으로">‹</a><h1>회원 탈퇴</h1></header>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
     <div class="box box-danger stack">
         <p><b>탈퇴하면 아래를 모두 삭제해요. 되돌릴 수 없어요.</b></p>

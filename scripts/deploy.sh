@@ -115,7 +115,8 @@ check_site() {
 
 # 통합 페이지: 첫 화면과 소개, 옛 앱 주소의 이동, 옛 주소용 sw.js
 check_hub() {
-    local code="" attempt
+    # curl을 grep -q에 바로 잇지 않는다. grep이 먼저 끝나면 pipefail 때문에 정상이어도 실패할 수 있다.
+    local code="" page="" attempt
     local help="통합 페이지(Caddy)를 확인하세요. 되돌리기는 docs/deploy.md 9절입니다."
     for attempt in 1 2 3 4 5; do
         code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${HUB}/" || true)"
@@ -123,14 +124,20 @@ check_hub() {
         sleep 2
     done
     [ "${code}" = "200" ] || fail "${HUB}/ 응답이 200이 아닙니다: ${code}. ${help}"
-    curl -s --max-time 10 "${HUB}/" | grep -q '<title>Chakchak Studio</title>' \
-        || fail "${HUB}/ 가 통합 페이지가 아닙니다. ${help}"
+    page="$(curl -s --max-time 10 "${HUB}/" || true)"
+    case "${page}" in
+        *'<title>Chakchak Studio</title>'*) ;;
+        *) fail "${HUB}/ 가 통합 페이지가 아닙니다. ${help}" ;;
+    esac
     code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${HUB}/projects/perky/" || true)"
     [ "${code}" = "200" ] || fail "${HUB}/projects/perky/ 응답이 200이 아닙니다: ${code}. ${help}"
     code="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 10 "${HUB}/login" || true)"
     [ "${code}" = "302 ${SITE}/login" ] || fail "${HUB}/login 이 ${SITE}/login 으로 가지 않습니다: ${code}. ${help}"
-    curl -s --max-time 10 "${HUB}/sw.js" | grep -q "'/moved/'" \
-        || fail "${HUB}/sw.js 가 옛 주소용 파일이 아닙니다. ${help}"
+    page="$(curl -s --max-time 10 "${HUB}/sw.js" || true)"
+    case "${page}" in
+        *"'/moved/'"*) ;;
+        *) fail "${HUB}/sw.js 가 옛 주소용 파일이 아닙니다. ${help}" ;;
+    esac
     printf '통합 페이지 200, 옛 주소 302, sw.js 확인\n'
 }
 

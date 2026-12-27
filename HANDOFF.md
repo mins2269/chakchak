@@ -1,6 +1,6 @@
 # 퍼키 리뉴얼 인수인계 (2026-12-27)
 
-**서버는 `0aad7aa`이다.** https://perky.chakchakstudio.com 은 퍼키 앱, https://chakchakstudio.com 은 Chakchak Studio 통합 페이지(`site/`)다. 옛 앱 주소는 perky로 302.
+**서버는 `64ac16e`이다. 로그인은 구글 계정뿐이고, 2026-12-27에 데이터를 초기화했다.** https://perky.chakchakstudio.com 은 퍼키 앱, https://chakchakstudio.com 은 Chakchak Studio 통합 페이지(`site/`)다. 옛 앱 주소는 perky로 302.
 다음 작업은 `main`에서 한다.
 
 ## 1. 끝낸 것
@@ -57,7 +57,18 @@
 - `deploy.sh`는 앱을 perky로, 통합 페이지·302·`sw.js`를 기본 주소로 확인한다. 되돌리기는 `docs/deploy.md` 9절(`APP_TAG=previous`는 앱만 되돌린다).
 - **남은 것: 3단계.** 2~4주 뒤(2027-01-10~01-24) `site/sw.js`를 스스로 해제하는 것으로 바꾼다.
 
+### 구글 로그인 전환과 데이터 초기화 (2026-12-27, `64ac16e`)
+- 로그인·가입은 Google만. 처음 온 사람은 `/join`에서 동의 뒤 가입. 이메일·비밀번호와 로그인 시도 제한은 삭제. 가입 상한 20명(서버 `.env`도 20).
+- 탈퇴는 그 계정의 Google 계정을 다시 확인하고 5분 안에 한 번 더 눌러야 한다.
+- `users`에서 `password_hash`를 지우고 `google_sub`를 추가했다. 서버에 적용 완료(`deploy/sql/2026-12-27-google-login.sql`, **다시 실행하지 않는다**).
+- 서버에 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`이 필요하다. 없으면 앱이 시작하지 않는다. (두 줄 끝에 공백이 하나씩 있으나 Compose가 떼어낸다)
+- 0단계 아이폰 시험(`/google-test`, `5c6bb3e`)은 홈 화면 앱에서 통과했고, 시험 화면은 지웠다.
+- 초기화로 지운 것: 계정 8, 폴더 37, 사진 33, 분석 결과 18, 태그 50(연결 25), 알림 기기 2, 자동 로그인 10, 업로드 파일 41.
+- **백업(옛 사용자 정보 있음): 서버 `~/backup/google-20261227-1434/`와 `~/backup/chakchak-20261227-0907.sql`. 2027-01-03 이후 문제가 없으면 사용자의 확인을 받고 지운다.**
+
 ## 2. 확인하지 못한 것
+- **구글 로그인(아이폰, 운영):** 실제 계정으로 가입, 앱을 닫았다 열었을 때 로그인 유지, 취소, 다른 계정·2단계 인증, 탈퇴의 Google 재확인
+- **Google 콘솔의 게시 상태** ('테스트'면 등록한 사람만 가입된다)
 - **아이폰의 옛 주소:** 옛 홈 화면 아이콘이 여는 화면, 옛 알림을 눌렀을 때 이사 안내, 옛 service worker의 교체(데스크톱 Chrome에서만 확인)
 - **아이폰의 통합 페이지:** 화면 넘기기, 글꼴, 소개, '퍼키 시작하기'
 - **아이폰:** 썸네일 배포 뒤 홈 속도와 색감, 안내 시작·'다음'의 번쩍임(데스크톱에서는 재현할 수 없다)
@@ -117,25 +128,25 @@
 13. `feat/hub-public`을 병합해 `0aad7aa`을 배포했다(주소 이전 2단계, `./scripts/deploy.sh`, 사용자가 실행). DB와 앱 코드 변경 없음, caddy 재생성. 테스트 568개, 실패 0, 건너뜀 1.
     - 운영 확인: 통합 페이지·소개·이사 안내·글꼴·아이콘 200, 옛 주소 22개가 perky의 같은 주소로 302, `site/`의 파일과 같음, HSTS 유지, `www`·`http` 이동, perky의 공개 화면 200과 앱의 `sw.js`, 앱 ERROR·WARN과 Caddy error 없음.
 
+14. 구글 로그인 0단계 시험 화면(`5c6bb3e`)을 `./scripts/deploy.sh`로 배포했다(사용자가 실행).
+15. `feat/google-only-login`을 병합해 `64ac16e`을 `docs/deploy.md` 10절의 수동 절차로 배포했다. 앱 중지 → 백업 → 복원 확인(테이블 11개 체크섬, 파일 41개 해시 일치) → 사용자 승인 → 초기화와 구조 변경 → 시작. 테스트 559개, 실패 0, 건너뜀 1.
+    - 운영 확인: 앱이 `validate`로 시작, ERROR·WARN 없음, 공개 화면 200, 보호 화면과 `/join`은 로그인으로, Google이 운영 리디렉션 주소를 받아들임, 통합 페이지와 옛 주소 302 그대로.
+
 다음 갱신은 스키마가 바뀌지 않으면 `./scripts/deploy.sh`를 사용자가 직접 실행한다.
 
 서버에 `~/chakchak/exit`, `~/chakchak/nano`라는 추적되지 않는 파일이 있다. 열거나 지우지 않았다.
 
 ### 되돌리기
-서버의 `~/chakchak`에서 실행한다. 새 컬럼은 그대로 둔다.
+**앱만 이전 이미지로 되돌릴 수 없다.** 옛 앱은 `users.password_hash`가 필요해 지금 DB에서 시작하지 않는다.
+구글 로그인 전으로 돌아가려면 `docs/deploy.md` 10-6(백업 `~/backup/google-20261227-1434`의 DB와 파일 복원 + `previous`)을 쓴다.
+**초기화 뒤에 가입한 데이터는 사라지므로 확인받고 한다.**
 
 | 이미지 태그 | 커밋 | 내용 |
 |---|---|---|
-| `previous` | `7e5495b` | 통합 페이지 공개 전 (앱 코드는 같다) |
-| `pre-renewal` | `79411b4` | 리뉴얼 전 앱 |
+| `previous` | `5c6bb3e` | 구글 로그인 전 (옛 DB 구조 필요) |
+| `pre-renewal` | `79411b4` | 리뉴얼 전 앱 (옛 DB 구조 필요) |
 
-- 앱만: `APP_TAG=previous docker compose up -d app` (또는 `APP_TAG=pre-renewal`). `APP_TAG` 없이 `docker compose up -d`를 하면 새 앱이 다시 올라온다.
-- DB까지(데이터가 잘못됐을 때만, **백업 뒤의 데이터가 사라지므로 확인받고**):
-  ```bash
-  docker compose stop app
-  docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"' < ~/backup/chakchak-20261227-0907.sql
-  APP_TAG=pre-renewal docker compose up -d app
-  ```
+다음 `deploy.sh` 배포부터는 `previous`가 `64ac16e`가 되어 앱만 되돌릴 수 있다.
 
 ## 5. 로컬 실행
 ```bash
@@ -144,4 +155,6 @@ docker compose up -d     # MySQL, 127.0.0.1:3307
 ./gradlew bootRun        # http://localhost:8080
 ```
 - 테스트는 `chakchak_test` DB의 테이블을 지웠다가 만든다.
+- 로컬 `.env`에 구글 키 두 줄이 필요하다. 구글에 등록한 주소가 `http://localhost:8080`이라 `127.0.0.1`로는 로그인되지 않는다.
+- 로컬의 개발 DB와 `chakchak_preview`는 옛 구조다. 이 버전으로 가입하려면 비우고 다시 만들어야 한다(지우기 전에 확인).
 - 눌러 보는 서버는 `DB_NAME=chakchak_preview APP_AI_PROVIDER=fake ./gradlew bootRun`으로 띄운다. 테스트가 이 DB를 건드리지 않는다. (2026-12-27에 로컬에만 만듦)

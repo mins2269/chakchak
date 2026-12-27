@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#ffffff">
+    <title>구글 시험</title>
+    <!--/* 퍼키와 별개의 홈 화면 앱으로 추가하는 manifest. 동작(standalone, scope)은 같다. */-->
+    <link rel="manifest" th:href="@{/google-test.webmanifest}">
+    <link rel="apple-touch-icon" th:href="@{/icons/apple-touch-icon-v4.png}">
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/components.css}">
+    <link rel="stylesheet" th:href="@{/css/pages.css}">
+</head>
+<body class="glow">
+<div th:replace="~{fragments/layout :: topFill}"></div>
+<main class="page flow">
+    <h1>구글 로그인 시험</h1>
+    <p class="explain">퍼키 계정을 만들거나 로그인하지 않아요.</p>
+    <p>지금 화면: <b id="mode">확인 중</b></p>
+    <p th:if="${marker != null}">시작 표식: <b th:text="${marker}"></b></p>
+
+    <th:block th:if="${result != null}">
+        <p class="box" role="status" th:if="${result.success}">성공: <b th:text="${result.detail}"></b></p>
+        <p class="alert" role="alert" th:unless="${result.success}">실패: <span th:text="${result.detail}"></span></p>
+        <p>세션 유지: <b th:text="${result.sessionKept} ? '유지됨' : '끊김'"></b></p>
+    </th:block>
+    <p th:if="${result == null}">결과: 아직 없어요.</p>
+
+    <form class="actions" th:action="@{/google-test/start}" method="post">
+        <button type="submit">Google로 시험하기</button>
+    </form>
+    <a class="btn btn-text" th:href="@{/google-test}">결과 다시 보기</a>
+</main>
+<script th:src="@{/js/google-test.js}"></script>
+</body>
+</html>

@@ -54,6 +54,9 @@ services:
       # 가입 인원 상한. 바꾸려면 .env에 APP_SIGNUP_MAX_USERS를 둔다.
       APP_SIGNUP_MAX_USERS: ${APP_SIGNUP_MAX_USERS:-5}
       # 비어 있으면 웹 푸시만 꺼진다.
+      # 구글 로그인. 둘 중 하나라도 비어 있으면 꺼진다.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}

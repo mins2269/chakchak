@@ -1,0 +1,12 @@
+{
+  "name": "구글 시험",
+  "short_name": "구글시험",
+  "lang": "ko",
+  "id": "/google-test",
+  "start_url": "/google-test",
+  "scope": "/",
+  "display": "standalone",
+  "icons": [
+    {"src": "/icons/icon-192-v4.png", "sizes": "192x192", "type": "image/png"}
+  ]
+}

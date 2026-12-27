@@ -23,6 +23,9 @@
     <link rel="stylesheet" th:href="@{/css/components.css}">
     <link rel="stylesheet" th:href="@{/css/pages.css}">
     <link rel="stylesheet" th:href="@{/css/motion.css}">
+    <!--/* 첫 방문 안내가 있는 화면은 들어올 때도 나갈 때도 화면 페이드를 쓰지 않는다. 아이폰은 페이드하는
+           동안 상단을 흰색으로 칠해, 어두운 안내 화면에서 번쩍인다. */-->
+    <style th:if="${guide != null}">@view-transition { navigation: none; }</style>
 </th:block>
 
 <!--/* 모든 화면의 body 맨 앞에 둔다. 상태바 자리를 단색으로 채운다. (base.css의 .top-fill) */-->

@@ -74,11 +74,9 @@
         }
         slide(current, index, 0);
     }));
-    // 탭바로 이동할 때와 첫 방문 안내가 있는 화면을 떠날 때는 화면 페이드를 건너뛴다.
-    // 다른 이동은 motion.css의 전환을 그대로 쓴다. 아이폰은 페이드하는 동안 상단을 흰색으로 칠해,
-    // 어두운 안내 화면끼리 넘어갈 때 상단이 번쩍인다.
+    // 탭바로 이동할 때만 화면 페이드를 건너뛴다. 다른 이동은 motion.css의 전환을 그대로 쓴다.
     addEventListener('pageswap', event => {
-        if (leaving || document.querySelector('.guide')) {
+        if (leaving) {
             event.viewTransition?.skipTransition();
         }
     });

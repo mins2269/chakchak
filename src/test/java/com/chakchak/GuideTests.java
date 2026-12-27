@@ -126,6 +126,16 @@ class GuideTests extends IntegrationTest {
     }
 
     @Test
+    void 안내가_있는_화면만_화면_전환_페이드를_끈다() throws Exception {
+        String fadeOff = "@view-transition { navigation: none; }";
+
+        assertThat(open("/")).contains(GUIDE, fadeOff);
+        assertThat(open("/settings")).doesNotContain(fadeOff);
+        press("/guide/skip", "HOME", "/");
+        assertThat(open("/")).doesNotContain(fadeOff);
+    }
+
+    @Test
     void 다른_계정의_안내_기록은_쓰지_않는다() throws Exception {
         open("/");
         userService.signUp("second@example.com", "password1");

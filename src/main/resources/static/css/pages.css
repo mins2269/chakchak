@@ -466,3 +466,18 @@ body:has(.guide-at-drawer) > .drawer-handle span { background: var(--blue); }
 /* ---- 안내·설명 문장: 회색 본문에 핵심만 검정 굵게. 화면별 크기보다 앞선다. ---- */
 .explain.explain { color: var(--hint); font-size: var(--note-size); line-height: 1.5; word-break: keep-all; }
 .explain.explain b { color: #111; font-weight: 900; }
+
+/* ---- 사진 정보: 누르면 열리는 전체 화면 뷰어 (photo-viewer.js) ---- */
+.detail-zoom { position: relative; display: block; align-self: center; max-width: 100%; line-height: 0; border-radius: 20px; }
+.zoom-badge { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 15px; background: rgba(0, 0, 0, .55); color: #fff; }
+.viewer { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, var(--dim, 1)); }
+.viewer[hidden] { display: none; }
+.viewer:focus { outline: none; }
+.viewer-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.viewer-stage img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.viewer-close { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 12px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 22px; background: rgba(60, 60, 60, .7); box-shadow: none; color: #fff; }
+.viewer-status { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 20px); color: #fff; font-size: 13px; text-align: center; pointer-events: none; }
+html.viewer-open { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+    .viewer-stage img.smooth { transition: transform 180ms ease-out; }
+}

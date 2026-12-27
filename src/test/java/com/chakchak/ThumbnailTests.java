@@ -2,6 +2,7 @@ package com.chakchak;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -89,7 +90,10 @@ class ThumbnailTests extends IntegrationTest {
 
         mockMvc.perform(get("/").with(user(me))).andExpect(content().string(containsString(base + "/thumbnail")));
         mockMvc.perform(get("/archive/screenshots/{id}", screenshot.getId()).with(user(me)))
-                .andExpect(content().string(containsString(base + "/image")));
+                // 작은 사진은 썸네일이고, 원본은 뷰어를 여는 링크에만 있다.
+                .andExpect(content().string(containsString("class=\"detail-photo\" src=\"" + base + "/thumbnail\"")))
+                .andExpect(content().string(containsString("class=\"detail-zoom\" href=\"" + base + "/image\"")))
+                .andExpect(content().string(not(containsString("src=\"" + base + "/image\""))));
     }
 
     @Test

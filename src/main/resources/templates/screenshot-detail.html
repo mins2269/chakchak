@@ -20,7 +20,12 @@
     </header>
     <div th:if="${message}" th:text="${message}" class="toast" role="status" data-timeout="4000"></div>
     <p th:if="${error}" th:text="${error}" class="alert" role="alert"></p>
-    <img class="detail-photo" th:src="@{/screenshots/{id}/image(id=${screenshot.id})}" alt="스크린샷">
+    <!--/* 작은 사진은 썸네일이다. 원본은 눌러서 뷰어를 열 때만 받는다. 스크립트가 없으면 원본 주소로 간다. */-->
+    <a id="photo-open" class="detail-zoom" th:href="@{/screenshots/{id}/image(id=${screenshot.id})}" aria-label="사진 크게 보기">
+        <img class="detail-photo" th:src="@{/screenshots/{id}/thumbnail(id=${screenshot.id})}" alt="스크린샷">
+        <span class="zoom-badge" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16.5 16.5L21 21M11 8v6M8 11h6"/></svg></span>
+    </a>
     <div class="detail-head">
         <div>
             <button type="button" class="detail-title" data-sheet-open="title-sheet" aria-haspopup="dialog">
@@ -140,7 +145,14 @@
 <th:block th:if="${screenshot.expiry != null}">
     <div th:replace="~{fragments/layout :: expirySheet(${from == null} ? @{/archive/screenshots/{id}/expiry(id=${screenshot.id})} : @{/archive/screenshots/{id}/expiry(id=${screenshot.id},from=${from})})}"></div>
 </th:block>
+<div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-label="사진 크게 보기" tabindex="-1" hidden>
+    <div id="viewer-stage" class="viewer-stage"><img id="viewer-image" alt="스크린샷 원본"></div>
+    <p id="viewer-status" class="viewer-status" role="status"></p>
+    <button type="button" id="viewer-close" class="viewer-close" aria-label="닫기">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
 <script th:src="@{/js/sheet.js}"></script>
+<script th:src="@{/js/photo-viewer.js}"></script>
 <script th:if="${screenshot.expiry != null}" th:src="@{/js/expiry.js}"></script>
 <script th:src="@{/js/detail.js}"></script>
 <script th:src="@{/js/toast.js}"></script>
